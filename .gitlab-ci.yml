@@ -5,7 +5,7 @@ stages:
 go:testing:
     stage: "Testing"
     needs: []
-    image: golang:1.24.0-bookworm
+    image: golang
     before_script:
       - cd ./simulator
     script:
@@ -14,7 +14,7 @@ go:testing:
 linux:building:
     stage: "Building"
     needs: [go:testing]
-    image: golang:1.24.0-bookworm
+    image: golang
     before_script:
       - cd ./simulator
     script:
@@ -28,7 +28,7 @@ linux:building:
 windows:building:
     stage: "Building"
     needs: [go:testing]
-    image: golang:1.24.0-bookworm
+    image: golang
     before_script:
       - cd ./simulator
     script:
@@ -42,7 +42,7 @@ windows:building:
 mac:building:
     stage: "Building"
     needs: [go:testing]
-    image: golang:1.24.0-bookworm
+    image: golang
     before_script:
       - cd ./simulator
     script:
