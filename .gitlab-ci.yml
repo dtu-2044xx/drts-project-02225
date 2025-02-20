@@ -1,0 +1,54 @@
+stages:
+  - "Testing"
+  - "Building"
+
+go:testing:
+    stage: "Testing"
+    needs: []
+    image: golang:1.24.0-bookworm
+    before_script:
+      - cd ./simulator
+    script:
+        - go test
+
+linux:building:
+    stage: "Building"
+    needs: [go:testing]
+    image: golang:1.24.0-bookworm
+    before_script:
+      - cd ./simulator
+    script:
+        - env GOOS=linux GOARCH=amd64 go build .
+    artifacts:
+      when: on_success
+      name: "DRTS-Simulator-Linux"
+      paths:
+        - "./simulator"
+
+windows:building:
+    stage: "Building"
+    needs: [go:testing]
+    image: golang:1.24.0-bookworm
+    before_script:
+      - cd ./simulator
+    script:
+        - env GOOS=windows GOARCH=amd64 go build .
+    artifacts:
+      when: on_success
+      name: "DRTS-Simulator-Windows"
+      paths:
+        - "./simulator.exe"
+
+mac:building:
+    stage: "Building"
+    needs: [go:testing]
+    image: golang:1.24.0-bookworm
+    before_script:
+      - cd ./simulator
+    script:
+        - env GOOS=darwin GOARCH=arm64 go build .
+    artifacts:
+      when: on_success
+      name: "DRTS-Simulator-Mac"
+      paths:
+        - "./simulator"
