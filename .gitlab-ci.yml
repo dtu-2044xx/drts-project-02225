@@ -5,10 +5,14 @@ stages:
 go:testing:
     stage: "Testing"
     needs: []
-    image: registry.hub.docker.com/library/golang:1.24.0
+    #image: registry.hub.docker.com/library/golang:1.24.0
     before_script:
       - cd ./simulator
     script:
+        - docker --version
+        - apt search golang
+        - apk search golang
+        - yum serach golang
         - go test
 
 linux:building:
