@@ -1,0 +1,68 @@
+default:
+	@echo "Use make with one of the following commands:"
+	@echo "* build - builds all packages for multiple OS and architectures"
+	@echo "* build-simulator - builds the simulator executable for multiple OS and architectures"
+	@echo "* build-rta - builds the simulator executable for multiple OS and architectures"
+	@echo "* test - tests all packages"
+	@echo "* test-simulator - tests the simulator package"
+	@echo "* test-rta - tests the rta package"
+
+# Building
+build: build-simulator build-rta
+## Simulator
+build-simulator: build-simulator-linux-amd64 build-simulator-linux-arm64 build-simulator-windows-amd64 build-simulator-windows-arm64 build-simulator-macos-amd64 build-simulator-macos-arm64
+build-simulator-linux-amd64:
+	@echo "Building the Simulator for linux amd64"
+	GOOS=linux GOARCH=amd64 go build -o ./build/simulator/linux/amd64/ ./simulator/
+build-simulator-linux-arm64:
+	@echo "Building the Simulator for linux arm64"
+	GOOS=linux GOARCH=arm64 go build -o ./build/simulator/linux/arm64/ ./simulator/
+build-simulator-windows-amd64:
+	@echo "Building the Simulator for windows amd64"
+	GOOS=windows GOARCH=amd64 go build -o ./build/simulator/windows/amd64/ ./simulator/
+build-simulator-windows-arm64:
+	@echo "Building the Simulator for linux arm64"
+	GOOS=linux GOARCH=arm64 go build -o ./build/simulator/windows/arm64/ ./simulator/
+build-simulator-macos-amd64:
+	@echo "Building the Simulator for macos amd64"
+	GOOS=darwin GOARCH=amd64 go build -o ./build/simulator/macos/amd64/ ./simulator/
+build-simulator-macos-arm64:
+	@echo "Building the Simulator for macos amd64"
+	GOOS=darwin GOARCH=arm64 go build -o ./build/simulator/macos/arm64/ ./simulator/
+
+## RTA
+build-rta: build-rta-linux-amd64 build-rta-linux-arm64 build-rta-windows-amd64 build-rta-windows-arm64 build-rta-macos-amd64 build-rta-macos-arm64
+build-rta-linux-amd64:
+	@echo "Building the RTA for linux amd64"
+	GOOS=linux GOARCH=amd64 go build -o ./build/rta/linux/amd64/ ./rta/
+build-rta-linux-arm64:
+	@echo "Building the RTA for linux arm64"
+	GOOS=linux GOARCH=arm64 go build -o ./build/rta/linux/arm64/ ./rta/
+build-rta-windows-amd64:
+	@echo "Building the RTA for windows amd64"
+	GOOS=windows GOARCH=amd64 go build -o ./build/rta/windows/amd64/ ./rta/
+build-rta-windows-arm64:
+	@echo "Building the RTA for linux arm64"
+	GOOS=linux GOARCH=arm64 go build -o ./build/rta/windows/arm64/ ./rta/
+build-rta-macos-amd64:
+	@echo "Building the RTA for macos amd64"
+	GOOS=darwin GOARCH=amd64 go build -o ./build/rta/macos/amd64/ ./rta/
+build-rta-macos-arm64:
+	@echo "Building the RTA for macos amd64"
+	GOOS=darwin GOARCH=arm64 go build -o ./build/rta/macos/arm64/ ./rta/
+
+# Testing
+test: test-simulator test-rta
+## Simulator
+test-simulator:
+	@echo "Testing the Simulator package"
+	go test -v -cover ./simulator/
+## RTA
+test-rta:
+	@echo "Testing the RTA package"
+	go test -v -cover ./rta/
+
+# Clean up artifacts
+clean:
+	@echo "Deleting the build output folder"
+	rm -r ./build/
