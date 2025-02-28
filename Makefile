@@ -62,7 +62,9 @@ test-rta:
 	@echo "Testing the RTA package"
 	go test -v -cover ./rta/
 
-# Clean up artifacts
+# Clean up
 clean:
 	@echo "Deleting the build output folder"
-	rm -r ./build/
+	rm -rf ./build/
+	@echo "Clearing the Go test cache"
+	go clean -testcache
