@@ -6,15 +6,11 @@ import (
 	"sort"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-type Task struct {
-	model.Task
-	WCRT int
-}
-
 type Job struct {
-	AssociatedTask *Task
+	AssociatedTask *model.Task
 	Release        int
 	Time           int
 	Response       int
@@ -23,7 +19,7 @@ type Job struct {
 type Simulator struct {
 	N           int
 	CurrentTime int
-	Tasks       []*Task
+	Tasks       []*model.Task
 	Jobs        []Job
 }
 
@@ -59,41 +55,7 @@ func main() {
 	sim := Simulator{
 		N:           60,
 		CurrentTime: 0,
-		Tasks: []*Task{
-			{
-				Task: model.Task{
-					Name:     "T1",
-					WCET:     1,
-					BCET:     0,
-					Period:   6,
-					Deadline: 6,
-					Priority: 1,
-				},
-				WCRT: 0,
-			},
-			{
-				Task: model.Task{
-					Name:     "T2",
-					WCET:     4,
-					BCET:     3,
-					Period:   60,
-					Deadline: 60,
-					Priority: 7,
-				},
-				WCRT: 0,
-			},
-			{
-				Task: model.Task{
-					Name:     "T3",
-					WCET:     1,
-					BCET:     1,
-					Period:   10,
-					Deadline: 10,
-					Priority: 2,
-				},
-				WCRT: 0,
-			},
-		},
+		Tasks:       utils.ReadTasks("exercise-TC1"),
 	}
 	sim.InitJobs()
 
