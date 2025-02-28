@@ -33,19 +33,20 @@ func (rta *RTA) Run() bool {
 	rta.SortTasks()
 	for i, t := range rta.Tasks {
 		I := 0
-		var R_prev int
+		R_prev := -1
 		for {
 			R := I + t.WCET
-			R_prev = R
 			if R > t.Deadline {
 				return false
 			}
+			I = 0
 			for j := range i {
 				I += int(math.Ceil(float64(R)/float64(rta.Tasks[j].Period))) * rta.Tasks[j].WCET
 			}
 			if R == R_prev {
 				break
 			}
+			R_prev = R
 		}
 	}
 	return true
