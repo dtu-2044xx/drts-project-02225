@@ -7,49 +7,46 @@ import (
 )
 
 func main() {
-	sim := Simulator{
-		N:           60,
-		CurrentTime: 0,
-		Tasks: []*Task{
-			{
-				Task: model.Task{
-					Name:     "T1",
-					WCET:     1,
-					BCET:     0,
-					Period:   6,
-					Deadline: 6,
-					Priority: 1,
-				},
-				WCRT: 0,
+	tasks := []*Task{
+		{
+			Task: model.Task{
+				Name:     "T1",
+				WCET:     1,
+				BCET:     0,
+				Period:   6,
+				Deadline: 6,
+				Priority: 1,
 			},
-			{
-				Task: model.Task{
-					Name:     "T2",
-					WCET:     4,
-					BCET:     3,
-					Period:   60,
-					Deadline: 60,
-					Priority: 7,
-				},
-				WCRT: 0,
+			WCRT: 0,
+		},
+		{
+			Task: model.Task{
+				Name:     "T2",
+				WCET:     4,
+				BCET:     3,
+				Period:   60,
+				Deadline: 60,
+				Priority: 7,
 			},
-			{
-				Task: model.Task{
-					Name:     "T3",
-					WCET:     1,
-					BCET:     1,
-					Period:   10,
-					Deadline: 10,
-					Priority: 2,
-				},
-				WCRT: 0,
+			WCRT: 0,
+		},
+		{
+			Task: model.Task{
+				Name:     "T3",
+				WCET:     1,
+				BCET:     1,
+				Period:   10,
+				Deadline: 10,
+				Priority: 2,
 			},
+			WCRT: 0,
 		},
 	}
+	sim := NewSimulator(60, tasks, false)
 
-	sim.Run(false)
+	sim.Run()
 
-	for _, t := range sim.Tasks {
+	for _, t := range sim.GetTasks() {
 		fmt.Printf("%+v\n", t)
 	}
 }

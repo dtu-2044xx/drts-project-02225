@@ -5,32 +5,53 @@ import (
 	"sort"
 )
 
-type Simulator struct {
-	N           int
-	CurrentTime int
-	Tasks       []*Task
-	Jobs        []Job
+type ISimulator interface {
+	Run()
+	GetTasks() []*Task
 }
 
-// Proceeds to the next cycle
+type Simulator struct {
+	// Amount of loop iterations the simulator will use per run
+	Iterations int
+	// Used to check if a job is ready or has finished
+	CurrentTime int
+	// The list of tasks the simulator should use
+	Tasks []*Task
+	// The list of jobs the simulator has created for all tasks
+	Jobs []Job
+	// Whether or not the simulator's output should be deterministic or not
+	Deterministic bool
+}
+
+func NewSimulator(iterations int, tasks []*Task, deterministic bool) ISimulator {
+	sim := Simulator{
+		Iterations:    iterations,
+		CurrentTime:   0,
+		Tasks:         tasks,
+		Deterministic: deterministic,
+	}
+	return &sim
+}
+
+// Advances the simulator's time, and returns how much it was changed by
 func (s *Simulator) AdvanceTime() int {
 	s.CurrentTime += 1
 	return 1
 }
 
-// Given the simulator has tasks, create the jobs
-func (s *Simulator) InitJobs(deterministic bool) {
+// Given the simulator has tasks, create the jobs and sorts them
+func (s *Simulator) InitJobs() {
 	for _, task := range s.Tasks {
 
 		var executionTime int
-		if deterministic {
+		if s.Deterministic {
 			r := rand.New(rand.NewPCG(1, 100))
 			executionTime = r.IntN(task.WCET-task.BCET+1) + task.BCET
 		} else {
 			executionTime = rand.IntN(task.WCET-task.BCET+1) + task.BCET
 		}
 
-		for j := 1; j <= s.N/task.Period; j++ {
+		for j := 1; j <= s.Iterations/task.Period; j++ {
 			job := Job{
 				AssociatedTask: task,
 				Release:        task.Period * (j - 1),
@@ -49,10 +70,10 @@ func (s *Simulator) InitJobs(deterministic bool) {
 	})
 }
 
-func (s *Simulator) Run(deterministic bool) {
-	s.InitJobs(deterministic)
+func (s *Simulator) Run() {
+	s.InitJobs()
 
-	for s.CurrentTime <= s.N && len(s.Jobs) != 0 {
+	for s.CurrentTime <= s.Iterations && len(s.Jobs) != 0 {
 		currentJob := &s.Jobs[0]
 		delta := s.AdvanceTime()
 		if currentJob.Release > s.CurrentTime-delta {
@@ -67,4 +88,8 @@ func (s *Simulator) Run(deterministic bool) {
 			s.Jobs = s.Jobs[1:]
 		}
 	}
+}
+
+func (s *Simulator) GetTasks() []*Task {
+	return s.Tasks
 }
