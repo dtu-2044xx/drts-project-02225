@@ -13,10 +13,10 @@ type IRTA interface {
 
 type RTA struct {
 	// List of tasks used for the real-time analysis
-	Tasks []model.Task
+	Tasks []*model.Task
 }
 
-func NewRTA(tasks []model.Task) IRTA {
+func NewRTA(tasks []*model.Task) IRTA {
 	rta := RTA{Tasks: tasks}
 	return &rta
 }
