@@ -34,13 +34,22 @@ func (s *Simulator) AdvanceTime() int {
 }
 
 // Given the simulator has tasks, create the jobs
-func (s *Simulator) InitJobs() {
+func (s *Simulator) InitJobs(deterministic bool) {
 	for _, task := range s.Tasks {
+
+		var executionTime int
+		if deterministic {
+			r := rand.New(rand.NewPCG(1, 100))
+			executionTime = r.IntN(task.WCET-task.BCET+1) + task.BCET
+		} else {
+			executionTime = rand.IntN(task.WCET-task.BCET+1) + task.BCET
+		}
+
 		for j := 1; j <= s.N/task.Period; j++ {
 			job := Job{
 				AssociatedTask: task,
 				Release:        task.Period * (j - 1),
-				Time:           rand.IntN(task.WCET-task.BCET+1) + task.BCET,
+				Time:           executionTime,
 			}
 			s.Jobs = append(s.Jobs, job)
 		}
@@ -53,6 +62,26 @@ func (s *Simulator) InitJobs() {
 		}
 		return s.Jobs[i].Release < s.Jobs[j].Release
 	})
+}
+
+func (s *Simulator) Run(deterministic bool) {
+	s.InitJobs(deterministic)
+
+	for s.CurrentTime <= s.N && len(s.Jobs) != 0 {
+		currentJob := &s.Jobs[0]
+		delta := s.AdvanceTime()
+		if currentJob.Release > s.CurrentTime-delta {
+			continue
+		}
+		currentJob.Time -= delta
+		if currentJob.Time <= 0 {
+			currentJob.Response = s.CurrentTime - currentJob.Release
+			if currentJob.Response > currentJob.AssociatedTask.WCRT {
+				currentJob.AssociatedTask.WCRT = currentJob.Response
+			}
+			s.Jobs = s.Jobs[1:]
+		}
+	}
 }
 
 func main() {
@@ -95,23 +124,8 @@ func main() {
 			},
 		},
 	}
-	sim.InitJobs()
 
-	for sim.CurrentTime <= sim.N && len(sim.Jobs) != 0 {
-		currentJob := &sim.Jobs[0]
-		delta := sim.AdvanceTime()
-		if currentJob.Release > sim.CurrentTime-delta {
-			continue
-		}
-		currentJob.Time -= delta
-		if currentJob.Time <= 0 {
-			currentJob.Response = sim.CurrentTime - currentJob.Release
-			if currentJob.Response > currentJob.AssociatedTask.WCRT {
-				currentJob.AssociatedTask.WCRT = currentJob.Response
-			}
-			sim.Jobs = sim.Jobs[1:]
-		}
-	}
+	sim.Run(false)
 
 	for _, t := range sim.Tasks {
 		fmt.Printf("%+v\n", t)
