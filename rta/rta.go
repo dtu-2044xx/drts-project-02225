@@ -30,6 +30,7 @@ func (rta *RTA) SortTasks() {
 
 // Runs the real-time analysis, and returns whether or not the tasks are schedulable
 func (rta *RTA) Run() bool {
+	rta.SortTasks()
 	for i, t := range rta.Tasks {
 		I := 0
 		var R_prev int
