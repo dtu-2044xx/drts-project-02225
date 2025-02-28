@@ -3,11 +3,13 @@ package main
 import (
 	"math/rand/v2"
 	"sort"
+
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 )
 
 type ISimulator interface {
 	Run()
-	GetTasks() []*Task
+	GetTasks() []*model.Task
 }
 
 type Simulator struct {
@@ -16,14 +18,14 @@ type Simulator struct {
 	// Used to check if a job is ready or has finished
 	CurrentTime int
 	// The list of tasks the simulator should use
-	Tasks []*Task
+	Tasks []*model.Task
 	// The list of jobs the simulator has created for all tasks
 	Jobs []Job
 	// Whether or not the simulator's output should be deterministic or not
 	Deterministic bool
 }
 
-func NewSimulator(iterations int, tasks []*Task, deterministic bool) ISimulator {
+func NewSimulator(iterations int, tasks []*model.Task, deterministic bool) ISimulator {
 	sim := Simulator{
 		Iterations:    iterations,
 		CurrentTime:   0,
@@ -90,6 +92,6 @@ func (s *Simulator) Run() {
 	}
 }
 
-func (s *Simulator) GetTasks() []*Task {
+func (s *Simulator) GetTasks() []*model.Task {
 	return s.Tasks
 }

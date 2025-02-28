@@ -1,0 +1,4 @@
+Task,WCET,BCET,Period,Deadline,Priority
+T1,1,0,6,6,1
+T2,4,3,60,60,7
+T3,1,1,10,10,2
