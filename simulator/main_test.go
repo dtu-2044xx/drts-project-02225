@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -54,4 +55,51 @@ func TestRun(t *testing.T) {
 	}
 
 	assert.Equal(t, expected, sim.GetTasks(), "WCRT differs")
+}
+
+func TestGivenTestCases(t *testing.T) {
+	filenames := []string{"TC1", "TC2", "TC3"}
+	expectedResults := [][]*model.Task{
+		{
+			{Name: "T1", WCET: 1, BCET: 0, Period: 6, Deadline: 6, Priority: 1, WCRT: 10},
+			{Name: "T2", WCET: 4, BCET: 3, Period: 60, Deadline: 60, Priority: 7, WCRT: 15},
+			{Name: "T3", WCET: 1, BCET: 1, Period: 10, Deadline: 10, Priority: 2, WCRT: 7},
+			{Name: "T4", WCET: 2, BCET: 1, Period: 12, Deadline: 12, Priority: 3, WCRT: 8},
+			{Name: "T5", WCET: 2, BCET: 1, Period: 15, Deadline: 15, Priority: 4, WCRT: 7},
+			{Name: "T6", WCET: 3, BCET: 1, Period: 20, Deadline: 20, Priority: 5, WCRT: 7},
+			{Name: "T7", WCET: 4, BCET: 1, Period: 30, Deadline: 30, Priority: 6, WCRT: 11},
+		},
+		{
+			{Name: "T1", WCET: 1, BCET: 0, Period: 15, Deadline: 15, Priority: 1, WCRT: 29},
+			{Name: "T2", WCET: 2, BCET: 1, Period: 20, Deadline: 20, Priority: 2, WCRT: 26},
+			{Name: "T3", WCET: 3, BCET: 2, Period: 25, Deadline: 25, Priority: 3, WCRT: 24},
+			{Name: "T4", WCET: 4, BCET: 2, Period: 30, Deadline: 30, Priority: 4, WCRT: 22},
+			{Name: "T5", WCET: 5, BCET: 3, Period: 50, Deadline: 50, Priority: 5, WCRT: 11},
+			{Name: "T6", WCET: 5, BCET: 3, Period: 60, Deadline: 60, Priority: 6, WCRT: 14},
+			{Name: "T7", WCET: 6, BCET: 4, Period: 75, Deadline: 75, Priority: 7, WCRT: 18},
+			{Name: "T8", WCET: 9, BCET: 5, Period: 100, Deadline: 100, Priority: 8, WCRT: 24},
+			{Name: "T9", WCET: 12, BCET: 3, Period: 120, Deadline: 120, Priority: 9, WCRT: 29},
+			{Name: "T10", WCET: 11, BCET: 5, Period: 150, Deadline: 150, Priority: 10, WCRT: 35},
+			{Name: "T11", WCET: 15, BCET: 6, Period: 300, Deadline: 300, Priority: 11, WCRT: 43},
+		},
+		{
+			{Name: "T1", WCET: 3, BCET: 1, Period: 40, Deadline: 40, Priority: 1, WCRT: 50},
+			{Name: "T2", WCET: 7, BCET: 2, Period: 80, Deadline: 80, Priority: 2, WCRT: 14},
+			{Name: "T3", WCET: 13, BCET: 1, Period: 100, Deadline: 100, Priority: 3, WCRT: 23},
+			{Name: "T4", WCET: 18, BCET: 3, Period: 160, Deadline: 160, Priority: 4, WCRT: 18},
+			{Name: "T5", WCET: 22, BCET: 1, Period: 200, Deadline: 200, Priority: 5, WCRT: 24},
+			{Name: "T6", WCET: 27, BCET: 5, Period: 300, Deadline: 300, Priority: 6, WCRT: 35},
+			{Name: "T7", WCET: 29, BCET: 8, Period: 320, Deadline: 320, Priority: 7, WCRT: 48},
+			{Name: "T8", WCET: 34, BCET: 10, Period: 400, Deadline: 400, Priority: 8, WCRT: 64},
+			{Name: "T9", WCET: 35, BCET: 22, Period: 480, Deadline: 480, Priority: 9, WCRT: 89},
+		},
+	}
+	for idx, testName := range filenames {
+
+		filepath := fmt.Sprintf("../task-specifications/exercise-%s", testName)
+		tasks := utils.ReadTasks(filepath)
+		sim := NewSimulator(1000, tasks, true)
+		sim.Run()
+		assert.Equal(t, expectedResults[idx], sim.GetTasks(), "WCRT differs")
+	}
 }
