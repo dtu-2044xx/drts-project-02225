@@ -22,7 +22,7 @@ build-simulator-windows-amd64:
 	GOOS=windows GOARCH=amd64 go build -o ./build/simulator/windows/amd64/ ./simulator/
 build-simulator-windows-arm64:
 	@echo "Building the Simulator for linux arm64"
-	GOOS=linux GOARCH=arm64 go build -o ./build/simulator/windows/arm64/ ./simulator/
+	GOOS=windows GOARCH=arm64 go build -o ./build/simulator/windows/arm64/ ./simulator/
 build-simulator-macos-amd64:
 	@echo "Building the Simulator for macos amd64"
 	GOOS=darwin GOARCH=amd64 go build -o ./build/simulator/macos/amd64/ ./simulator/
