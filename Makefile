@@ -21,7 +21,7 @@ build-simulator-windows-amd64:
 	@echo "Building the Simulator for windows amd64"
 	GOOS=windows GOARCH=amd64 go build -o ./build/simulator/windows/amd64/ ./simulator/
 build-simulator-windows-arm64:
-	@echo "Building the Simulator for linux arm64"
+	@echo "Building the Simulator for windows arm64"
 	GOOS=windows GOARCH=arm64 go build -o ./build/simulator/windows/arm64/ ./simulator/
 build-simulator-macos-amd64:
 	@echo "Building the Simulator for macos amd64"
@@ -42,8 +42,8 @@ build-rta-windows-amd64:
 	@echo "Building the RTA for windows amd64"
 	GOOS=windows GOARCH=amd64 go build -o ./build/rta/windows/amd64/ ./rta/
 build-rta-windows-arm64:
-	@echo "Building the RTA for linux arm64"
-	GOOS=linux GOARCH=arm64 go build -o ./build/rta/windows/arm64/ ./rta/
+	@echo "Building the RTA for windows arm64"
+	GOOS=windows GOARCH=arm64 go build -o ./build/rta/windows/arm64/ ./rta/
 build-rta-macos-amd64:
 	@echo "Building the RTA for macos amd64"
 	GOOS=darwin GOARCH=amd64 go build -o ./build/rta/macos/amd64/ ./rta/
