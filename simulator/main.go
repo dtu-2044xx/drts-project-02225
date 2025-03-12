@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
@@ -29,10 +30,24 @@ func main() {
 		os.Exit(2)
 	}
 
+	// Use the second argument as the path to the result file (this is optional)
+	resultFilePath := flag.Arg(1)
+	if resultFilePath == "" {
+		resultFilePath = "result.csv"
+	}
+	os.Remove(resultFilePath)
+
 	sim := NewSimulator(*iterationsPtr, tasks, *useWorstCasePtr, *deterministicPtr, *runsPtr)
 	sim.Run()
 
+	result := []model.ResponseTimeRes{}
 	for _, t := range sim.GetTasks() {
 		fmt.Printf("%+v\n", t)
+		result = append(result, model.ResponseTimeRes{Name: t.Name, WCRT: t.WCRT})
+	}
+	err = utils.WriteResponseTimeRes(resultFilePath, result)
+	if err != nil {
+		fmt.Printf("Received error: %s\n", err.Error())
+		os.Exit(3)
 	}
 }

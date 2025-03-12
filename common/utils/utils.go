@@ -7,10 +7,6 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 )
 
-type CSVImporter interface {
-	ConvertCSVToTask(pathToCSVFile string) []model.Task
-}
-
 // Takes the file name (without extension) of a file in task-specifications and makes a task for each row in the csv file
 // Returns the created array of tasks
 func ReadTasks(path_to_file string) ([]*model.Task, error) {
@@ -29,4 +25,20 @@ func ReadTasks(path_to_file string) ([]*model.Task, error) {
 		return nil, err
 	}
 	return tasks, nil
+}
+
+// Takes a list filepath and list of ResponseTimeRes and creates a CSV file containing the tasks' names and their WCRT
+func WriteResponseTimeRes(filePath string, result []model.ResponseTimeRes) error {
+	resultFile, err := os.OpenFile(filePath, os.O_RDWR|os.O_CREATE, os.ModePerm)
+	if err != nil {
+		return err
+	}
+	defer resultFile.Close()
+
+	err = gocsv.MarshalFile(result, resultFile)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }

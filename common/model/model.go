@@ -9,3 +9,8 @@ type Task struct {
 	Priority int    `csv:"Priority"`
 	WCRT     int
 }
+
+type ResponseTimeRes struct {
+	Name string `csv:"Task"`
+	WCRT int    `csv:"WCRT"`
+}
