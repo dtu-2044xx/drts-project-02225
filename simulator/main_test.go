@@ -11,11 +11,11 @@ import (
 
 func TestAdvanceTime(t *testing.T) {
 	sim := Simulator{
-		CurrentTime: 0,
+		currentTime: 0,
 	}
-	assert.Equal(t, 0, sim.CurrentTime, "CurrentTime should be 0")
+	assert.Equal(t, 0, sim.currentTime, "CurrentTime should be 0")
 	sim.advanceTime()
-	assert.Equal(t, 1, sim.CurrentTime, "CurrentTime should be 1, after calling AdvanceTime()")
+	assert.Equal(t, 1, sim.currentTime, "CurrentTime should be 1, after calling AdvanceTime()")
 }
 
 func TestRun(t *testing.T) {

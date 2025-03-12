@@ -14,95 +14,95 @@ type ISimulator interface {
 
 type Simulator struct {
 	// Amount of loop iterations the simulator will use per run
-	Iterations int
+	iterations int
 	// Used to check if a job is ready or has finished
-	CurrentTime int
+	currentTime int
 	// The list of tasks the simulator should use
-	Tasks []*model.Task
+	tasks []*model.Task
 	// The list of jobs the simulator has created for all tasks
-	Jobs []Job
+	jobs []Job
 	// Whether or not the execution time always should be WCET
 	useWorstCase bool
 	// Whether or not the simulator's output should be deterministic or not
-	Deterministic bool
+	deterministic bool
 	// The amount of runs the simulator will do on a given taskset
-	Runs uint
+	runs uint
 }
 
 func NewSimulator(iterations int, tasks []*model.Task, useWorstCase bool, deterministic bool, runs uint) ISimulator {
 	sim := Simulator{
-		Iterations:    iterations,
-		CurrentTime:   0,
-		Tasks:         tasks,
+		iterations:    iterations,
+		currentTime:   0,
+		tasks:         tasks,
 		useWorstCase:  useWorstCase,
-		Deterministic: deterministic,
-		Runs:          runs,
+		deterministic: deterministic,
+		runs:          runs,
 	}
 	return &sim
 }
 
 // Advances the simulator's time, and returns how much it was changed by
 func (s *Simulator) advanceTime() int {
-	s.CurrentTime += 1
+	s.currentTime += 1
 	return 1
 }
 
 // Resets the variable attributes of the simulator to their initial values
 func (s *Simulator) resetSimulator() {
-	s.Jobs = []Job{}
-	s.CurrentTime = 0
+	s.jobs = []Job{}
+	s.currentTime = 0
 }
 
 // Given the simulator has tasks, create the jobs and sorts them
 func (s *Simulator) InitJobs() {
-	for _, task := range s.Tasks {
+	for _, task := range s.tasks {
 
 		var executionTime int
 		if s.useWorstCase {
 			executionTime = task.WCET
 		} else {
-			if s.Deterministic {
+			if s.deterministic {
 				r := rand.New(rand.NewPCG(1, 100))
 				executionTime = r.IntN(task.WCET-task.BCET+1) + task.BCET
 			} else {
 				executionTime = rand.IntN(task.WCET-task.BCET+1) + task.BCET
 			}
 		}
-		for j := 1; j <= s.Iterations/task.Period; j++ {
+		for j := 1; j <= s.iterations/task.Period; j++ {
 			job := Job{
 				AssociatedTask: task,
 				Release:        task.Period * (j - 1),
 				Time:           executionTime,
 			}
-			s.Jobs = append(s.Jobs, job)
+			s.jobs = append(s.jobs, job)
 		}
 	}
 
 	// Sort on first release/start time and then priority
-	sort.Slice(s.Jobs, func(i, j int) bool {
-		if s.Jobs[i].Release == s.Jobs[j].Release {
-			return s.Jobs[i].AssociatedTask.Priority < s.Jobs[j].AssociatedTask.Priority
+	sort.Slice(s.jobs, func(i, j int) bool {
+		if s.jobs[i].Release == s.jobs[j].Release {
+			return s.jobs[i].AssociatedTask.Priority < s.jobs[j].AssociatedTask.Priority
 		}
-		return s.Jobs[i].Release < s.Jobs[j].Release
+		return s.jobs[i].Release < s.jobs[j].Release
 	})
 }
 
 func (s *Simulator) Run() {
-	for range s.Runs {
+	for range s.runs {
 		s.InitJobs()
-		for s.CurrentTime <= s.Iterations && len(s.Jobs) != 0 {
-			currentJob := &s.Jobs[0]
+		for s.currentTime <= s.iterations && len(s.jobs) != 0 {
+			currentJob := &s.jobs[0]
 			delta := s.advanceTime()
-			if currentJob.Release > s.CurrentTime-delta {
+			if currentJob.Release > s.currentTime-delta {
 				continue
 			}
 			currentJob.Time -= delta
 			if currentJob.Time <= 0 {
-				currentJob.Response = s.CurrentTime - currentJob.Release
+				currentJob.Response = s.currentTime - currentJob.Release
 				if currentJob.Response > currentJob.AssociatedTask.WCRT {
 					currentJob.AssociatedTask.WCRT = currentJob.Response
 				}
-				s.Jobs = s.Jobs[1:]
+				s.jobs = s.jobs[1:]
 			}
 		}
 		s.resetSimulator()
@@ -110,5 +110,5 @@ func (s *Simulator) Run() {
 }
 
 func (s *Simulator) GetTasks() []*model.Task {
-	return s.Tasks
+	return s.tasks
 }
