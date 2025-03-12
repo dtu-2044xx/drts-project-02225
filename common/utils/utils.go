@@ -14,7 +14,10 @@ type CSVImporter interface {
 // Takes the file name (without extension) of a file in task-specifications and makes a task for each row in the csv file
 // Returns the created array of tasks
 func ReadTasks(path_to_file string) []*model.Task {
-	tasksFile, err := os.OpenFile(path_to_file+".csv", os.O_RDONLY, os.ModePerm)
+	if path_to_file[len(path_to_file)-4:] != ".csv" {
+		path_to_file += ".csv"
+	}
+	tasksFile, err := os.OpenFile(path_to_file, os.O_RDONLY, os.ModePerm)
 	if err != nil {
 		panic(err)
 	}
