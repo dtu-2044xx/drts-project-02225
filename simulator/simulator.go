@@ -21,17 +21,20 @@ type Simulator struct {
 	Tasks []*model.Task
 	// The list of jobs the simulator has created for all tasks
 	Jobs []Job
+	// Whether or not the execution time always should be WCET
+	useWorstCase bool
 	// Whether or not the simulator's output should be deterministic or not
 	Deterministic bool
 	// The amount of runs the simulator will do on a given taskset
 	Runs uint
 }
 
-func NewSimulator(iterations int, tasks []*model.Task, deterministic bool, runs uint) ISimulator {
+func NewSimulator(iterations int, tasks []*model.Task, useWorstCase bool, deterministic bool, runs uint) ISimulator {
 	sim := Simulator{
 		Iterations:    iterations,
 		CurrentTime:   0,
 		Tasks:         tasks,
+		useWorstCase:  useWorstCase,
 		Deterministic: deterministic,
 		Runs:          runs,
 	}
@@ -55,13 +58,16 @@ func (s *Simulator) InitJobs() {
 	for _, task := range s.Tasks {
 
 		var executionTime int
-		if s.Deterministic {
-			r := rand.New(rand.NewPCG(1, 100))
-			executionTime = r.IntN(task.WCET-task.BCET+1) + task.BCET
+		if s.useWorstCase {
+			executionTime = task.WCET
 		} else {
-			executionTime = rand.IntN(task.WCET-task.BCET+1) + task.BCET
+			if s.Deterministic {
+				r := rand.New(rand.NewPCG(1, 100))
+				executionTime = r.IntN(task.WCET-task.BCET+1) + task.BCET
+			} else {
+				executionTime = rand.IntN(task.WCET-task.BCET+1) + task.BCET
+			}
 		}
-
 		for j := 1; j <= s.Iterations/task.Period; j++ {
 			job := Job{
 				AssociatedTask: task,

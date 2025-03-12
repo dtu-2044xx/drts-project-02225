@@ -20,7 +20,7 @@ func TestAdvanceTime(t *testing.T) {
 
 func TestRun(t *testing.T) {
 	tasks := utils.ReadTasks("../task-specifications/test-1")
-	sim := NewSimulator(60, tasks, true, 3)
+	sim := NewSimulator(60, tasks, false, true, 3)
 
 	sim.Run()
 
@@ -98,7 +98,7 @@ func TestGivenTestCases(t *testing.T) {
 
 		filepath := fmt.Sprintf("../task-specifications/exercise-%s", testName)
 		tasks := utils.ReadTasks(filepath)
-		sim := NewSimulator(1000, tasks, true, 3)
+		sim := NewSimulator(1000, tasks, false, true, 3)
 		sim.Run()
 		assert.Equal(t, expectedResults[idx], sim.GetTasks(), "WCRT differs")
 	}
