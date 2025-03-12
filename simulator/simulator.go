@@ -23,22 +23,31 @@ type Simulator struct {
 	Jobs []Job
 	// Whether or not the simulator's output should be deterministic or not
 	Deterministic bool
+	// The amount of runs the simulator will do on a given taskset
+	Runs uint
 }
 
-func NewSimulator(iterations int, tasks []*model.Task, deterministic bool) ISimulator {
+func NewSimulator(iterations int, tasks []*model.Task, deterministic bool, runs uint) ISimulator {
 	sim := Simulator{
 		Iterations:    iterations,
 		CurrentTime:   0,
 		Tasks:         tasks,
 		Deterministic: deterministic,
+		Runs:          runs,
 	}
 	return &sim
 }
 
 // Advances the simulator's time, and returns how much it was changed by
-func (s *Simulator) AdvanceTime() int {
+func (s *Simulator) advanceTime() int {
 	s.CurrentTime += 1
 	return 1
+}
+
+// Resets the variable attributes of the simulator to their initial values
+func (s *Simulator) resetSimulator() {
+	s.Jobs = []Job{}
+	s.CurrentTime = 0
 }
 
 // Given the simulator has tasks, create the jobs and sorts them
@@ -73,22 +82,24 @@ func (s *Simulator) InitJobs() {
 }
 
 func (s *Simulator) Run() {
-	s.InitJobs()
-
-	for s.CurrentTime <= s.Iterations && len(s.Jobs) != 0 {
-		currentJob := &s.Jobs[0]
-		delta := s.AdvanceTime()
-		if currentJob.Release > s.CurrentTime-delta {
-			continue
-		}
-		currentJob.Time -= delta
-		if currentJob.Time <= 0 {
-			currentJob.Response = s.CurrentTime - currentJob.Release
-			if currentJob.Response > currentJob.AssociatedTask.WCRT {
-				currentJob.AssociatedTask.WCRT = currentJob.Response
+	for range s.Runs {
+		s.InitJobs()
+		for s.CurrentTime <= s.Iterations && len(s.Jobs) != 0 {
+			currentJob := &s.Jobs[0]
+			delta := s.advanceTime()
+			if currentJob.Release > s.CurrentTime-delta {
+				continue
 			}
-			s.Jobs = s.Jobs[1:]
+			currentJob.Time -= delta
+			if currentJob.Time <= 0 {
+				currentJob.Response = s.CurrentTime - currentJob.Release
+				if currentJob.Response > currentJob.AssociatedTask.WCRT {
+					currentJob.AssociatedTask.WCRT = currentJob.Response
+				}
+				s.Jobs = s.Jobs[1:]
+			}
 		}
+		s.resetSimulator()
 	}
 }
 

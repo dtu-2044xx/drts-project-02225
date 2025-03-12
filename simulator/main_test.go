@@ -14,13 +14,13 @@ func TestAdvanceTime(t *testing.T) {
 		CurrentTime: 0,
 	}
 	assert.Equal(t, 0, sim.CurrentTime, "CurrentTime should be 0")
-	sim.AdvanceTime()
+	sim.advanceTime()
 	assert.Equal(t, 1, sim.CurrentTime, "CurrentTime should be 1, after calling AdvanceTime()")
 }
 
 func TestRun(t *testing.T) {
 	tasks := utils.ReadTasks("../task-specifications/test-1")
-	sim := NewSimulator(60, tasks, true)
+	sim := NewSimulator(60, tasks, true, 3)
 
 	sim.Run()
 
@@ -98,7 +98,7 @@ func TestGivenTestCases(t *testing.T) {
 
 		filepath := fmt.Sprintf("../task-specifications/exercise-%s", testName)
 		tasks := utils.ReadTasks(filepath)
-		sim := NewSimulator(1000, tasks, true)
+		sim := NewSimulator(1000, tasks, true, 3)
 		sim.Run()
 		assert.Equal(t, expectedResults[idx], sim.GetTasks(), "WCRT differs")
 	}
