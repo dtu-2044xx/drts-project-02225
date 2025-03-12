@@ -42,3 +42,21 @@ func WriteResponseTimeRes(filePath string, result []model.ResponseTimeRes) error
 
 	return nil
 }
+
+func ReadResponseTimeRes(path_to_file string) ([]*model.ResponseTimeRes, error) {
+	if path_to_file[len(path_to_file)-4:] != ".csv" {
+		path_to_file += ".csv"
+	}
+	dataFile, err := os.OpenFile(path_to_file, os.O_RDONLY, os.ModePerm)
+	if err != nil {
+		return nil, err
+	}
+	defer dataFile.Close()
+
+	responeTime := []*model.ResponseTimeRes{}
+
+	if err := gocsv.UnmarshalFile(dataFile, &responeTime); err != nil { // Load tasks from file
+		return nil, err
+	}
+	return responeTime, nil
+}
