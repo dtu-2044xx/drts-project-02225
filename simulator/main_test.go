@@ -14,7 +14,7 @@ func TestAdvanceTime(t *testing.T) {
 		currentTime: 0,
 	}
 	assert.Equal(t, 0, sim.currentTime, "CurrentTime should be 0")
-	sim.advanceTime()
+	sim.advanceTime(0)
 	assert.Equal(t, 1, sim.currentTime, "CurrentTime should be 1, after calling AdvanceTime()")
 }
 
