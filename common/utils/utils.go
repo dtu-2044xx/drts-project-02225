@@ -13,17 +13,17 @@ type CSVImporter interface {
 
 // Takes the file name (without extension) of a file in task-specifications and makes a task for each row in the csv file
 // Returns the created array of tasks
-func ReadTasks(path_to_file string) []*model.Task {
+func ReadTasks(path_to_file string) ([]*model.Task, error) {
 	tasksFile, err := os.OpenFile(path_to_file+".csv", os.O_RDONLY, os.ModePerm)
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 	defer tasksFile.Close()
 
 	tasks := []*model.Task{}
 
 	if err := gocsv.UnmarshalFile(tasksFile, &tasks); err != nil { // Load tasks from file
-		panic(err)
+		return nil, err
 	}
-	return tasks
+	return tasks, nil
 }

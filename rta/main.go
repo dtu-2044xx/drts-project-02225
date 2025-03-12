@@ -7,7 +7,7 @@ import (
 )
 
 func main() {
-	tasks := utils.ReadTasks("task-specifications/exercise-TC1")
+	tasks, _ := utils.ReadTasks("task-specifications/exercise-TC1")
 
 	rta := NewRTA(tasks)
 
