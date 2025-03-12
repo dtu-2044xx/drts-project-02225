@@ -8,7 +8,7 @@ import (
 
 func main() {
 	tasks := utils.ReadTasks("./task-specifications/exercise-TC1")
-	sim := NewSimulator(60, tasks, false)
+	sim := NewSimulator(60, tasks, true, false)
 
 	sim.Run()
 
