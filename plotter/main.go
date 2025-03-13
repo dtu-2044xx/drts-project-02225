@@ -3,8 +3,10 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 	"gonum.org/v1/plot"
 	"gonum.org/v1/plot/plotter"
@@ -28,7 +30,21 @@ func main() {
 
 	csvName := fileNameWithoutExtension(fileName)
 
-	tasks, _ := utils.ReadResponseTimeRes(path + csvName)
+	tasks, err := utils.ReadResponseTimeRes(path + csvName)
+	if err != nil {
+		panic(err)
+	}
+
+	//plot := barChart(tasks)
+	plot := boxplot(tasks)
+
+	if err := plot.Save(450, 150, "graphs/"+csvName+".svg"); err != nil {
+		panic(err)
+	}
+
+}
+
+func barChart(tasks []*model.ResponseTimeRes) *plot.Plot {
 
 	values := make(plotter.Values, len(tasks))
 	names := make([]string, len(tasks))
@@ -37,16 +53,6 @@ func main() {
 		names[i] = task.Name
 	}
 
-	plot := barChart(values, names)
-
-	err := plot.Save(450, 150, "graphs/"+csvName+".svg")
-	if err != nil {
-		panic(err)
-	}
-
-}
-
-func barChart(values plotter.Values, names []string) *plot.Plot {
 	p := plot.New()
 	p.Title.Text = "Bar Plot"
 	p.Y.Label.Text = "wcrt"
@@ -60,6 +66,36 @@ func barChart(values plotter.Values, names []string) *plot.Plot {
 	bars.LineStyle.Width = vg.Length(0)
 	p.Add(bars)
 	p.NominalX(names...)
+
+	return p
+}
+
+func boxplot(tasks []*model.ResponseTimeRes) *plot.Plot {
+
+	taskdata := make(map[string]plotter.Values)
+	for _, task := range tasks {
+		taskdata[task.Name] = append(taskdata[task.Name], float64(task.WCRT))
+	}
+
+	var taskNames []string
+	for taskName := range taskdata {
+		taskNames = append(taskNames, taskName)
+	}
+	sort.Strings(taskNames)
+
+	p := plot.New()
+	p.Title.Text = "Boxplots"
+	p.Y.Label.Text = "wcrt"
+	p.NominalX(taskNames...)
+
+	for i, taskName := range taskNames {
+		values := taskdata[taskName]
+		box, err := plotter.NewBoxPlot(vg.Points(20), float64(i), values)
+		if err != nil {
+			panic(err)
+		}
+		p.Add(box)
+	}
 
 	return p
 }
