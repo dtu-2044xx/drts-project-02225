@@ -8,7 +8,7 @@ default:
 	@echo "* test-rta - tests the rta package"
 
 # Building
-build: build-simulator build-rta
+build: clean build-simulator build-rta
 ## Simulator
 build-simulator: build-simulator-linux-amd64 build-simulator-linux-arm64 build-simulator-windows-amd64 build-simulator-windows-arm64 build-simulator-macos-amd64 build-simulator-macos-arm64
 build-simulator-linux-amd64:
