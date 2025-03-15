@@ -14,7 +14,7 @@ func TestGivenTestCases(t *testing.T) {
 
 	for idx, testName := range filenames {
 		filepath := fmt.Sprintf("../task-specifications/exercise-%s", testName)
-		tasks := utils.ReadTasks(filepath)
+		tasks, _ := utils.ReadTasks(filepath)
 		rta := NewRTA(tasks)
 		assert.Equal(t, expectedResults[idx], rta.Run(), "RTA did not return true")
 	}
