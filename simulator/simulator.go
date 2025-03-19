@@ -5,7 +5,10 @@ import (
 	"math/rand/v2"
 	"sort"
 
+	"slices"
+
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
 type ISimulator interface {
@@ -21,7 +24,7 @@ type Simulator struct {
 	// The list of tasks the simulator should use
 	tasks []*model.Task
 	// The list of jobs the simulator has created for all tasks
-	jobs []Job
+	jobs []*Job
 	// Whether or not the execution time always should be WCET
 	useWorstCase bool
 	// Whether or not the simulator's output should be deterministic or not
@@ -33,8 +36,12 @@ type Simulator struct {
 }
 
 func NewSimulator(iterations int, tasks []*model.Task, useWorstCase bool, deterministic bool, distribution DistributionType, runs uint) ISimulator {
+	listOfPeriods := []int{}
+	for _, task := range tasks {
+		listOfPeriods = append(listOfPeriods, task.Period)
+	}
 	sim := Simulator{
-		iterations:    iterations,
+		iterations:    utils.LcmOfList(listOfPeriods) * iterations,
 		currentTime:   0,
 		tasks:         tasks,
 		useWorstCase:  useWorstCase,
@@ -46,21 +53,14 @@ func NewSimulator(iterations int, tasks []*model.Task, useWorstCase bool, determ
 }
 
 // Advances the simulator's time, and returns how much it was changed by
-func (s *Simulator) advanceTime(release int) int {
-	delta := 0
-	if release > s.currentTime {
-		// If the current job has not been released yet, skip to when it's released
-		delta = release - s.currentTime
-	} else {
-		delta = 1
-	}
-	s.currentTime += delta
-	return delta
+func (s *Simulator) advanceTime() int {
+	s.currentTime = s.currentTime + 1
+	return 1
 }
 
 // Resets the variable attributes of the simulator to their initial values
 func (s *Simulator) resetSimulator() {
-	s.jobs = []Job{}
+	s.jobs = []*Job{}
 	s.currentTime = 0
 }
 
@@ -94,7 +94,7 @@ func (s *Simulator) InitJobs() {
 			}
 		}
 		for j := 1; j <= s.iterations/task.Period; j++ {
-			job := Job{
+			job := &Job{
 				AssociatedTask: task,
 				Release:        task.Period * (j - 1),
 				Time:           executionTime,
@@ -110,6 +110,21 @@ func (s *Simulator) InitJobs() {
 		}
 		return s.jobs[i].Release < s.jobs[j].Release
 	})
+}
+
+func (s *Simulator) getJob() (*Job, int) {
+	var highestPriorityJob *Job
+	var jobIdx int
+	for idx, job := range s.jobs {
+		if job.Release > s.currentTime {
+			break
+		}
+		if highestPriorityJob == nil || job.AssociatedTask.Priority < highestPriorityJob.AssociatedTask.Priority {
+			highestPriorityJob = job
+			jobIdx = idx
+		}
+	}
+	return highestPriorityJob, jobIdx
 }
 
 func clamp(value, min, max int) int {
@@ -137,18 +152,18 @@ func (s *Simulator) Run() {
 	for range s.runs {
 		s.InitJobs()
 		for s.currentTime <= s.iterations && len(s.jobs) != 0 {
-			currentJob := &s.jobs[0]
-			delta := s.advanceTime(currentJob.Release)
-			if currentJob.Release > s.currentTime-delta {
-				continue
-			}
-			currentJob.Time -= delta
-			if currentJob.Time <= 0 {
-				currentJob.Response = s.currentTime - currentJob.Release
-				if currentJob.Response > currentJob.AssociatedTask.WCRT {
-					currentJob.AssociatedTask.WCRT = currentJob.Response
+			currentJob, idx := s.getJob()
+			if currentJob != nil {
+				currentJob.Time -= s.advanceTime()
+				if currentJob.Time <= 0 {
+					currentJob.Response = s.currentTime - currentJob.Release
+					if currentJob.Response > currentJob.AssociatedTask.WCRT {
+						currentJob.AssociatedTask.WCRT = currentJob.Response
+					}
+					s.jobs = slices.Delete(s.jobs, idx, idx+1)
 				}
-				s.jobs = s.jobs[1:]
+			} else {
+				s.advanceTime()
 			}
 		}
 		s.resetSimulator()
