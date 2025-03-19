@@ -1,11 +1,10 @@
 package main
 
 import (
+	"container/list"
 	"math"
 	"math/rand/v2"
 	"sort"
-
-	"slices"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
@@ -24,7 +23,7 @@ type Simulator struct {
 	// The list of tasks the simulator should use
 	tasks []*model.Task
 	// The list of jobs the simulator has created for all tasks
-	jobs []*Job
+	jobs *list.List
 	// Whether or not the execution time always should be WCET
 	useWorstCase bool
 	// Whether or not the simulator's output should be deterministic or not
@@ -48,6 +47,7 @@ func NewSimulator(iterations int, tasks []*model.Task, useWorstCase bool, determ
 		deterministic: deterministic,
 		distribution:  distribution,
 		runs:          runs,
+		jobs:          list.New(),
 	}
 	return &sim
 }
@@ -60,12 +60,13 @@ func (s *Simulator) advanceTime() int {
 
 // Resets the variable attributes of the simulator to their initial values
 func (s *Simulator) resetSimulator() {
-	s.jobs = []*Job{}
+	s.jobs = list.New()
 	s.currentTime = 0
 }
 
 // Given the simulator has tasks, create the jobs and sorts them
 func (s *Simulator) InitJobs() {
+	jobsSlice := []*Job{}
 	for _, task := range s.tasks {
 
 		var executionTime int
@@ -99,32 +100,35 @@ func (s *Simulator) InitJobs() {
 				Release:        task.Period * (j - 1),
 				Time:           executionTime,
 			}
-			s.jobs = append(s.jobs, job)
+			jobsSlice = append(jobsSlice, job)
 		}
 	}
 
 	// Sort on first release/start time and then priority
-	sort.Slice(s.jobs, func(i, j int) bool {
-		if s.jobs[i].Release == s.jobs[j].Release {
-			return s.jobs[i].AssociatedTask.Priority < s.jobs[j].AssociatedTask.Priority
+	sort.Slice(jobsSlice, func(i, j int) bool {
+		if jobsSlice[i].Release == jobsSlice[j].Release {
+			return jobsSlice[i].AssociatedTask.Priority < jobsSlice[j].AssociatedTask.Priority
 		}
-		return s.jobs[i].Release < s.jobs[j].Release
+		return jobsSlice[i].Release < jobsSlice[j].Release
 	})
+
+	for _, job := range jobsSlice {
+		s.jobs.PushBack(job)
+	}
 }
 
-func (s *Simulator) getJob() (*Job, int) {
-	var highestPriorityJob *Job
-	var jobIdx int
-	for idx, job := range s.jobs {
+func (s *Simulator) getJobElem() *list.Element {
+	var highestPriorityJob *list.Element
+	for jobElem := s.jobs.Front(); jobElem != nil; jobElem = jobElem.Next() {
+		job := jobElem.Value.(*Job)
 		if job.Release > s.currentTime {
 			break
 		}
-		if highestPriorityJob == nil || job.AssociatedTask.Priority < highestPriorityJob.AssociatedTask.Priority {
-			highestPriorityJob = job
-			jobIdx = idx
+		if highestPriorityJob == nil || job.AssociatedTask.Priority < highestPriorityJob.Value.(*Job).AssociatedTask.Priority {
+			highestPriorityJob = jobElem
 		}
 	}
-	return highestPriorityJob, jobIdx
+	return highestPriorityJob
 }
 
 func clamp(value, min, max int) int {
@@ -151,16 +155,17 @@ func poisson(lambda float64) int {
 func (s *Simulator) Run() {
 	for range s.runs {
 		s.InitJobs()
-		for s.currentTime <= s.iterations && len(s.jobs) != 0 {
-			currentJob, idx := s.getJob()
-			if currentJob != nil {
+		for s.currentTime <= s.iterations && s.jobs.Len() != 0 {
+			currentJobElem := s.getJobElem()
+			if currentJobElem != nil {
+				currentJob := currentJobElem.Value.(*Job)
 				currentJob.Time -= s.advanceTime()
 				if currentJob.Time <= 0 {
 					currentJob.Response = s.currentTime - currentJob.Release
 					if currentJob.Response > currentJob.AssociatedTask.WCRT {
 						currentJob.AssociatedTask.WCRT = currentJob.Response
 					}
-					s.jobs = slices.Delete(s.jobs, idx, idx+1)
+					s.jobs.Remove(currentJobElem)
 				}
 			} else {
 				s.advanceTime()
