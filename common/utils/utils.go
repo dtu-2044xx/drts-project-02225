@@ -60,3 +60,31 @@ func ReadResponseTimeRes(path_to_file string) ([]*model.ResponseTimeRes, error) 
 	}
 	return responeTime, nil
 }
+
+// The following 3 functions were made by copilot.microsoft.com, using the prompt "In GoLang give me a function to calculate the Least Common Multiplier of a list of integers"
+// Function to calculate the Greatest Common Divisor (GCD) of two integers
+func gcd(a, b int) int {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+
+// Function to calculate the Least Common Multiple (LCM) of two integers
+func lcm(a, b int) int {
+	return a / gcd(a, b) * b
+}
+
+// Function to calculate the LCM of a list of integers
+func LcmOfList(numbers []int) int {
+	if len(numbers) == 0 {
+		return 0
+	}
+
+	result := numbers[0]
+	for i := 1; i < len(numbers); i++ {
+		result = lcm(result, numbers[i])
+	}
+
+	return result
+}
