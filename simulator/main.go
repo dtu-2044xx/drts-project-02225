@@ -10,11 +10,20 @@ import (
 )
 
 func main() {
+	// Define a map to convert string input to DistributionType
+	distributionMap := map[string]DistributionType{
+		"uniform":     Uniform,
+		"poisson":     Poisson,
+		"exponential": Exponential,
+		"normal":      Normal,
+	}
+
 	// Defining flags
 	iterationsPtr := flag.Int("iterations", 100, "The amount of iterations each run has")
 	useWorstCasePtr := flag.Bool("useWorstCase", false, "Whether to always use a task's WCET for jobs")
 	deterministicPtr := flag.Bool("deterministic", false, "Whether the RNG should be deterministic (used for testing purposes)")
 	runsPtr := flag.Uint("runs", 3, "Amount of runs to perform on the given taskset")
+	distributionPtr := flag.String("distribution", "uniform", "Distribution type for execution time (uniform, poisson, exponential, normal)")
 	flag.Parse()
 
 	// Check if at least 1 argument was given
@@ -37,14 +46,25 @@ func main() {
 	}
 	os.Remove(resultFilePath)
 
-	sim := NewSimulator(*iterationsPtr, tasks, *useWorstCasePtr, *deterministicPtr, *runsPtr)
+	// Parse the distribution type
+	distribution, ok := distributionMap[*distributionPtr]
+	if !ok {
+		fmt.Println("Invalid distribution type. Valid options are: uniform, poisson, exponential, normal")
+		os.Exit(1)
+	}
+
+	// Create and run the simulator
+	sim := NewSimulator(*iterationsPtr, tasks, *useWorstCasePtr, *deterministicPtr, distribution, *runsPtr)
 	sim.Run()
 
+	// Collect and print results
 	result := []model.ResponseTimeRes{}
 	for _, t := range sim.GetTasks() {
 		fmt.Printf("%+v\n", t)
 		result = append(result, model.ResponseTimeRes{Name: t.Name, WCRT: t.WCRT})
 	}
+
+	// Write results to file
 	err = utils.WriteResponseTimeRes(resultFilePath, result)
 	if err != nil {
 		fmt.Printf("Received error: %s\n", err.Error())

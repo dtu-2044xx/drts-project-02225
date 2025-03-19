@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"math/rand/v2"
 	"sort"
 
@@ -27,15 +28,18 @@ type Simulator struct {
 	deterministic bool
 	// The amount of runs the simulator will do on a given taskset
 	runs uint
+	// Distribution type
+	distribution DistributionType
 }
 
-func NewSimulator(iterations int, tasks []*model.Task, useWorstCase bool, deterministic bool, runs uint) ISimulator {
+func NewSimulator(iterations int, tasks []*model.Task, useWorstCase bool, deterministic bool, distribution DistributionType, runs uint) ISimulator {
 	sim := Simulator{
 		iterations:    iterations,
 		currentTime:   0,
 		tasks:         tasks,
 		useWorstCase:  useWorstCase,
 		deterministic: deterministic,
+		distribution:  distribution,
 		runs:          runs,
 	}
 	return &sim
@@ -72,7 +76,21 @@ func (s *Simulator) InitJobs() {
 				r := rand.New(rand.NewPCG(1, 100))
 				executionTime = r.IntN(task.WCET-task.BCET+1) + task.BCET
 			} else {
-				executionTime = rand.IntN(task.WCET-task.BCET+1) + task.BCET
+				switch s.distribution {
+				case Uniform:
+					// Uniform distribution between BCET and WCET
+					executionTime = rand.IntN(task.WCET-task.BCET+1) + task.BCET
+				case Poisson:
+					// Poisson distribution with lambda (Can be adjusted)
+					lambda := float64(task.BCET+task.WCET) / 2.0
+					poissonValue := poisson(lambda)
+					executionTime = clamp(poissonValue, task.BCET, task.WCET)
+				default:
+					// Default to poisson distribution
+					lambda := float64(task.BCET+task.WCET) / 2.0
+					poissonValue := poisson(lambda)
+					executionTime = clamp(poissonValue, task.BCET, task.WCET)
+				}
 			}
 		}
 		for j := 1; j <= s.iterations/task.Period; j++ {
@@ -92,6 +110,27 @@ func (s *Simulator) InitJobs() {
 		}
 		return s.jobs[i].Release < s.jobs[j].Release
 	})
+}
+
+func clamp(value, min, max int) int {
+	if value < min {
+		return min
+	}
+	if value > max {
+		return max
+	}
+	return value
+}
+
+func poisson(lambda float64) int {
+	L := math.Exp(-lambda)
+	k := 0
+	p := 1.0
+	for p > L {
+		k++
+		p *= rand.Float64()
+	}
+	return k - 1
 }
 
 func (s *Simulator) Run() {

@@ -8,3 +8,12 @@ type Job struct {
 	Time           int
 	Response       int
 }
+
+type DistributionType int
+
+const (
+	Uniform     DistributionType = iota // Uniform distribution
+	Poisson                             // Poisson distribution
+	Exponential                         // Exponential distribution
+	Normal                              // Normal distribution
+)
