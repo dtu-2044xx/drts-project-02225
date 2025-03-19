@@ -19,7 +19,7 @@ func main() {
 	}
 
 	// Defining flags
-	iterationsPtr := flag.Int("iterations", 100, "The amount of iterations each run has")
+	iterationsPtr := flag.Int("iterations", 2, "The amount of iterations each run has")
 	useWorstCasePtr := flag.Bool("useWorstCase", false, "Whether to always use a task's WCET for jobs")
 	deterministicPtr := flag.Bool("deterministic", false, "Whether the RNG should be deterministic (used for testing purposes)")
 	runsPtr := flag.Uint("runs", 3, "Amount of runs to perform on the given taskset")
