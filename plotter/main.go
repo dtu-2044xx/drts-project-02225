@@ -1,7 +1,7 @@
 package main
 
 import (
-	"os"
+	"flag"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -22,11 +22,13 @@ func fileNameWithoutExtension(fileName string) string {
 
 func main() {
 
-	if len(os.Args) < 2 {
-		panic("Please provide path to csv file")
-	}
+	plotTypePtr := flag.String("plotType", "bar", "type of plot")
+	pathToInputFilePtr := flag.String("path", "result.csv", "Path to csv file to generate graph from")
+	// outputLocationPtr := flag.String("output", "graphs/", "Location of generated graph")
+	// outputNamePtr := flag.String("name", "", "Name of output graph")
+	flag.Parse()
 
-	path, fileName := filepath.Split(os.Args[1])
+	path, fileName := filepath.Split(*pathToInputFilePtr)
 
 	csvName := fileNameWithoutExtension(fileName)
 
@@ -35,8 +37,12 @@ func main() {
 		panic(err)
 	}
 
-	//plot := barChart(tasks)
-	plot := boxplot(tasks)
+	var plot *plot.Plot
+	if *plotTypePtr == "bar" {
+		plot = barChart(tasks)
+	} else if *plotTypePtr == "box" {
+		plot = boxplot(tasks)
+	}
 
 	if err := plot.Save(450, 150, "graphs/"+csvName+".svg"); err != nil {
 		panic(err)

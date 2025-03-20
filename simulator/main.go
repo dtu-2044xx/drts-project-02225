@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
@@ -58,14 +57,12 @@ func main() {
 	sim.Run()
 
 	// Collect and print results
-	result := []model.ResponseTimeRes{}
 	for _, t := range sim.GetTasks() {
 		fmt.Printf("%+v\n", t)
-		result = append(result, model.ResponseTimeRes{Name: t.Name, WCRT: t.WCRT})
 	}
 
 	// Write results to file
-	err = utils.WriteResponseTimeRes(resultFilePath, result)
+	err = utils.WriteResponseTimeRes(resultFilePath, sim.GetResult())
 	if err != nil {
 		fmt.Printf("Received error: %s\n", err.Error())
 		os.Exit(3)
