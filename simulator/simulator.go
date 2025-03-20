@@ -13,7 +13,7 @@ import (
 type ISimulator interface {
 	Run()
 	GetTasks() []*model.Task
-	GetResult() []model.ResponseTimeRes
+	GetResult() []*model.ResponseTimeRes
 }
 
 type Simulator struct {
@@ -34,7 +34,7 @@ type Simulator struct {
 	// Distribution type
 	distribution DistributionType
 	// Result for plotter
-	result []model.ResponseTimeRes
+	result []*model.ResponseTimeRes
 }
 
 func NewSimulator(iterations int, tasks []*model.Task, useWorstCase bool, deterministic bool, distribution DistributionType, runs uint) ISimulator {
@@ -51,7 +51,7 @@ func NewSimulator(iterations int, tasks []*model.Task, useWorstCase bool, determ
 		distribution:  distribution,
 		runs:          runs,
 		jobs:          list.New(),
-		result:        []model.ResponseTimeRes{},
+		result:        []*model.ResponseTimeRes{},
 	}
 	return &sim
 }
@@ -186,11 +186,11 @@ func (s *Simulator) saveResult() {
 		wcrt := s.tasks[i].WCRT
 
 		t := model.ResponseTimeRes{Name: name, WCRT: wcrt}
-		s.result = append(s.result, t)
+		s.result = append(s.result, &t)
 	}
 }
 
-func (s *Simulator) GetResult() []model.ResponseTimeRes {
+func (s *Simulator) GetResult() []*model.ResponseTimeRes {
 	return s.result
 }
 

@@ -28,7 +28,7 @@ func ReadTasks(path_to_file string) ([]*model.Task, error) {
 }
 
 // Takes a list filepath and list of ResponseTimeRes and creates a CSV file containing the tasks' names and their WCRT
-func WriteResponseTimeRes(filePath string, result []model.ResponseTimeRes) error {
+func WriteResponseTimeRes(filePath string, result []*model.ResponseTimeRes) error {
 	resultFile, err := os.OpenFile(filePath, os.O_RDWR|os.O_CREATE, os.ModePerm)
 	if err != nil {
 		return err

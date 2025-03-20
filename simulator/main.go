@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/plotter"
 )
 
 func main() {
@@ -56,12 +57,16 @@ func main() {
 	sim := NewSimulator(*iterationsPtr, tasks, *useWorstCasePtr, *deterministicPtr, distribution, *runsPtr)
 	sim.Run()
 
+	plotter := plotter.NewPlotter(sim.GetResult(), "graphs/")
+	plotter.BarChart("BarChart")
+	plotter.Boxplot("Boxplot")
+
 	// Collect and print results
 	for _, t := range sim.GetTasks() {
 		fmt.Printf("%+v\n", t)
 	}
 
-	// Write results to file
+	//Write results to file
 	err = utils.WriteResponseTimeRes(resultFilePath, sim.GetResult())
 	if err != nil {
 		fmt.Printf("Received error: %s\n", err.Error())
