@@ -66,6 +66,9 @@ func (s *Simulator) advanceTime() int {
 func (s *Simulator) resetSimulator() {
 	s.jobs = list.New()
 	s.currentTime = 0
+	for _, task := range s.tasks {
+		task.WCRT = 0
+	}
 }
 
 // Given the simulator has tasks, create the jobs and sorts them
