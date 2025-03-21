@@ -1,15 +1,22 @@
 default:
 	@echo "Use make with one of the following commands:"
 	@echo "* build - builds all packages for multiple OS and architectures"
+	@echo "* build-local - builds all packages for your machine's OS and architecture"
+	@echo "* build-simulator-local - builds the simulator executable for your machine's OS and architecture"
 	@echo "* build-simulator - builds the simulator executable for multiple OS and architectures"
-	@echo "* build-rta - builds the simulator executable for multiple OS and architectures"
+	@echo "* build-rta-local - builds the RTA executable for your machine's OS and architecture"
+	@echo "* build-rta - builds the RTA executable for multiple OS and architectures"
 	@echo "* test - tests all packages"
 	@echo "* test-simulator - tests the simulator package"
 	@echo "* test-rta - tests the rta package"
 
 # Building
 build: clean build-simulator build-rta
+build-local: clean build-simulator-local build-rta-local
 ## Simulator
+build-simulator-local:
+	@echo "Building the Simulator for your machine's OS and architecture"
+	go build -o ./build/simulator/ ./simulator/
 build-simulator: build-simulator-linux-amd64 build-simulator-linux-arm64 build-simulator-windows-amd64 build-simulator-windows-arm64 build-simulator-macos-amd64 build-simulator-macos-arm64
 build-simulator-linux-amd64:
 	@echo "Building the Simulator for linux amd64"
@@ -31,6 +38,9 @@ build-simulator-macos-arm64:
 	GOOS=darwin GOARCH=arm64 go build -o ./build/simulator/macos/arm64/ ./simulator/
 
 ## RTA
+build-rta-local:
+	@echo "Building the RTA for your machine's OS and architecture"
+	go build -o ./build/rta/ ./rta/
 build-rta: build-rta-linux-amd64 build-rta-linux-arm64 build-rta-windows-amd64 build-rta-windows-arm64 build-rta-macos-amd64 build-rta-macos-arm64
 build-rta-linux-amd64:
 	@echo "Building the RTA for linux amd64"
