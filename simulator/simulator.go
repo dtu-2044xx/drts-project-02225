@@ -76,7 +76,7 @@ func (s *Simulator) resetSimulator() {
 	s.jobs = list.New()
 	s.currentTime = 0
 	for _, task := range s.tasks {
-		task.WCRT = 0
+		task.WCRTInCurRun = 0
 	}
 }
 
@@ -178,8 +178,11 @@ func (s *Simulator) Run() {
 				currentJob.Time -= s.advanceTime()
 				if currentJob.Time <= 0 {
 					currentJob.Response = s.currentTime - currentJob.Release
-					if currentJob.Response > currentJob.AssociatedTask.WCRT {
-						currentJob.AssociatedTask.WCRT = currentJob.Response
+					if currentJob.Response > currentJob.AssociatedTask.WCRTInCurRun {
+						currentJob.AssociatedTask.WCRTInCurRun = currentJob.Response
+					}
+					if currentJob.Response > currentJob.AssociatedTask.WCRTForAllRuns {
+						currentJob.AssociatedTask.WCRTForAllRuns = currentJob.Response
 					}
 					s.jobs.Remove(currentJobElem)
 				}
@@ -195,7 +198,7 @@ func (s *Simulator) Run() {
 func (s *Simulator) saveResult() {
 	for i := range s.tasks {
 		name := s.tasks[i].Name
-		wcrt := s.tasks[i].WCRT
+		wcrt := s.tasks[i].WCRTInCurRun
 
 		t := model.ResponseTimeRes{Name: name, WCRT: wcrt}
 		s.result = append(s.result, &t)

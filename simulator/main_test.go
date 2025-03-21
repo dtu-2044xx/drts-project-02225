@@ -18,31 +18,34 @@ func TestRun(t *testing.T) {
 
 	expected := []*model.Task{
 		{
-			Name:     "T1",
-			WCET:     1,
-			BCET:     0,
-			Period:   6,
-			Deadline: 6,
-			Priority: 1,
-			WCRT:     1,
+			Name:           "T1",
+			WCET:           1,
+			BCET:           0,
+			Period:         6,
+			Deadline:       6,
+			Priority:       1,
+			WCRTInCurRun:   0,
+			WCRTForAllRuns: 1,
 		},
 		{
-			Name:     "T2",
-			WCET:     4,
-			BCET:     3,
-			Period:   60,
-			Deadline: 60,
-			Priority: 7,
-			WCRT:     6,
+			Name:           "T2",
+			WCET:           4,
+			BCET:           3,
+			Period:         60,
+			Deadline:       60,
+			Priority:       7,
+			WCRTInCurRun:   0,
+			WCRTForAllRuns: 6,
 		},
 		{
-			Name:     "T3",
-			WCET:     1,
-			BCET:     1,
-			Period:   10,
-			Deadline: 10,
-			Priority: 2,
-			WCRT:     2,
+			Name:           "T3",
+			WCET:           1,
+			BCET:           1,
+			Period:         10,
+			Deadline:       10,
+			Priority:       2,
+			WCRTInCurRun:   0,
+			WCRTForAllRuns: 2,
 		},
 	}
 
@@ -71,7 +74,7 @@ func TestNonSchedulableTaskSpecifications(t *testing.T) {
 			// Verify that at least one task in the non-schedulable folder has WCRT > Deadline.
 			missedDeadline := false
 			for _, task := range sim.GetTasks() {
-				if task.WCRT > task.Deadline || task.WCRT == 0 {
+				if task.WCRTForAllRuns > task.Deadline || task.WCRTForAllRuns == 0 {
 					missedDeadline = true
 					break
 				}
@@ -109,11 +112,11 @@ func TestSchedulableTaskSpecifications(t *testing.T) {
 
 			// Verify that all tasks in the schedulable folder have WCRT <= Deadline.
 			for _, task := range sim.GetTasks() {
-				if task.WCRT > task.Deadline {
+				if task.WCRTForAllRuns > task.Deadline {
 					t.Errorf(
 						"Task specification in file %s is incorrectly classified: "+
 							"Task %s has WCRT %d > Deadline %d, but it should be schedulable.",
-						file.Name(), task.Name, task.WCRT, task.Deadline,
+						file.Name(), task.Name, task.WCRTForAllRuns, task.Deadline,
 					)
 				}
 			}
