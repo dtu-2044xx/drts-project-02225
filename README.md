@@ -2,7 +2,7 @@
 
 # 02225 DRTS-Exercise
 
-This project implements a Very Simple Simulator (VSS) and a basic Response Time Analysis (RTA) tool for rate-monotonic scheduling. Written in Go for its concurrency and efficiency, the code reads an input file containing task sets with constraints.
+This exercise implements a Very Simple Simulator (VSS) and a basic Response Time Analysis (RTA) tool for rate-monotonic scheduling. Written in Go for its concurrency and efficiency, the code reads an input file containing task sets with constraints.
 
 VSS: Simulates task execution, computing the Worst-Case Response Time (WCRT) for each task. It supports random execution times between BCET and WCET or uses WCET exclusively.
 
