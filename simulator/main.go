@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/plotter"
 )
@@ -62,11 +61,9 @@ func main() {
 	plotter.Boxplot("Boxplot")
 
 	// Collect and print results
-	result := []model.ResponseTimeRes{}
 	fmt.Println("Task \tWCRT\tDeadline miss")
 	for _, t := range sim.GetTasks() {
-		fmt.Printf("%s\t%d\t%t\n", t.Name, t.WCRT, t.WCRT > t.Deadline)
-		result = append(result, model.ResponseTimeRes{Name: t.Name, WCRT: t.WCRT})
+		fmt.Printf("%s\t%d\t%t\n", t.Name, t.WCRTForAllRuns, t.WCRTForAllRuns > t.Deadline)
 	}
 
 	//Write results to file
