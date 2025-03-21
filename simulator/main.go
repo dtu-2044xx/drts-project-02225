@@ -12,23 +12,22 @@ import (
 func main() {
 	// Define a map to convert string input to DistributionType
 	distributionMap := map[string]DistributionType{
-		"uniform":     Uniform,
-		"poisson":     Poisson,
-		"exponential": Exponential,
-		"normal":      Normal,
+		"uniform": Uniform,
+		"poisson": Poisson,
 	}
 
 	// Defining flags
-	iterationsPtr := flag.Int("iterations", 2, "The amount of iterations each run has")
-	useWorstCasePtr := flag.Bool("useWorstCase", false, "Whether to always use a task's WCET for jobs")
-	deterministicPtr := flag.Bool("deterministic", false, "Whether the RNG should be deterministic (used for testing purposes)")
-	runsPtr := flag.Uint("runs", 3, "Amount of runs to perform on the given taskset")
-	distributionPtr := flag.String("distribution", "uniform", "Distribution type for execution time (uniform, poisson, exponential, normal)")
+	iterationsPtr := flag.Int("iterations", 2, "The amount of hyperperiods each run will do. Default is 2 (integer)")
+	useWorstCasePtr := flag.Bool("useWorstCase", false, "Whether to always use a task's WCET for jobs. Default is false (boolean)")
+	deterministicPtr := flag.Bool("deterministic", false, "Whether the RNG should be deterministic. Default is false (boolean)")
+	runsPtr := flag.Uint("runs", 3, "Amount of runs to perform on the given taskset. Default is 3 (integer)")
+	distributionPtr := flag.String("distribution", "poisson", "Distribution type for execution time (uniform or poisson). Default is poisson")
 	flag.Parse()
 
 	// Check if at least 1 argument was given
 	if len(flag.Args()) < 1 {
 		fmt.Println("Please provide a path to a csv file containing the taskset")
+		fmt.Println("simulator <path to csv file>")
 		os.Exit(1)
 	}
 
@@ -49,7 +48,7 @@ func main() {
 	// Parse the distribution type
 	distribution, ok := distributionMap[*distributionPtr]
 	if !ok {
-		fmt.Println("Invalid distribution type. Valid options are: uniform, poisson, exponential, normal")
+		fmt.Println("Invalid distribution type. Valid options are: uniform or poisson")
 		os.Exit(1)
 	}
 
@@ -59,8 +58,9 @@ func main() {
 
 	// Collect and print results
 	result := []model.ResponseTimeRes{}
+	fmt.Println("Task \tWCRT\tDeadline miss")
 	for _, t := range sim.GetTasks() {
-		fmt.Printf("%+v\n", t)
+		fmt.Printf("%s\t%d\t%t\n", t.Name, t.WCRT, t.WCRT > t.Deadline)
 		result = append(result, model.ResponseTimeRes{Name: t.Name, WCRT: t.WCRT})
 	}
 

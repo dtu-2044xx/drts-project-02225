@@ -12,8 +12,6 @@ type Job struct {
 type DistributionType int
 
 const (
-	Uniform     DistributionType = iota // Uniform distribution
-	Poisson                             // Poisson distribution
-	Exponential                         // Exponential distribution
-	Normal                              // Normal distribution
+	Uniform DistributionType = iota // Uniform distribution
+	Poisson                         // Poisson distribution
 )

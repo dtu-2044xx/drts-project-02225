@@ -8,9 +8,10 @@ import (
 )
 
 func main() {
-	// Check if at least 1 argument was given
-	if len(os.Args) < 1 {
+	// Check if at least 1 argument was given, besides the program's name
+	if len(os.Args) < 2 {
 		fmt.Println("Please provide a path to a csv file containing the taskset")
+		fmt.Println("rta <path to csv file>")
 		os.Exit(1)
 	}
 
