@@ -12,7 +12,6 @@ Both tools help estimate whether task deadlines are met by comparing WCRT to dea
 
 ## Table of Contents
 
-- [Description](#description)
 - [Building and Testing](#building-and-testing-the-programs)
   - [Requirements](#requirements)
   - [Makefile Commands](#makefile-commands)
