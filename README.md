@@ -41,7 +41,7 @@ The command line use of the RTA executable is as follows: `rta <path to csv file
 
 ### Very Simple Simulator (VSS)
 
-The command line use of the Simulator executable is as follows: `simulator <path to csv file>`. The Simulator program needs the path to the csv file containing the task list it needs to simulate. The output is a list showing the task names, their WCRT and whether or not they had a deadline miss.
+The command line use of the Simulator executable is as follows: `simulator <path to csv file>`. The Simulator program needs the path to the csv file containing the task list it needs to simulate. The output is a list showing the task names, their WCRT and whether or not they had a deadline miss. After the simulator has finnished the plotter tool will autogenerate a barchart and boxplot of the tasks WCRT.
 
 The simulator also has a variety of flags that can be seen with `simulator -h`. These flags **must** come before the path to the CSV file.
 
