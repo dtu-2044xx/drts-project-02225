@@ -1,3 +1,5 @@
+<!-- @format -->
+
 # Building and testing the programs
 
 The project requires [Go](https://go.dev/) version 1.24.0 to be installed on your machine in order to build and test it.
@@ -10,11 +12,11 @@ To test both programs: `make test`, which runs our testing suite that checks the
 
 # Running the programs
 
-## RTA
+## Response Time Analysator (RTA)
 
 The command line use of the RTA executable is as follows: `rta <path to csv file>`. The RTA program needs the path to the csv file containing the task list it needs to analyze. The output is a boolean that indicates if the task list is schedulable or not.
 
-## Simulator
+## Very Simple Simulator (VSS)
 
 The command line use of the Simulator executable is as follows: `simulator <path to csv file>`. The Simulator program needs the path to the csv file containing the task list it needs to simulate. The output is a list showing the task names, their WCRT and whether or not they had a deadline miss.
 
