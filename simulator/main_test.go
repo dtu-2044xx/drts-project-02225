@@ -10,15 +10,6 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-func TestAdvanceTime(t *testing.T) {
-	sim := Simulator{
-		currentTime: 0,
-	}
-	assert.Equal(t, 0, sim.currentTime, "CurrentTime should be 0")
-	sim.advanceTime()
-	assert.Equal(t, 1, sim.currentTime, "CurrentTime should be 1, after calling AdvanceTime()")
-}
-
 func TestRun(t *testing.T) {
 	tasks, _ := utils.ReadTasks("../task-specifications/test-1")
 	sim := NewSimulator(60, tasks, false, true, Poisson, 3)

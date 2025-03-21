@@ -54,8 +54,17 @@ func NewSimulator(iterations int, tasks []*model.Task, useWorstCase bool, determ
 
 // Advances the simulator's time, and returns how much it was changed by
 func (s *Simulator) advanceTime() int {
-	s.currentTime = s.currentTime + 1
-	return 1
+	delta := 1
+
+	// If there is no job to execute yet, skip to when the next one is released
+	earliestJobRelease := s.jobs.Front().Value.(*Job).Release
+	if s.currentTime < earliestJobRelease {
+		delta = earliestJobRelease - s.currentTime
+	}
+
+	// Advance the time and return how much it was advanced
+	s.currentTime = s.currentTime + delta
+	return delta
 }
 
 // Resets the variable attributes of the simulator to their initial values
