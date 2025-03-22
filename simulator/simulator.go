@@ -27,8 +27,6 @@ type Simulator struct {
 	jobs *list.List
 	// Whether or not the execution time always should be WCET
 	useWorstCase bool
-	// Whether or not the simulator's output should be deterministic or not
-	deterministic bool
 	// The amount of runs the simulator will do on a given taskset
 	runs uint
 	// Distribution type
@@ -37,21 +35,23 @@ type Simulator struct {
 	result []*model.ResponseTimeRes
 }
 
-func NewSimulator(iterations int, tasks []*model.Task, useWorstCase bool, deterministic bool, distribution DistributionType, runs uint) ISimulator {
+func NewSimulator(iterations int, tasks []*model.Task, useWorstCase bool, distribution DistributionType, runs uint) ISimulator {
 	listOfPeriods := []int{}
 	for _, task := range tasks {
 		listOfPeriods = append(listOfPeriods, task.Period)
 	}
+	if useWorstCase {
+		runs = 1
+	}
 	sim := Simulator{
-		iterations:    utils.LcmOfList(listOfPeriods) * iterations,
-		currentTime:   0,
-		tasks:         tasks,
-		useWorstCase:  useWorstCase,
-		deterministic: deterministic,
-		distribution:  distribution,
-		runs:          runs,
-		jobs:          list.New(),
-		result:        []*model.ResponseTimeRes{},
+		iterations:   utils.LcmOfList(listOfPeriods) * iterations,
+		currentTime:  0,
+		tasks:        tasks,
+		useWorstCase: useWorstCase,
+		distribution: distribution,
+		runs:         runs,
+		jobs:         list.New(),
+		result:       []*model.ResponseTimeRes{},
 	}
 	return &sim
 }
@@ -89,27 +89,23 @@ func (s *Simulator) InitJobs() {
 		if s.useWorstCase {
 			executionTime = task.WCET
 		} else {
-			if s.deterministic {
-				r := rand.New(rand.NewPCG(1, 100))
-				executionTime = r.IntN(task.WCET-task.BCET+1) + task.BCET
-			} else {
-				switch s.distribution {
-				case Uniform:
-					// Uniform distribution between BCET and WCET
-					executionTime = rand.IntN(task.WCET-task.BCET+1) + task.BCET
-				case Poisson:
-					// Poisson distribution with lambda (Can be adjusted)
-					lambda := float64(task.BCET+task.WCET) / 2.0
-					poissonValue := poisson(lambda)
-					executionTime = clamp(poissonValue, task.BCET, task.WCET)
-				default:
-					// Default to poisson distribution
-					lambda := float64(task.BCET+task.WCET) / 2.0
-					poissonValue := poisson(lambda)
-					executionTime = clamp(poissonValue, task.BCET, task.WCET)
-				}
+			switch s.distribution {
+			case Uniform:
+				// Uniform distribution between BCET and WCET
+				executionTime = rand.IntN(task.WCET-task.BCET+1) + task.BCET
+			case Poisson:
+				// Poisson distribution with lambda (Can be adjusted)
+				lambda := float64(task.BCET+task.WCET) / 2.0
+				poissonValue := poisson(lambda)
+				executionTime = clamp(poissonValue, task.BCET, task.WCET)
+			default:
+				// Default to poisson distribution
+				lambda := float64(task.BCET+task.WCET) / 2.0
+				poissonValue := poisson(lambda)
+				executionTime = clamp(poissonValue, task.BCET, task.WCET)
 			}
 		}
+
 		for j := 1; j <= s.iterations/task.Period; j++ {
 			job := &Job{
 				AssociatedTask: task,

@@ -12,7 +12,7 @@ import (
 
 func TestRun(t *testing.T) {
 	tasks, _ := utils.ReadTasks("../task-specifications/test-1")
-	sim := NewSimulator(60, tasks, false, true, Poisson, 3)
+	sim := NewSimulator(60, tasks, true, Poisson, 3)
 
 	sim.Run()
 
@@ -68,7 +68,7 @@ func TestNonSchedulableTaskSpecifications(t *testing.T) {
 				t.Fatalf("Failed to read tasks from file %s: %v", file.Name(), err)
 			}
 
-			sim := NewSimulator(1, tasks, true, true, Poisson, 1)
+			sim := NewSimulator(1, tasks, true, Poisson, 1)
 			sim.Run()
 
 			// Verify that at least one task in the non-schedulable folder has WCRT > Deadline.
@@ -107,7 +107,7 @@ func TestSchedulableTaskSpecifications(t *testing.T) {
 				t.Fatalf("Failed to read tasks from file %s: %v", file.Name(), err)
 			}
 
-			sim := NewSimulator(1, tasks, true, true, Poisson, 1)
+			sim := NewSimulator(1, tasks, true, Poisson, 1)
 			sim.Run()
 
 			// Verify that all tasks in the schedulable folder have WCRT <= Deadline.

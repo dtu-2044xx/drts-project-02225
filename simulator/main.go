@@ -19,7 +19,6 @@ func main() {
 	// Defining flags
 	iterationsPtr := flag.Int("iterations", 2, "The amount of hyperperiods each run will do. Default is 2 (integer)")
 	useWorstCasePtr := flag.Bool("useWorstCase", false, "Whether to always use a task's WCET for jobs. Default is false (boolean)")
-	deterministicPtr := flag.Bool("deterministic", false, "Whether the RNG should be deterministic. Default is false (boolean)")
 	runsPtr := flag.Uint("runs", 3, "Amount of runs to perform on the given taskset. Default is 3 (integer)")
 	distributionPtr := flag.String("distribution", "poisson", "Distribution type for execution time (uniform or poisson). Default is poisson")
 	flag.Parse()
@@ -53,7 +52,7 @@ func main() {
 	}
 
 	// Create and run the simulator
-	sim := NewSimulator(*iterationsPtr, tasks, *useWorstCasePtr, *deterministicPtr, distribution, *runsPtr)
+	sim := NewSimulator(*iterationsPtr, tasks, *useWorstCasePtr, distribution, *runsPtr)
 	sim.Run()
 
 	plotter := plotter.NewPlotter(sim.GetResult(), "graphs/")
