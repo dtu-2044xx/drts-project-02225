@@ -42,7 +42,7 @@ func (p *Plotter) SavePlot(plot *plot.Plot, name string) {
 	}
 }
 
-func (p *Plotter) barWidth(numberOfTasks int) vg.Length {
+func (p *Plotter) getBarWidth(numberOfTasks int) vg.Length {
 	space := float64(p.width) / float64(numberOfTasks)
 	return vg.Length(space * 0.7)
 }
@@ -115,7 +115,7 @@ func (p *Plotter) BarChart(name string) {
 	pl := plot.New()
 	defaultPlotStyle(pl, name, "WCRT", names)
 
-	bars, err := plotter.NewBarChart(values, p.barWidth(len(values)))
+	bars, err := plotter.NewBarChart(values, p.getBarWidth(len(values)))
 	if err != nil {
 		panic(err)
 	}
@@ -150,9 +150,10 @@ func (p *Plotter) Boxplot(name string) {
 	pl := plot.New()
 	defaultPlotStyle(pl, name, "WCRT", taskNames)
 
+	barWidth := p.getBarWidth(len(taskNames))
 	for i, taskName := range taskNames {
 		values := taskdata[taskName]
-		box, err := plotter.NewBoxPlot(p.barWidth(len(taskNames)), float64(i), values)
+		box, err := plotter.NewBoxPlot(barWidth, float64(i), values)
 		if err != nil {
 			panic(err)
 		}
