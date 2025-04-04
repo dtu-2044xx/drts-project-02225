@@ -62,3 +62,255 @@ Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-i
 
 1. Install the extension `ms-vscode-remote.remote-containers`
 2. When opening the repo as a workspace open the command palette and choose `Dev Containers: Reopen in Container`
+
+```mermaid
+classDiagram
+
+    class Core {
+        string id
+        float speed_factor
+        Scheduler scheduler
+        uint time
+
+        run(uint stoptime)
+        init()
+    }
+
+    class Component {
+        string id
+        string core_id
+        string scheduler
+        float budget
+        float period
+        bool component_scheduable
+    }
+
+    class Task {
+        string task_name
+        float wcet
+        string component_id
+        int priority
+        float period
+        bool task_schedulable
+        float avg_response_time
+        float max_response_time
+        uint deadline
+    }
+
+    class TaskJob {
+        uint executionTime
+        uint deadline
+        uint releaseTime
+
+        run(uint budget)
+    }
+
+    class ComponentJob {
+        uint executionTime
+        uint deadline
+        uint releaseTime
+
+        init()
+        run(uint budget)
+    }
+
+    Core "1" *-- "*" ComponentJob
+    ComponentJob "1" *-- "*" TaskJob
+    Component "1" -- "*" ComponentJob
+    Task "1" -- "*" TaskJob
+    Component "1" -- "*" Task
+```
+
+# Event Driven class diagram
+
+```mermaid
+classDiagram
+
+    note for Queue "Is essentially a wrapper for a PriorityQueue when sorting based on EDF or RM"
+    class Queue {
+        <<Interface>>
+        Push(Job)
+        Job Pop()
+    }
+
+    class RMQueue
+    class EDFQueue
+
+    RMQueue -- Queue
+    EDFQueue -- Queue
+    Queue -- Job
+
+    class EventQueue {
+        Push(Event)
+        Event Pop()
+    }
+
+    class Event {
+        Job* job
+        int time
+        EventType type
+    }
+
+    class EventType {
+        <<enum>>
+        ARRIVAL
+        COMPLETED
+    }
+
+    Event -- EventType
+    Event -- EventQueue
+    EventQueue -- Queue
+
+    class Job {
+        int executionTime
+        int arrivalTime
+        int deadline
+        Task* task
+        Component* component
+    }
+
+    class Task {
+        string task_name
+        float wcet
+        string component_id
+        int priority
+        float period
+        bool task_schedulable
+        float avg_response_time
+        float max_response_time
+        AddResponseTime()
+    }
+
+    class Component {
+        string id
+        string core_id
+        string scheduler
+        float budget
+        float period
+        bool component_scheduable
+        AddResponseTime()
+    }
+
+    Job -- Task
+    Job -- Component
+    Event -- Job
+
+    class ComponentExe {
+        Job currentJob
+        int lastStartTime
+        int currentTime
+        Run(int deadline, int coreTime)
+    }
+
+    class CoreExe {
+        Job currentJob
+        int lastStartTime
+        int currentTime
+        Run(int)
+    }
+
+    Job -- CoreExe
+    ComponentExe -- Job
+
+```
+
+# Pseudo code
+
+```
+EventType = ARRIVAL | COMPLETED
+
+Task {
+    string task_name
+    float wcet
+    string component_id
+    int priority
+    float period
+    bool task_schedulable
+    float avg_response_time
+    float max_response_time
+}
+
+TaskJob {
+    int priority
+    float executionTime
+    float arrivalTime
+    float deadline
+    Task* associatedTask
+}
+
+Event {
+    TaskJob job
+    int time
+    EventType type
+}
+
+EventQueue EQ // Queue of events sorted by time and then event type (COMPLETED is higher than ARRIVAL)
+JobQueue JQ // Queue of jobs sorted by priority or deadline (RM or EDF)
+
+TaskJob* currentJob = null
+float lastJobStartTime
+float currentTime = 0.0
+float simulationDeadline = 1234.56 // For the core this comes from the Main function, for the component it comes from the core
+
+// Run the simulation while there is something to do and the system deadline has not been reached
+while !EQ.empty() && currentTime <= simulationDeadline {
+
+    // Get next event
+    Event ev = EQ.pop()
+
+    // Advance the clock
+    currentTime = ev.time
+
+    // Handle event
+    switch ev.type {
+        case ARRIVAL:
+            JQ.push(ev.job)
+
+            // Check if there is already a job running
+            if currentJob != null {
+                // Check if preemption is needed
+                if ev.job.priority > currentJob.priority {
+                    // Reduce the execution time from when it started executing to now
+                    currentJob.executionTime -= currentTime - lastJobStartTime
+                    EQ.Remove(?) // Need some kind of pointer or ID to remove the completion event
+                    EQ.push({currentJob, currentTime + currentJob.executionTime + ev.job.executionTime, COMPLETED})
+                    JQ.push(currentJob)
+
+                    // Switch to the new job
+                    currentJob = JQ.pop()
+                    lastJobStartTime = currentTime
+                }
+            } else { // If no job is currently running, then run the new one
+                currentJob = JQ.pop()
+                lastJobStartTime = currentTime
+            }
+
+            // Create event for when the new job is completed
+            EQ.push({ev.job, currentTime + ev.job.executionTime, COMPLETED})
+
+        case COMPLETED:
+            // Calculate and save response time for job
+            float response = currentTime - ev.job.arrivalTime
+            ev.job.associatedTask.AddResponseTime(response) // Updates the task's Max and Avg. response time
+
+            // Check next job, remember null check
+            currentJob = JQ.pop()
+            lastJobStartTime = currentTime
+    }
+
+    // Generate new events
+    float timeSkip = EQ.first().time - currentTime // The amount of time we are skipping
+    // For every task use their period to somehow calculate if any of them has to create a new ARRIVAL event in the timeskip
+    // If new events were made, then calculate timeskip again
+
+    if (timeskip != 0) {
+        // For cores it could here call the component's RunFor function which would run the same loop. The budget can be calculated by seeing if the
+        desired budget is lower than the time until the next event (that has a higher priority). If so then use the budget, otherwise use the difference
+    }
+
+    if (currentTime + timeSkip > simulationDeadline) {
+        // save timeSkip
+        // save currentTime + timeSkip - simulationDeadline
+    }
+}
+```
