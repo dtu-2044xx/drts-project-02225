@@ -1,17 +1,28 @@
 package model
 
 type Task struct {
-	Name           string `csv:"Task"`
-	WCET           int    `csv:"WCET"`
-	BCET           int    `csv:"BCET"`
-	Period         int    `csv:"Period"`
-	Deadline       int    `csv:"Deadline"`
-	Priority       int    `csv:"Priority"`
-	WCRTInCurRun   int    // The task's WCRT in the current run
-	WCRTForAllRuns int    // The task's WCRT across all runs
+	Name        string  `csv:"task_name"`
+	WCET        float64 `csv:"wcet"`
+	WCETInt     int
+	Period      float64 `csv:"period"`
+	PeriodInt   int
+	ComponentID string `csv:"component_id"`
+	Priority    int    `csv:"priority"`
 }
 
-type ResponseTimeRes struct {
-	Name string `csv:"Task"`
-	WCRT int    `csv:"WCRT"`
+type Architecture struct {
+	CoreID      string  `csv:"core_id"`
+	SpeedFactor float64 `csv:"speed_factor"`
+	Scheduler   string  `csv:"scheduler"`
+}
+
+type Budget struct {
+	ComponentID string  `csv:"component_id"`
+	Scheduler   string  `csv:"scheduler"`
+	Budget      float64 `csv:"budget"`
+	BudgetInt   int
+	Period      float64 `csv:"period"`
+	PeriodInt   int
+	CoreID      string `csv:"core_id"`
+	Priority    int    `csv:"priority"`
 }

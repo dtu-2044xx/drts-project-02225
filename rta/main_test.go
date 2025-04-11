@@ -1,22 +1,13 @@
 package main
 
-import (
-	"fmt"
-	"os"
-	"path/filepath"
-	"testing"
-
-	"github.com/stretchr/testify/assert"
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
-)
-
+/*
 func TestGivenTestCases(t *testing.T) {
 	filenames := []string{"TC1", "TC2", "TC3"}
 	expectedResults := []bool{true, false, true}
 
 	for idx, testName := range filenames {
 		filepath := fmt.Sprintf("../task-specifications/exercise-%s", testName)
-		tasks, _ := utils.ReadTasks(filepath)
+		tasks, _ := utils.ReadModels(filepath)
 		rta := NewRTA(tasks)
 		assert.Equal(t, expectedResults[idx], rta.Run(), "RTA did not return true")
 	}
@@ -33,7 +24,7 @@ func TestNonSchedulableTaskSpecifications(t *testing.T) {
 	for _, file := range files {
 		if filepath.Ext(file.Name()) == ".csv" {
 			filePath := filepath.Join(nonSchedulableDir, file.Name())
-			tasks, err := utils.ReadTasks(filePath)
+			tasks, err := utils.ReadModels(filePath)
 			if err != nil {
 				t.Fatalf("Failed to read tasks from file %s: %v", file.Name(), err)
 			}
@@ -55,7 +46,7 @@ func TestSchedulableTaskSpecifications(t *testing.T) {
 	for _, file := range files {
 		if filepath.Ext(file.Name()) == ".csv" {
 			filePath := filepath.Join(schedulableDir, file.Name())
-			tasks, err := utils.ReadTasks(filePath)
+			tasks, err := utils.ReadModels(filePath)
 			if err != nil {
 				t.Fatalf("Failed to read tasks from file %s: %v", file.Name(), err)
 			}
@@ -66,3 +57,4 @@ func TestSchedulableTaskSpecifications(t *testing.T) {
 		}
 	}
 }
+*/

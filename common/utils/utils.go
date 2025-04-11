@@ -9,24 +9,57 @@ import (
 
 // Takes the file name (without extension) of a file in task-specifications and makes a task for each row in the csv file
 // Returns the created array of tasks
-func ReadTasks(path_to_file string) ([]*model.Task, error) {
-	if path_to_file[len(path_to_file)-4:] != ".csv" {
-		path_to_file += ".csv"
+func ReadModels(pathToTasks, pathToArch, pathToBudget string) ([]*model.Task, []*model.Architecture, []*model.Budget, error) {
+	// Open task file
+	if pathToTasks[len(pathToTasks)-4:] != ".csv" {
+		pathToTasks += ".csv"
 	}
-	tasksFile, err := os.OpenFile(path_to_file, os.O_RDONLY, os.ModePerm)
+	tasksFile, err := os.OpenFile(pathToTasks, os.O_RDONLY, os.ModePerm)
 	if err != nil {
-		return nil, err
+		return nil, nil, nil, err
 	}
 	defer tasksFile.Close()
 
+	// Open arch file
+	if pathToArch[len(pathToArch)-4:] != ".csv" {
+		pathToArch += ".csv"
+	}
+	archFile, err := os.OpenFile(pathToArch, os.O_RDONLY, os.ModePerm)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	defer archFile.Close()
+
+	// Open budget file
+	if pathToBudget[len(pathToBudget)-4:] != ".csv" {
+		pathToBudget += ".csv"
+	}
+	budgetFile, err := os.OpenFile(pathToBudget, os.O_RDONLY, os.ModePerm)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	defer budgetFile.Close()
+
 	tasks := []*model.Task{}
+	archs := []*model.Architecture{}
+	budgets := []*model.Budget{}
 
 	if err := gocsv.UnmarshalFile(tasksFile, &tasks); err != nil { // Load tasks from file
-		return nil, err
+		return nil, nil, nil, err
 	}
-	return tasks, nil
+
+	if err := gocsv.UnmarshalFile(archFile, &archs); err != nil { // Load archs from file
+		return nil, nil, nil, err
+	}
+
+	if err := gocsv.UnmarshalFile(budgetFile, &budgets); err != nil { // Load budgets from file
+		return nil, nil, nil, err
+	}
+
+	return tasks, archs, budgets, nil
 }
 
+/*
 // Takes a list filepath and list of ResponseTimeRes and creates a CSV file containing the tasks' names and their WCRT
 func WriteResponseTimeRes(filePath string, result []*model.ResponseTimeRes) error {
 	resultFile, err := os.OpenFile(filePath, os.O_RDWR|os.O_CREATE, os.ModePerm)
@@ -60,6 +93,7 @@ func ReadResponseTimeRes(path_to_file string) ([]*model.ResponseTimeRes, error) 
 	}
 	return responeTime, nil
 }
+*/
 
 // The following 3 functions were made by copilot.microsoft.com, using the prompt "In GoLang give me a function to calculate the Least Common Multiplier of a list of integers"
 // Function to calculate the Greatest Common Divisor (GCD) of two integers

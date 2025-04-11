@@ -5,19 +5,30 @@ import (
 	"sort"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
+
+type resource struct {
+	alpha float64
+	delta float64
+}
 
 type IRTA interface {
 	Run() bool
 }
 
 type RTA struct {
-	// List of tasks used for the real-time analysis
-	Tasks []*model.Task
+	Tasks   []*model.Task
+	Archs   []*model.Architecture
+	Budgets []*model.Budget
 }
 
-func NewRTA(tasks []*model.Task) IRTA {
-	rta := RTA{Tasks: tasks}
+func NewRTA(tasks []*model.Task, archs []*model.Architecture, budgets []*model.Budget) IRTA {
+	rta := RTA{
+		Tasks:   tasks,
+		Archs:   archs,
+		Budgets: budgets,
+	}
 	return &rta
 }
 
@@ -28,26 +39,98 @@ func (rta *RTA) SortTasks() {
 	})
 }
 
+func (rta *RTA) sbf(resource resource, time float64) float64 {
+	if time >= resource.delta {
+		return resource.alpha * (time - resource.delta)
+	} else {
+		return 0
+	}
+}
+
 // Runs the real-time analysis, and returns whether or not the tasks are schedulable
 func (rta *RTA) Run() bool {
 	rta.SortTasks()
-	for i, t := range rta.Tasks {
-		I := 0
-		R_prev := -1
-		for {
-			R := I + t.WCET
-			if R > t.Deadline {
-				return false
+
+	// Checks core schedulability
+	for _, core := range rta.Archs {
+		n := 0.0
+		sum := 0.0
+		schedulable := false
+
+		for _, component := range rta.Budgets {
+			if component.CoreID == core.CoreID {
+				n += 1.0
+				sum += float64(component.BudgetInt) / float64(component.PeriodInt)
 			}
-			I = 0
-			for j := range i {
-				I += int(math.Ceil(float64(R)/float64(rta.Tasks[j].Period))) * rta.Tasks[j].WCET
-			}
-			if R == R_prev {
-				break
-			}
-			R_prev = R
+		}
+
+		if core.Scheduler == "EDF" {
+			schedulable = sum <= 1.0
+		} else if core.Scheduler == "RM" {
+			schedulable = sum <= n*(math.Pow(2.0, 1.0/n)-1)
+		}
+
+		if !schedulable {
+			return false
 		}
 	}
+
+	// Check component schedulability
+	for _, core := range rta.Archs {
+		for _, component := range rta.Budgets {
+			if component.CoreID == core.CoreID {
+				if component.Scheduler == "RM" {
+					for _, task := range rta.Tasks {
+						if task.ComponentID == component.ComponentID {
+							taskSchedulable := false
+							for t := range task.PeriodInt {
+								sum := 0
+
+								for _, taskHP := range rta.Tasks {
+									if taskHP.ComponentID == component.ComponentID && taskHP.Priority < task.Priority {
+										sum += int(math.Ceil(float64(t)/float64(taskHP.PeriodInt))) * taskHP.WCETInt
+									}
+								}
+
+								dbf := task.WCETInt + sum
+								sbf := rta.sbf(resource{alpha: float64(component.BudgetInt) / float64(component.PeriodInt), delta: 2 * (float64(component.PeriodInt) - float64(component.BudgetInt))}, float64(t))
+								taskSchedulable = float64(dbf) <= sbf
+								if taskSchedulable {
+									break
+								}
+							}
+							if !taskSchedulable {
+								return false
+							}
+						}
+					}
+				} else if component.Scheduler == "EDF" {
+					var listOfPeriod []int
+
+					for _, task := range rta.Tasks {
+						if task.ComponentID == component.ComponentID {
+							listOfPeriod = append(listOfPeriod, int(task.Period))
+						}
+					}
+
+					hyperperiod := utils.LcmOfList(listOfPeriod)
+
+					for t := range hyperperiod {
+						sum := 0
+						for _, task := range rta.Tasks {
+							if task.ComponentID == component.ComponentID {
+								sum += int(math.Floor(float64(t)/float64(task.PeriodInt))) * task.WCETInt
+								componentSchedulable := float64(sum) <= rta.sbf(resource{alpha: component.Budget / component.Period, delta: 2 * (component.Period - component.Budget)}, float64(t))
+								if !componentSchedulable {
+									return false
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
 	return true
 }
