@@ -1,9 +1,11 @@
 package main
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
 func TestTest(t *testing.T) {
@@ -12,15 +14,14 @@ func TestTest(t *testing.T) {
 	assert.Equal(t, expected, actual, "1+2 is somehow not 3?")
 }
 
-
 func TestTask_UpdateResponseTime(t *testing.T) {
 	tests := []struct {
-		name           string
-		task           Task
-		responseTimes  []float64
-		wantAvg        float64
-		wantMax        float64
-		wantCount      int
+		name          string
+		task          Task
+		responseTimes []float64
+		wantAvg       float64
+		wantMax       float64
+		wantCount     int
 	}{
 		{
 			name:          "single response",
@@ -74,4 +75,21 @@ func TestTask_UpdateResponseTime(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestConvertion(t *testing.T) {
+
+	pArcs := "/workspaces/drts-project/task-specifications/4-large-test-case/architecture.csv"
+	pBuds := "/workspaces/drts-project/task-specifications/4-large-test-case/budgets.csv"
+	pTasks := "/workspaces/drts-project/task-specifications/4-large-test-case/tasks.csv"
+
+	tasks, arcs, budgets, err := utils.ReadModels(pTasks, pArcs, pBuds)
+
+	if err != nil {
+		return
+	}
+
+	cores, components, ttask := convertToSim(arcs, budgets, tasks)
+
+	fmt.Printf("%v %v %v", cores, components, ttask)
 }
