@@ -12,16 +12,18 @@ Both tools help estimate whether task deadlines are met by comparing WCRT to dea
 
 ## Table of Contents
 
-- [Building and Testing](#building-and-testing-the-programs)
-  - [Requirements](#requirements)
-  - [Makefile Commands](#makefile-commands)
-- [Running the Programs](#running-the-programs)
-  - [Response Time Analyzer (RTA)](#response-time-analyzer-rta)
-  - [Very Simple Simulator (VSS)](#very-simple-simulator-vss)
-- [Repo Setup](#repo-setup)
-  - [Git Configuration](#git-configuration)
-  - [Docker Desktop Installation](#docker-desktop-installation)
-  - [VS Code Setup](#vs-code-setup)
+- [02225 DRTS-Exercise](#02225-drts-exercise)
+  - [Table of Contents](#table-of-contents)
+  - [Building and testing the programs](#building-and-testing-the-programs)
+  - [Running the programs](#running-the-programs)
+    - [Response Time Analysator (RTA)](#response-time-analysator-rta)
+    - [Very Simple Simulator (VSS)](#very-simple-simulator-vss)
+  - [Repo setup](#repo-setup)
+    - [Git](#git)
+    - [Docker Desktop](#docker-desktop)
+    - [VS Code](#vs-code)
+- [Event Driven class diagram](#event-driven-class-diagram)
+- [Pseudo code](#pseudo-code)
 
 ## Building and testing the programs
 
@@ -291,7 +293,7 @@ while !EQ.empty() && currentTime <= simulationDeadline {
         case COMPLETED:
             // Calculate and save response time for job
             float response = currentTime - ev.job.arrivalTime
-            ev.job.associatedTask.AddResponseTime(response) // Updates the task's Max and Avg. response time
+            ev.job.associatedTask.UpdateResponseTime(response) // Updates the task's Max and Avg. response time
 
             // Check next job, remember null check
             currentJob = JQ.pop()

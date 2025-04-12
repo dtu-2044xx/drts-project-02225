@@ -45,19 +45,27 @@ type Component struct {
 }
 
 type Task struct {
-	taskName    string
-	wcet        float64
-	component   *Component
-	priority    float64
-	period      float64
-	schedulable bool
-	avgResponse float64
-	maxResponse float64
-}
-
-func (t *Task) AddResponseTimes(responseTime float64) {
-
-}
+	taskName      string
+	wcet          float64
+	component     *Component
+	priority      float64
+	period        float64
+	schedulable   bool
+	avgResponse   float64  
+	maxResponse   float64
+	sumResponse   float64
+	responseCount int      
+  }
+  
+  func (t *Task) UpdateResponseTime(responseTime float64) {
+	t.responseCount++
+	t.sumResponse += responseTime  
+	t.avgResponse = t.sumResponse / float64(t.responseCount)
+	
+	if responseTime > t.maxResponse {
+	    t.maxResponse = responseTime
+	}
+  }
 
 type Job struct {
 	executionTime float64
