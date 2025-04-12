@@ -70,7 +70,7 @@ func (ce *ComponentExe) Run(deadline, coreCurrentTime float64) {
 			// Update response time for task
 			responseTime := ce.currentTime - ce.currentJob.arrivalTime
 			ce.logging.Logf("Job for task %s just finished at time %f\nArrival time was %f\nResponse time is %f", ev.job.task.taskName, ce.currentTime, ev.job.arrivalTime, responseTime)
-			ev.job.task.AddResponseTimes(responseTime)
+			ev.job.task.UpdateResponseTime(responseTime)
 			ce.currentJob = nil
 		}
 
