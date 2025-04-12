@@ -37,9 +37,9 @@ type CoreExe struct {
 	currentJob    *Job
 	lastStartTime float64
 	currentTime   float64
-	components    []*Component
-	eq            PriorityQueueEvent
-	jq            PriorityQueueRM
+	componentExes []*ComponentExe
+	eq            *PriorityQueueEvent
+	jq            *PriorityQueueRM
 	logging       logging.Logging
 }
 
@@ -95,8 +95,8 @@ type ComponentExe struct {
 	currentJob    *Job
 	lastStartTime float64
 	currentTime   float64
-	eq            PriorityQueueEvent
-	jq            PriorityQueueRM
+	eq            *PriorityQueueEvent
+	jq            *PriorityQueueRM
 	logging       logging.Logging
 }
 

@@ -2,7 +2,7 @@ package main
 
 func (ce *CoreExe) Run(deadline float64) {
 	// Run simulation until there are no more events and the deadline has not been reached
-	for len(ce.eq) != 0 && ce.currentTime <= deadline {
+	for len(*ce.eq) != 0 && ce.currentTime <= deadline {
 		// Get latest event
 		ev := (ce.eq.Pop()).(*Event)
 		ce.logging.Logf("Popped event: %s for %s at time %f", ev.eventType, ev.job.component.id, ce.currentTime)
@@ -16,7 +16,7 @@ func (ce *CoreExe) Run(deadline float64) {
 		case ARRIVAL:
 			// Add the job to the job queue
 			ce.jq.Push(ev.job)
-			ce.logging.Logf("Pushed arrived job to queue. Length is now: %d", len(ce.jq))
+			ce.logging.Logf("Pushed arrived job to queue. Length is now: %d", len(*ce.jq))
 
 			// Check if a job is already running
 			if ce.currentJob != nil {
@@ -63,13 +63,13 @@ func (ce *CoreExe) Run(deadline float64) {
 		}
 
 		// Calculate time until next event
-		timeSkip := ce.eq[0].time - ce.currentTime
+		timeSkip := (*ce.eq)[0].time - ce.currentTime
 		ce.logging.Logf("Time skip is %f", timeSkip)
 
 		// Create new events
 		timeToSkipTo := ce.currentTime + timeSkip
 		eqTmp := ce.eq
-		for _, ev := range ce.eq {
+		for _, ev := range *ce.eq {
 			// If a component's nextArrivalTime is within the timeskip
 			if timeToSkipTo >= ev.job.component.nextArrivalTime {
 				// Create the next arrival event
@@ -91,7 +91,7 @@ func (ce *CoreExe) Run(deadline float64) {
 		ce.eq = eqTmp
 
 		// Check if time skip is now less
-		timeSkip = ce.eq[0].time - ce.currentTime
+		timeSkip = (*ce.eq)[0].time - ce.currentTime
 		ce.logging.Logf("Time skip is now %f", timeSkip)
 
 		if timeSkip > 0.0 {
