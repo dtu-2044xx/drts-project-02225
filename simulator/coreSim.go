@@ -18,7 +18,7 @@ func (ce *CoreExe) Run(deadline float64) {
 			// Check if a job is already running
 			if ce.currentJob != nil {
 				// Check for preemption (a lower priority value means it has higher priority)
-				if ev.job.task.priority < ce.currentJob.task.priority {
+				if ev.job.component.priority < ce.currentJob.component.priority {
 					// Reduce the execution time for the job that is being preempted
 					ce.currentJob.executionTime -= ce.currentTime - ce.lastStartTime
 					newCompletedTime := ce.currentTime + ce.currentJob.executionTime + ev.job.executionTime

@@ -44,6 +44,7 @@ type Component struct {
 	schedulable     bool
 	tasks           []*Task
 	nextArrivalTime float64
+	priority        float64
 }
 
 type Task struct {
