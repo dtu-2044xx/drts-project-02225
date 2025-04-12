@@ -16,7 +16,7 @@ const (
 
 type Event struct {
 	job       *Job
-	time      uint
+	time      float64
 	eventType EventType
 }
 
@@ -29,65 +29,52 @@ type CoreExe struct {
 	Exe
 	core          *Core
 	currentJob    Job
-	lastStartTime uint
-	currentTime   uint
-	components    []Component
+	lastStartTime float64
+	currentTime   float64
+	components    []*Component
 }
 
 type Component struct {
 	id          string
 	core        *CoreExe
 	scheduler   Scheduler
-	budget      uint
-	period      uint
+	budget      float64
+	period      float64
 	schedulable bool
-	tasks       []Task
+	tasks       []*Task
 }
 
 type Task struct {
 	taskName    string
-	wcet        uint
+	wcet        float64
 	component   *Component
-	priority    uint
-	period      uint
+	priority    float64
+	period      float64
 	schedulable bool
 	avgResponse float64
-	maxResponse uint
+	maxResponse float64
+}
+
+func (t *Task) AddResponseTimes(responseTime float64) {
+
 }
 
 type Job struct {
-	executionTime uint
-	arrivalTime   uint
-	deadline      uint
+	executionTime float64
+	arrivalTime   float64
+	deadline      float64
 	task          *Task
 	component     *Component
 }
 
-type Queue interface {
-	Push(job Job)
-	Pop() Job
-}
-
 type Exe interface {
-	Run(deadline, currentTime uint)
+	Run(deadline, currentTime float64)
 }
 
 type ComponentExe struct {
 	Exe
 	component     *Component
 	currentJob    *Job
-	lastStartTime uint
-	currentTime   uint
-}
-
-type RMQueue struct {
-	Queue
-}
-
-type EDFQueue struct {
-	Queue
-}
-
-type EventQueue struct {
-	Queue
+	lastStartTime float64
+	currentTime   float64
 }
