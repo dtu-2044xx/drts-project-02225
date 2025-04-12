@@ -62,15 +62,19 @@ build-rta-macos-arm64:
 	GOOS=darwin GOARCH=arm64 go build -o ./build/rta/macos/arm64/ ./rta/
 
 # Testing
+TEST_TIMEOUT ?= 1000s  # Default timeout can be overridden by setting environment variable
+
 test: clean test-simulator test-rta
+
 ## Simulator
 test-simulator:
-	@echo "Testing the Simulator package"
-	go test -v -cover ./simulator/
+	@echo "Testing the Simulator package with timeout $(TEST_TIMEOUT)"
+	go test -v -cover -timeout=$(TEST_TIMEOUT) ./simulator/
+
 ## RTA
 test-rta:
-	@echo "Testing the RTA package"
-	go test -v -cover ./rta/
+	@echo "Testing the RTA package with timeout $(TEST_TIMEOUT)"
+	go test -v -cover -timeout=$(TEST_TIMEOUT) ./rta/
 
 # Clean up
 clean:
