@@ -1,6 +1,9 @@
 package main
 
-import "gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
+import (
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
+)
 
 type Scheduler string
 
@@ -20,11 +23,13 @@ type Event struct {
 	job       *Job
 	time      float64
 	eventType EventType
+	index     int // Needed for the priority queue
 }
 
 type Core struct {
 	speedFactor float64
 	scheduler   Scheduler
+	components  []*Component
 }
 
 type CoreExe struct {
@@ -33,28 +38,28 @@ type CoreExe struct {
 	lastStartTime float64
 	currentTime   float64
 	components    []*Component
-	eq            EventQueue
-	jq            JobQueue
+	eq            PriorityQueueEvent
+	jq            PriorityQueueRM
 	logging       logging.Logging
 }
 
 type Component struct {
 	id              string
-	core            *CoreExe
+	core            *Core
 	scheduler       Scheduler
 	budget          float64
 	period          float64
+	priority        int
 	schedulable     bool
 	tasks           []*Task
 	nextArrivalTime float64
-	priority        float64
 }
 
 type Task struct {
 	taskName        string
 	wcet            float64
 	component       *Component
-	priority        float64
+	priority        int
 	period          float64
 	schedulable     bool
 	avgResponse     float64
@@ -82,6 +87,7 @@ type Job struct {
 	component     *Component
 	completedEv   *Event
 	componentExe  *ComponentExe
+	index         int // Needed for the priority queue
 }
 
 type ComponentExe struct {
@@ -89,17 +95,78 @@ type ComponentExe struct {
 	currentJob    *Job
 	lastStartTime float64
 	currentTime   float64
-	eq            EventQueue
-	jq            JobQueue
+	eq            PriorityQueueEvent
+	jq            PriorityQueueRM
 	logging       logging.Logging
 }
 
-type EventQueue []*Event
+func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*model.Task) ([]*Core, []*Component, []*Task) {
 
-type JobQueue []*Job
+	coreMap := make(map[string]*Core, len(arcs))
+	componentMap := make(map[string]*Component, len(budgets))
+	taskMap := make(map[string]*Task, len(tasks))
 
-func (eq *EventQueue) Pop() *Event
-func (eq *EventQueue) Push(ev *Event)
-func (eq *EventQueue) Update(ev *Event, time float64)
-func (jq *JobQueue) Pop() *Job
-func (jq *JobQueue) Push(job *Job)
+	for _, arc := range arcs {
+		core := Core{
+			speedFactor: arc.SpeedFactor,
+			scheduler:   Scheduler(arc.Scheduler),
+		}
+
+		coreMap[arc.CoreID] = &core
+	}
+
+	for _, budget := range budgets {
+
+		component := Component{
+			id:          budget.ComponentID,
+			core:        coreMap[budget.CoreID],
+			scheduler:   Scheduler(budget.Scheduler),
+			budget:      budget.Budget,
+			period:      budget.Period,
+			priority:    budget.Priority,
+			schedulable: false,
+		}
+
+		core := component.core
+		core.components = append(core.components, &component)
+
+		componentMap[budget.ComponentID] = &component
+	}
+
+	for _, task := range tasks {
+
+		component := componentMap[task.ComponentID]
+
+		t := Task{
+			taskName:    task.Name,
+			wcet:        task.WCET / component.core.speedFactor,
+			component:   component,
+			priority:    task.Priority,
+			period:      task.Period,
+			schedulable: false,
+			avgResponse: 0,
+			maxResponse: 0,
+		}
+		component.tasks = append(component.tasks, &t)
+
+		taskMap[task.Name] = &t
+	}
+
+	var cores []*Core
+	for _, v := range coreMap {
+		cores = append(cores, v)
+	}
+
+	var components []*Component
+	for _, v := range componentMap {
+		components = append(components, v)
+	}
+
+	var t []*Task
+	for _, v := range taskMap {
+		t = append(t, v)
+	}
+
+	return cores, components, t
+
+}

@@ -4,7 +4,7 @@ func (ce *CoreExe) Run(deadline float64) {
 	// Run simulation until there are no more events and the deadline has not been reached
 	for len(ce.eq) != 0 && ce.currentTime <= deadline {
 		// Get latest event
-		ev := ce.eq.Pop()
+		ev := (ce.eq.Pop()).(*Event)
 		ce.logging.Logf("Popped event: %s for %s at time %f", ev.eventType, ev.job.component.id, ce.currentTime)
 
 		// Advance the timer
@@ -28,12 +28,12 @@ func (ce *CoreExe) Run(deadline float64) {
 					// Reduce the execution time for the job that is being preempted
 					ce.currentJob.executionTime -= ce.currentTime - ce.lastStartTime
 					newCompletedTime := ce.currentTime + ce.currentJob.executionTime + ev.job.executionTime
-					ce.eq.Update(ce.currentJob.completedEv, newCompletedTime)
+					ce.eq.update(ce.currentJob.completedEv, newCompletedTime)
 					ce.jq.Push(ce.currentJob)
 
 					// Switch to the new job
 					ce.logging.Log("Switching to new job")
-					ce.currentJob = ce.jq.Pop()
+					ce.currentJob = (ce.jq.Pop()).(*Job)
 					ce.lastStartTime = ce.currentTime
 					completedEv := &Event{
 						job:       ev.job,
@@ -46,7 +46,7 @@ func (ce *CoreExe) Run(deadline float64) {
 				// No preemption, so the new job just waits until its turn
 			} else { // No job is running, so the new one can start
 				ce.logging.Log("No job is running, starting on the new job")
-				ce.currentJob = ce.jq.Pop()
+				ce.currentJob = (ce.jq.Pop()).(*Job)
 				ce.lastStartTime = ce.currentTime
 				completedEv := &Event{
 					job:       ev.job,
