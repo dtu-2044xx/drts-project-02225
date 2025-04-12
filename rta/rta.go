@@ -47,6 +47,14 @@ func (rta *RTA) sbf(resource resource, time float64) float64 {
 	}
 }
 
+func alpha(BudgetInt int, PeriodInt int) float64 {
+	return float64(BudgetInt) / float64(PeriodInt)
+}
+
+func delta(PeriodInt int, BudgetInt int) float64 {
+	return (2 * (float64(PeriodInt) - float64(BudgetInt)))
+}
+
 // Runs the real-time analysis, and returns whether or not the tasks are schedulable
 func (rta *RTA) Run() bool {
 	rta.SortTasks()
@@ -60,7 +68,7 @@ func (rta *RTA) Run() bool {
 		for _, component := range rta.Budgets {
 			if component.CoreID == core.CoreID {
 				n += 1.0
-				sum += float64(component.BudgetInt) / float64(component.PeriodInt)
+				sum += alpha(component.BudgetInt, component.PeriodInt)
 			}
 		}
 
@@ -79,13 +87,15 @@ func (rta *RTA) Run() bool {
 	for _, core := range rta.Archs {
 		for _, component := range rta.Budgets {
 			if component.CoreID == core.CoreID {
+				currComponentRessource := resource{alpha(component.BudgetInt, component.PeriodInt), delta(component.PeriodInt, component.BudgetInt)}
+				startDelta := int(math.Floor(delta(component.PeriodInt, component.BudgetInt)))
 				if component.Scheduler == "RM" {
 					for _, task := range rta.Tasks {
 						if task.ComponentID == component.ComponentID {
 							taskSchedulable := false
-							for t := range task.PeriodInt {
-								sum := 0
 
+							for t := startDelta; t < task.PeriodInt; t++ {
+								sum := 0
 								for _, taskHP := range rta.Tasks {
 									if taskHP.ComponentID == component.ComponentID && taskHP.Priority < task.Priority {
 										sum += int(math.Ceil(float64(t)/float64(taskHP.PeriodInt))) * taskHP.WCETInt
@@ -93,7 +103,8 @@ func (rta *RTA) Run() bool {
 								}
 
 								dbf := task.WCETInt + sum
-								sbf := rta.sbf(resource{alpha: float64(component.BudgetInt) / float64(component.PeriodInt), delta: 2 * (float64(component.PeriodInt) - float64(component.BudgetInt))}, float64(t))
+
+								sbf := rta.sbf(currComponentRessource, float64(t))
 								taskSchedulable = float64(dbf) <= sbf
 								if taskSchedulable {
 									break
@@ -114,13 +125,12 @@ func (rta *RTA) Run() bool {
 					}
 
 					hyperperiod := utils.LcmOfList(listOfPeriod)
-
-					for t := range hyperperiod {
+					for t := startDelta; t < hyperperiod; t++ {
 						sum := 0
 						for _, task := range rta.Tasks {
 							if task.ComponentID == component.ComponentID {
 								sum += int(math.Floor(float64(t)/float64(task.PeriodInt))) * task.WCETInt
-								componentSchedulable := float64(sum) <= rta.sbf(resource{alpha: component.Budget / component.Period, delta: 2 * (component.Period - component.Budget)}, float64(t))
+								componentSchedulable := float64(sum) <= rta.sbf(currComponentRessource, float64(t))
 								if !componentSchedulable {
 									return false
 								}
