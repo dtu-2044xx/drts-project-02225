@@ -1,6 +1,7 @@
 package main
 
 import (
+	"container/heap"
 	"fmt"
 	"testing"
 
@@ -8,10 +9,161 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-func TestTest(t *testing.T) {
-	expected := 3
-	actual := 1 + 2
-	assert.Equal(t, expected, actual, "1+2 is somehow not 3?")
+func TestPriorityQueueEDF(t *testing.T) {
+	pq := make(PriorityQueueEDF, 0)
+	heap.Init(&pq)
+
+	job := &Job{
+		executionTime: 5,
+		arrivalTime:   0,
+		deadline:      40,
+		task:          nil,
+		component:     nil,
+	}
+	heap.Push(&pq, job)
+
+	job2 := &Job{
+		executionTime: 8,
+		arrivalTime:   0,
+		deadline:      60,
+		task:          nil,
+		component:     nil,
+	}
+	heap.Push(&pq, job2)
+
+	job3 := &Job{
+		executionTime: 10,
+		arrivalTime:   0,
+		deadline:      20,
+		task:          nil,
+		component:     nil,
+	}
+	heap.Push(&pq, job3)
+
+	var lastDeadline = heap.Pop(&pq).(*Job).deadline
+	for pq.Len() > 0 {
+		deadline := heap.Pop(&pq).(*Job).deadline
+		assert.LessOrEqualf(t, lastDeadline, deadline, "Priority is not ascending")
+	}
+}
+
+// func TestPriorityQueueRM(t *testing.T) {
+// 		dir := "task-specifications/2-small-test-case/"
+// 	taskk, architecture, budget, _ := utils.ReadModels(dir+"tasks", dir+"architecture", dir+"budgets")
+// 	_, _, task := convertToSim(architecture, budget, taskk)
+// 	pq := make(PriorityQueueEDF, 0)
+// 	heap.Init(&pq)
+// 	a := [4]int{}
+// 	i := 0
+// 	for index, q := range task {
+// 		fmt.Printf("%s\n", q.component.id)
+// 		if q.component.id == "Camera_Sensor" {
+// 			a[i] = index
+// 			i++
+// 			// fmt.Printf("%s\n", q.taskName)
+// 			// taskkk := task[0]
+// 			// job0 := &Job{
+// 			// 	executionTime: taskkk.wcet,
+// 			// 	arrivalTime:   0,
+// 			// 	deadline:      taskkk.period,
+// 			// 	task:          taskkk,
+// 			// 	component:     nil,
+// 			// }
+// 			// heap.Push(&pq, job0)
+// 		}
+
+// 	}
+
+// 	taskkk := task[a[0]]
+// 	job0 := &Job{
+// 		executionTime: taskkk.wcet,
+// 		arrivalTime:   0,
+// 		deadline:      taskkk.period,
+// 		task:          taskkk,
+// 		component:     nil,
+// 	}
+// 	heap.Push(&pq, job0)
+
+// 	taskkk = task[a[1]]
+// 	job1 := &Job{
+// 		executionTime: taskkk.wcet,
+// 		arrivalTime:   0,
+// 		deadline:      taskkk.period,
+// 		task:          taskkk,
+// 		component:     nil,
+// 	}
+// 	heap.Push(&pq, job1)
+
+// 	taskkk = task[a[2]]
+// 	job2 := &Job{
+// 		executionTime: taskkk.wcet,
+// 		arrivalTime:   0,
+// 		deadline:      taskkk.period,
+// 		task:          taskkk,
+// 		component:     nil,
+// 	}
+// 	heap.Push(&pq, job2)
+
+// 	taskkk = task[a[3]]
+// 	job3 := &Job{
+// 		executionTime: taskkk.wcet,
+// 		arrivalTime:   0,
+// 		deadline:      taskkk.period,
+// 		task:          taskkk,
+// 		component:     nil,
+// 	}
+// 	heap.Push(&pq, job3)
+
+// 	for pq.Len() > 0 {
+// 		elem := heap.Pop(&pq).(*Job)
+// 		fmt.Printf("\n%d, %s\n", elem.task.priority, elem.task.taskName)
+// 	}
+// }
+
+func TestPriorityQueueEvent(t *testing.T) {
+	pq := make(PriorityQueueEvent, 0)
+	heap.Init(&pq)
+
+	event := &Event{
+		job:       nil,
+		time:      3,
+		eventType: "COMPLETED",
+	}
+	heap.Push(&pq, event)
+
+	event2 := &Event{
+		job:       nil,
+		time:      2,
+		eventType: "ARRIVAL",
+	}
+	heap.Push(&pq, event2)
+
+	Event2 := &Event{
+		job:       nil,
+		time:      2,
+		eventType: "COMPLETED",
+	}
+	heap.Push(&pq, Event2)
+
+	Event3 := &Event{
+		job:       nil,
+		time:      2,
+		eventType: "ARRIVAL",
+	}
+	heap.Push(&pq, Event3)
+
+	elem := heap.Pop(&pq).(*Event)
+	lastTime := elem.time
+	lastType := elem.eventType
+	for pq.Len() > 0 {
+		elem = heap.Pop(&pq).(*Event)
+		time := elem.time
+		eventType := elem.eventType
+		assert.LessOrEqualf(t, lastTime, time, "Time is not ascending")
+		if lastTime == time {
+			assert.True(t, lastType == eventType || lastType == "COMPLETED", "Completed is not before arrival")
+		}
+	}
 }
 
 func TestTask_UpdateResponseTime(t *testing.T) {

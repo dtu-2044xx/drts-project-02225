@@ -20,6 +20,7 @@ type Event struct {
 	job       *Job
 	time      float64
 	eventType EventType
+	index     int // Needed for the priority queue
 }
 
 type Core struct {
@@ -76,6 +77,7 @@ type Job struct {
 	deadline      float64
 	task          *Task
 	component     *Component
+	index         int // Needed for the priority queue
 }
 
 type Exe interface {
