@@ -26,46 +26,49 @@ type Core struct {
 }
 
 type CoreExe struct {
-	Exe
 	core          *Core
-	currentJob    Job
+	currentJob    *Job
 	lastStartTime float64
 	currentTime   float64
 	components    []*Component
+	eq            EventQueue
+	jq            JobQueue
 }
 
 type Component struct {
-	id          string
-	core        *CoreExe
-	scheduler   Scheduler
-	budget      float64
-	period      float64
-	schedulable bool
-	tasks       []*Task
+	id              string
+	core            *CoreExe
+	scheduler       Scheduler
+	budget          float64
+	period          float64
+	schedulable     bool
+	tasks           []*Task
+	nextArrivalTime float64
 }
 
 type Task struct {
-	taskName      string
-	wcet          float64
-	component     *Component
-	priority      float64
-	period        float64
-	schedulable   bool
-	avgResponse   float64  
-	maxResponse   float64
-	sumResponse   float64
-	responseCount int      
-  }
-  
-  func (t *Task) UpdateResponseTime(responseTime float64) {
+	taskName        string
+	wcet            float64
+	component       *Component
+	priority        float64
+	period          float64
+	schedulable     bool
+	avgResponse     float64
+	maxResponse     float64
+	sumResponse     float64
+	responseCount   int
+	nextArrivalTime float64
+}
+
+func (t *Task) UpdateResponseTime(responseTime float64) {
 	t.responseCount++
-	t.sumResponse += responseTime  
+	t.sumResponse += responseTime
 	t.avgResponse = t.sumResponse / float64(t.responseCount)
-	
+
 	if responseTime > t.maxResponse {
-	    t.maxResponse = responseTime
+		t.maxResponse = responseTime
 	}
-  }
+}
 
 type Job struct {
 	executionTime float64
@@ -73,16 +76,25 @@ type Job struct {
 	deadline      float64
 	task          *Task
 	component     *Component
-}
-
-type Exe interface {
-	Run(deadline, currentTime float64)
+	completedEv   *Event
+	componentExe  *ComponentExe
 }
 
 type ComponentExe struct {
-	Exe
 	component     *Component
 	currentJob    *Job
 	lastStartTime float64
 	currentTime   float64
+	eq            EventQueue
+	jq            JobQueue
 }
+
+type EventQueue []*Event
+
+type JobQueue []*Job
+
+func (eq *EventQueue) Pop() *Event
+func (eq *EventQueue) Push(ev *Event)
+func (eq *EventQueue) Update(ev *Event, time float64)
+func (jq *JobQueue) Pop() *Job
+func (jq *JobQueue) Push(job *Job)
