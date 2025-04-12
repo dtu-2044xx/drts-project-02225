@@ -69,11 +69,12 @@ func (ce *ComponentExe) Run(deadline, coreCurrentTime float64) {
 
 		// Create new events
 		timeToSkipTo := ce.currentTime + timeSkip
+		eqTmp := ce.eq
 		for _, ev := range ce.eq {
 			// If a task's nextArrivalTime is within the timeskip
 			if timeToSkipTo >= ev.job.task.nextArrivalTime {
 				// Create the next arrival event
-				ce.eq.Push(&Event{
+				eqTmp.Push(&Event{
 					job: &Job{
 						executionTime: ev.job.task.wcet,
 						arrivalTime:   ev.job.task.nextArrivalTime,
@@ -87,6 +88,7 @@ func (ce *ComponentExe) Run(deadline, coreCurrentTime float64) {
 				ev.job.task.nextArrivalTime += ev.job.task.period
 			}
 		}
+		ce.eq = eqTmp
 
 		// Check time skip again
 		timeSkip = ce.eq[0].time - ce.currentTime
