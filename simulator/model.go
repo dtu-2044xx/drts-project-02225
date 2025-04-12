@@ -1,5 +1,7 @@
 package main
 
+import "gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
+
 type Scheduler string
 
 const (
@@ -33,6 +35,7 @@ type CoreExe struct {
 	components    []*Component
 	eq            EventQueue
 	jq            JobQueue
+	logging       logging.Logging
 }
 
 type Component struct {
@@ -88,6 +91,7 @@ type ComponentExe struct {
 	currentTime   float64
 	eq            EventQueue
 	jq            JobQueue
+	logging       logging.Logging
 }
 
 type EventQueue []*Event
