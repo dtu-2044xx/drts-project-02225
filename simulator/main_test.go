@@ -150,28 +150,28 @@ func TestPriorityQueueEvent(t *testing.T) {
 	event := &Event{
 		job:       nil,
 		time:      3,
-		eventType: "COMPLETED",
+		eventType: COMPLETED,
 	}
 	heap.Push(&pq, event)
 
 	event2 := &Event{
 		job:       nil,
 		time:      2,
-		eventType: "ARRIVAL",
+		eventType: ARRIVAL,
 	}
 	heap.Push(&pq, event2)
 
 	Event2 := &Event{
 		job:       nil,
 		time:      2,
-		eventType: "COMPLETED",
+		eventType: COMPLETED,
 	}
 	heap.Push(&pq, Event2)
 
 	Event3 := &Event{
 		job:       nil,
 		time:      2,
-		eventType: "ARRIVAL",
+		eventType: ARRIVAL,
 	}
 	heap.Push(&pq, Event3)
 
@@ -184,7 +184,7 @@ func TestPriorityQueueEvent(t *testing.T) {
 		eventType := elem.eventType
 		assert.LessOrEqualf(t, lastTime, time, "Time is not ascending")
 		if lastTime == time {
-			assert.True(t, lastType == eventType || lastType == "COMPLETED", "Completed is not before arrival")
+			assert.True(t, lastType == eventType || lastType == COMPLETED, "Completed is not before arrival")
 		}
 	}
 }
