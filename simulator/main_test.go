@@ -9,116 +9,139 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-func TestPriorityQueueEDF(t *testing.T) {
-	pq := make(PriorityQueueEDF, 0)
+func TestPriorityQueueJobEDF(t *testing.T) {
+	pq := make(PriorityQueueJob, 0)
 	heap.Init(&pq)
+	dir := "/workspaces/drts-project/task-specifications/2-small-test-case/"
+	tasks, architecture, budget, _ := utils.ReadModels(dir+"tasks", dir+"architecture", dir+"budgets")
+	_, _, taskss := convertToSim(architecture, budget, tasks)
+	a := [5]int{}
+	i := 0
+	for index, task := range taskss {
+		if task.component.id == "Image_Processor" {
+			a[i] = index
+			i++
+		}
+	}
 
-	job := &Job{
-		executionTime: 5,
+	task := taskss[a[0]]
+	job0 := &Job{
+		executionTime: task.wcet,
 		arrivalTime:   0,
-		deadline:      40,
-		task:          nil,
+		deadline:      task.period,
+		task:          task,
 		component:     nil,
 	}
-	heap.Push(&pq, job)
+	heap.Push(&pq, job0)
 
-	job2 := &Job{
-		executionTime: 8,
+	task = taskss[a[1]]
+	job1 := &Job{
+		executionTime: task.wcet,
 		arrivalTime:   0,
-		deadline:      60,
-		task:          nil,
+		deadline:      task.period,
+		task:          task,
+		component:     nil,
+	}
+	heap.Push(&pq, job1)
+
+	task = taskss[a[2]]
+	job2 := &Job{
+		executionTime: task.wcet,
+		arrivalTime:   0,
+		deadline:      task.period,
+		task:          task,
 		component:     nil,
 	}
 	heap.Push(&pq, job2)
 
+	task = taskss[a[3]]
 	job3 := &Job{
-		executionTime: 10,
+		executionTime: task.wcet,
 		arrivalTime:   0,
-		deadline:      20,
-		task:          nil,
+		deadline:      task.period,
+		task:          task,
 		component:     nil,
 	}
 	heap.Push(&pq, job3)
 
+	task = taskss[a[4]]
+	job4 := &Job{
+		executionTime: task.wcet,
+		arrivalTime:   0,
+		deadline:      task.period,
+		task:          task,
+		component:     nil,
+	}
+	heap.Push(&pq, job4)
+
 	var lastDeadline = heap.Pop(&pq).(*Job).deadline
 	for pq.Len() > 0 {
 		deadline := heap.Pop(&pq).(*Job).deadline
-		assert.LessOrEqualf(t, lastDeadline, deadline, "Priority is not ascending")
+		assert.LessOrEqualf(t, lastDeadline, deadline, "Deadline is not ascending")
 	}
 }
 
-// func TestPriorityQueueRM(t *testing.T) {
-// 		dir := "task-specifications/2-small-test-case/"
-// 	taskk, architecture, budget, _ := utils.ReadModels(dir+"tasks", dir+"architecture", dir+"budgets")
-// 	_, _, task := convertToSim(architecture, budget, taskk)
-// 	pq := make(PriorityQueueEDF, 0)
-// 	heap.Init(&pq)
-// 	a := [4]int{}
-// 	i := 0
-// 	for index, q := range task {
-// 		fmt.Printf("%s\n", q.component.id)
-// 		if q.component.id == "Camera_Sensor" {
-// 			a[i] = index
-// 			i++
-// 			// fmt.Printf("%s\n", q.taskName)
-// 			// taskkk := task[0]
-// 			// job0 := &Job{
-// 			// 	executionTime: taskkk.wcet,
-// 			// 	arrivalTime:   0,
-// 			// 	deadline:      taskkk.period,
-// 			// 	task:          taskkk,
-// 			// 	component:     nil,
-// 			// }
-// 			// heap.Push(&pq, job0)
-// 		}
+func TestPriorityQueueJobRM(t *testing.T) {
+	pq := make(PriorityQueueJob, 0)
+	heap.Init(&pq)
+	dir := "/workspaces/drts-project/task-specifications/2-small-test-case/"
+	tasks, architecture, budget, _ := utils.ReadModels(dir+"tasks", dir+"architecture", dir+"budgets")
+	_, _, taskss := convertToSim(architecture, budget, tasks)
+	a := [4]int{}
+	i := 0
+	for index, task := range taskss {
+		if task.component.id == "Camera_Sensor" {
+			a[i] = index
+			i++
+		}
+	}
 
-// 	}
+	task := taskss[a[0]]
+	job0 := &Job{
+		executionTime: task.wcet,
+		arrivalTime:   0,
+		deadline:      task.period,
+		task:          task,
+		component:     nil,
+	}
+	heap.Push(&pq, job0)
 
-// 	taskkk := task[a[0]]
-// 	job0 := &Job{
-// 		executionTime: taskkk.wcet,
-// 		arrivalTime:   0,
-// 		deadline:      taskkk.period,
-// 		task:          taskkk,
-// 		component:     nil,
-// 	}
-// 	heap.Push(&pq, job0)
+	task = taskss[a[1]]
+	job1 := &Job{
+		executionTime: task.wcet,
+		arrivalTime:   0,
+		deadline:      task.period,
+		task:          task,
+		component:     nil,
+	}
+	heap.Push(&pq, job1)
 
-// 	taskkk = task[a[1]]
-// 	job1 := &Job{
-// 		executionTime: taskkk.wcet,
-// 		arrivalTime:   0,
-// 		deadline:      taskkk.period,
-// 		task:          taskkk,
-// 		component:     nil,
-// 	}
-// 	heap.Push(&pq, job1)
+	task = taskss[a[2]]
+	job2 := &Job{
+		executionTime: task.wcet,
+		arrivalTime:   0,
+		deadline:      task.period,
+		task:          task,
+		component:     nil,
+	}
+	heap.Push(&pq, job2)
 
-// 	taskkk = task[a[2]]
-// 	job2 := &Job{
-// 		executionTime: taskkk.wcet,
-// 		arrivalTime:   0,
-// 		deadline:      taskkk.period,
-// 		task:          taskkk,
-// 		component:     nil,
-// 	}
-// 	heap.Push(&pq, job2)
+	task = taskss[a[3]]
+	job3 := &Job{
+		executionTime: task.wcet,
+		arrivalTime:   0,
+		deadline:      task.period,
+		task:          task,
+		component:     nil,
+	}
+	heap.Push(&pq, job3)
 
-// 	taskkk = task[a[3]]
-// 	job3 := &Job{
-// 		executionTime: taskkk.wcet,
-// 		arrivalTime:   0,
-// 		deadline:      taskkk.period,
-// 		task:          taskkk,
-// 		component:     nil,
-// 	}
-// 	heap.Push(&pq, job3)
-
-// 	for pq.Len() > 0 {
-// 		elem := heap.Pop(&pq).(*Job)
-// 		fmt.Printf("\n%d, %s\n", elem.task.priority, elem.task.taskName)
-// 	}
-// }
+	var lastPriority = heap.Pop(&pq).(*Job).task.priority
+	for pq.Len() > 0 {
+		priority := heap.Pop(&pq).(*Job).task.priority
+		assert.LessOrEqualf(t, lastPriority, priority, "Priority is not ascending")
+	}
+}
 
 func TestPriorityQueueEvent(t *testing.T) {
 	pq := make(PriorityQueueEvent, 0)
