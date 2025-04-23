@@ -27,6 +27,7 @@ type Event struct {
 }
 
 type Core struct {
+	id          string
 	speedFactor float64
 	scheduler   Scheduler
 	components  []*Component
@@ -39,7 +40,7 @@ type CoreExe struct {
 	currentTime   float64
 	componentExes []*ComponentExe
 	eq            *PriorityQueueEvent
-	jq            *PriorityQueueRM
+	jq            *PriorityQueueJob
 	logging       logging.Logging
 }
 
@@ -96,7 +97,7 @@ type ComponentExe struct {
 	lastStartTime float64
 	currentTime   float64
 	eq            *PriorityQueueEvent
-	jq            *PriorityQueueRM
+	jq            *PriorityQueueJob
 	logging       logging.Logging
 }
 
@@ -110,6 +111,7 @@ func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*
 		core := Core{
 			speedFactor: arc.SpeedFactor,
 			scheduler:   Scheduler(arc.Scheduler),
+			id:          arc.CoreID,
 		}
 
 		coreMap[arc.CoreID] = &core
@@ -118,13 +120,14 @@ func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*
 	for _, budget := range budgets {
 
 		component := Component{
-			id:          budget.ComponentID,
-			core:        coreMap[budget.CoreID],
-			scheduler:   Scheduler(budget.Scheduler),
-			budget:      budget.Budget,
-			period:      budget.Period,
-			priority:    budget.Priority,
-			schedulable: false,
+			id:              budget.ComponentID,
+			core:            coreMap[budget.CoreID],
+			scheduler:       Scheduler(budget.Scheduler),
+			budget:          budget.Budget,
+			period:          budget.Period,
+			priority:        budget.Priority,
+			schedulable:     false,
+			nextArrivalTime: budget.Period,
 		}
 
 		core := component.core
@@ -138,14 +141,15 @@ func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*
 		component := componentMap[task.ComponentID]
 
 		t := Task{
-			taskName:    task.Name,
-			wcet:        task.WCET / component.core.speedFactor,
-			component:   component,
-			priority:    task.Priority,
-			period:      task.Period,
-			schedulable: false,
-			avgResponse: 0,
-			maxResponse: 0,
+			taskName:        task.Name,
+			wcet:            task.WCET / component.core.speedFactor,
+			component:       component,
+			priority:        task.Priority,
+			period:          task.Period,
+			schedulable:     false,
+			avgResponse:     0,
+			maxResponse:     0,
+			nextArrivalTime: task.Period,
 		}
 		component.tasks = append(component.tasks, &t)
 

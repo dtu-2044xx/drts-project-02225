@@ -24,21 +24,21 @@ func main() {
 		os.Exit(2)
 	}
 
-	logFile, err := os.OpenFile("sim.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+	logFile, err := os.OpenFile("sim.log", os.O_CREATE|os.O_WRONLY, 0666)
 	if err != nil {
 		fmt.Printf("Received error when opening log file: %s\n", err.Error())
 		os.Exit(3)
 	}
 	defer logFile.Close()
 
-	cores, _, _ := convertToSim(archs, budgets, task_csv)
+	cores, _, tasks := convertToSim(archs, budgets, task_csv)
 
 	var coreExes []*CoreExe
 
 	for _, core := range cores {
 		eq := make(PriorityQueueEvent, 0)
 		heap.Init(&eq)
-		jq := make(PriorityQueueRM, 0)
+		jq := make(PriorityQueueJob, 0)
 		heap.Init(&jq)
 
 		coreExe := &CoreExe{
@@ -49,30 +49,72 @@ func main() {
 			componentExes: []*ComponentExe{},
 			eq:            &eq,
 			jq:            &jq,
-			logging:       *logging.NewLogger("Core", logFile),
+			logging:       *logging.NewLogger(core.id, logFile),
 		}
 
 		coreExes = append(coreExes, coreExe)
 
-		eq = make(PriorityQueueEvent, 0)
-		heap.Init(&eq)
-		jq = make(PriorityQueueRM, 0)
-		heap.Init(&jq)
-
 		for _, component := range core.components {
+			eq2 := make(PriorityQueueEvent, 0)
+			heap.Init(&eq2)
+			jq2 := make(PriorityQueueJob, 0)
+			heap.Init(&jq2)
 			coreExe.componentExes = append(coreExe.componentExes, &ComponentExe{
 				component:     component,
 				currentJob:    nil,
 				lastStartTime: 0.0,
 				currentTime:   0.0,
-				eq:            &eq,
-				jq:            &jq,
-				logging:       *logging.NewLogger("Component", logFile),
+				eq:            &eq2,
+				jq:            &jq2,
+				logging:       *logging.NewLogger(component.id, logFile),
 			})
 		}
 	}
 
 	for _, coreExe := range coreExes {
-		coreExe.Run(100000)
+		for _, componentExe := range coreExe.componentExes {
+			job := &Job{
+				executionTime: componentExe.component.budget,
+				arrivalTime:   0.0,
+				deadline:      componentExe.component.period,
+				task:          nil,
+				component:     componentExe.component,
+				completedEv:   nil,
+				componentExe:  componentExe,
+			}
+
+			event := &Event{
+				job:       job,
+				time:      job.arrivalTime,
+				eventType: ARRIVAL,
+			}
+
+			heap.Push(coreExe.eq, event)
+
+			for _, task := range componentExe.component.tasks {
+				job := &Job{
+					executionTime: task.wcet,
+					arrivalTime:   0.0,
+					deadline:      task.period,
+					task:          task,
+					component:     nil,
+					completedEv:   nil,
+					componentExe:  nil,
+				}
+
+				event := &Event{
+					job:       job,
+					time:      job.arrivalTime,
+					eventType: ARRIVAL,
+				}
+
+				heap.Push(componentExe.eq, event)
+			}
+		}
+		coreExe.Run(500.0)
+	}
+
+	for _, task := range tasks {
+		fmt.Printf("Task %s got avg: %f max: %f period: %f schedulable %t\n", task.taskName, task.avgResponse, task.maxResponse, task.period, task.maxResponse <= task.period)
 	}
 }

@@ -8,7 +8,7 @@ func (pq PriorityQueueEvent) Less(i, j int) bool {
 	if pq[i].time < pq[j].time {
 		return true
 	} else if pq[i].time == pq[j].time {
-		return pq[i].eventType == "COMPLETED"
+		return pq[i].eventType == COMPLETED
 	} else {
 		return false
 	}
