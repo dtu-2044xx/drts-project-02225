@@ -4,21 +4,57 @@ import (
 	"container/heap"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-func main() {
-	// Check if at least 1 argument was given, besides the program's name
-	if len(os.Args) < 4 {
-		fmt.Println("Please provide a path to a csv file containing the taskset")
-		fmt.Println("rta <path to csv file>")
+// Returns path to tasks, architecture and budgets
+func getTaskSpecificationFiles() (string, string, string) {
+	args := os.Args[1:]
+	requiredFiles := []string{"tasks.csv", "architecture.csv", "budgets.csv"}
+	missingFiles := []string{}
+	fullPaths := []string{}
+
+	if len(args) == 1 {
+		dir := args[0]
+		info, err := os.Stat(dir)
+		if err != nil || !info.IsDir() {
+			fmt.Println("Invalid directory: ", dir)
+			os.Exit(1)
+		}
+
+		for _, file := range requiredFiles {
+			fullPath := filepath.Join(dir, file)
+			fullPaths = append(fullPaths, fullPath)
+			if _, err := os.Stat(fullPath); os.IsNotExist(err) {
+				missingFiles = append(missingFiles, file)
+			}
+		}
+
+		if len(missingFiles) != 0 {
+			fmt.Println("Missing files:", missingFiles)
+			os.Exit(1)
+		}
+
+	} else if len(args) == 3 {
+		fullPaths = args
+	} else {
+		fmt.Println("Valid program arguments:")
+		fmt.Println("  program <task-specification-directory>")
+		fmt.Println("  program <tasks> <architecture> <budget>")
 		os.Exit(1)
 	}
 
-	// Use the first argument as a path to the taskset file
-	task_csv, archs, budgets, err := utils.ReadModels(os.Args[1], os.Args[2], os.Args[3])
+	return fullPaths[0], fullPaths[1], fullPaths[2]
+}
+
+func main() {
+
+	tasksFile, architectureFile, budgetsFile := getTaskSpecificationFiles()
+
+	task_csv, archs, budgets, err := utils.ReadModels(tasksFile, architectureFile, budgetsFile)
 	if err != nil {
 		fmt.Printf("Received error when reading CSV files: %s\n", err.Error())
 		os.Exit(2)
