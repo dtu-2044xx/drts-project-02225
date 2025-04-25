@@ -12,15 +12,11 @@ const (
 )
 
 func main() {
-	// Check if at least 1 argument was given, besides the program's name
-	if len(os.Args) < 4 {
-		fmt.Println("Please provide a path to a csv file containing the taskset")
-		fmt.Println("rta <path to csv file>")
-		os.Exit(1)
-	}
+
+	tasksFile, architectureFile, budgetsFile := utils.GetTaskSpecificationFiles()
 
 	// Use the first argument as a path to the taskset file
-	tasks, archs, budgets, err := utils.ReadModels(os.Args[1], os.Args[2], os.Args[3])
+	tasks, archs, budgets, err := utils.ReadModels(tasksFile, architectureFile, budgetsFile)
 	if err != nil {
 		fmt.Printf("Received error: %s\n", err.Error())
 		os.Exit(2)

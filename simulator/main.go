@@ -4,56 +4,15 @@ import (
 	"container/heap"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-// Returns path to tasks, architecture and budgets
-func getTaskSpecificationFiles() (string, string, string) {
-	args := os.Args[1:]
-	requiredFiles := []string{"tasks.csv", "architecture.csv", "budgets.csv"}
-	missingFiles := []string{}
-	fullPaths := []string{}
-
-	if len(args) == 1 {
-		dir := args[0]
-		info, err := os.Stat(dir)
-		if err != nil || !info.IsDir() {
-			fmt.Println("Invalid directory: ", dir)
-			os.Exit(1)
-		}
-
-		for _, file := range requiredFiles {
-			fullPath := filepath.Join(dir, file)
-			fullPaths = append(fullPaths, fullPath)
-			if _, err := os.Stat(fullPath); os.IsNotExist(err) {
-				missingFiles = append(missingFiles, file)
-			}
-		}
-
-		if len(missingFiles) != 0 {
-			fmt.Println("Missing files:", missingFiles)
-			os.Exit(1)
-		}
-
-	} else if len(args) == 3 {
-		fullPaths = args
-	} else {
-		fmt.Println("Valid program arguments:")
-		fmt.Println("  program <task-specification-directory>")
-		fmt.Println("  program <tasks> <architecture> <budget>")
-		os.Exit(1)
-	}
-
-	return fullPaths[0], fullPaths[1], fullPaths[2]
-}
-
 func main() {
 
-	tasksFile, architectureFile, budgetsFile := getTaskSpecificationFiles()
+	tasksFile, architectureFile, budgetsFile := utils.GetTaskSpecificationFiles()
 
 	task_csv, archs, budgets, err := utils.ReadModels(tasksFile, architectureFile, budgetsFile)
 	if err != nil {
@@ -160,4 +119,5 @@ func main() {
 	for _, task := range tasks {
 		fmt.Printf("%-10s %10.3f %10.3f %10.1f\t %-t\n", task.taskName, task.avgResponse, task.maxResponse, task.period, task.maxResponse <= task.period)
 	}
+
 }
