@@ -148,7 +148,7 @@ func main() {
 				heap.Push(componentExe.eq, event)
 			}
 		}
-		coreExe.Run(500.0)
+		coreExe.Run(1000.0)
 	}
 
 	fmt.Printf("\n%-10s %10s %10s %10s\t %10s\n", "Tasks", "Avg", "Max", "Period", "Schedulable")

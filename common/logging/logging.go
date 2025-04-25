@@ -18,11 +18,11 @@ func NewLogger(name string, logFile *os.File) *Logging {
 	}
 }
 
-func (l *Logging) Log(msg string) {
-	l.logger.Printf("[%s] %s", l.name, msg)
+func (l *Logging) Log(currentTime float64, msg string) {
+	l.logger.Printf("[%s][%f] %s", l.name, currentTime, msg)
 }
 
-func (l *Logging) Logf(msg string, args ...interface{}) {
+func (l *Logging) Logf(currentTime float64, msg string, args ...interface{}) {
 	msg = fmt.Sprintf(msg, args...)
-	l.logger.Printf("[%s] %s", l.name, msg)
+	l.logger.Printf("[%s][%f] %s", l.name, currentTime, msg)
 }

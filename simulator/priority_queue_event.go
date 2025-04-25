@@ -36,7 +36,3 @@ func (pq *PriorityQueueEvent) Pop() any {
 	*pq = old[0 : n-1]
 	return item
 }
-
-func (pq *PriorityQueueEvent) update(event *Event, time float64) {
-	event.time = time
-}
