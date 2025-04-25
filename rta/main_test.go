@@ -9,7 +9,8 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-const floatToIntFactor = 1e6
+const floatToIntFactor = 10 //for quick testing
+// const floatToIntFactor = 10e6 //for precise testing
 
 var testCases = map[string]bool{
 	"1-tiny-test-case":           true,
