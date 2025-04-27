@@ -30,14 +30,14 @@ func (ce *ComponentExe) Run(deadline, coreCurrentTime float64) {
 		ce.logging.Logf(ce.currentTime, "%s event for %s with time %f", event.eventType, event.job.task.taskName, event.time)
 	}
 
-	if (*ce.eq)[0].time > deadline {
-		ce.currentTime = deadline
-		ce.logging.Logf(ce.currentTime, "Next event time is %f deadline is %f, nothing can be completed", (*ce.eq)[0].time, deadline)
-		return
-	}
-
 	// Run simulation until there are no more events and the deadline has not been reached
 	for len(*ce.eq) != 0 && ce.currentTime <= deadline && !stopRunning {
+		// Check if next event's time is after the deadline
+		if (*ce.eq)[0].time > deadline {
+			ce.currentTime = deadline
+			ce.logging.Logf(ce.currentTime, "Next event time is %f deadline is %f, nothing can be completed", (*ce.eq)[0].time, deadline)
+			return
+		}
 		// Get latest event
 		ev := heap.Pop(ce.eq).(*Event)
 		ce.logging.Logf(ce.currentTime, "Popped event: %s for %s with time %f at time %f", ev.eventType, ev.job.task.taskName, ev.time, ce.currentTime)
