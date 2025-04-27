@@ -2,3 +2,4 @@ build/
 result.csv
 *.svg
 *sim.log
+*.DS_Store
