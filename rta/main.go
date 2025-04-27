@@ -9,7 +9,7 @@ import (
 
 func main() {
 
-	tasksFile, architectureFile, budgetsFile := utils.GetTaskSpecificationFiles()
+	tasksFile, architectureFile, budgetsFile := utils.GetTaskSpecificationFiles("")
 
 	// Use the first argument as a path to the taskset file
 	tasks_csv, archs_csv, budgets_csv, err := utils.ReadModels(tasksFile, architectureFile, budgetsFile)
