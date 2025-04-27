@@ -114,8 +114,12 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 					heap.Push(ce.jq, ce.currentJob)
 
 					// Switch to the new job
-					ce.logging.Log(ce.currentTime, "Switching to new job")
 					ce.currentJob = ev.job
+					if isComponent {
+						ce.logging.Logf(ce.currentTime, "Switching to new job %s\n", ce.currentJob.task.taskName)
+					} else {
+						ce.logging.Logf(ce.currentTime, "Switching to new job %s\n", ce.currentJob.component.id)
+					}
 					ce.lastStartTime = ce.currentTime
 					completedEv := &Event{
 						job:       ev.job,
@@ -160,6 +164,13 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			}
 
 		case COMPLETED:
+			if isComponent {
+				if ce.currentJob == nil {
+					ce.logging.Log(ce.currentTime, "Current job is null")
+				} else {
+					ce.logging.Logf(ce.currentTime, "Current job is %s\n", ce.currentJob.task.taskName)
+				}
+			}
 			ce.currentJob = ev.job
 			var nextArrivalEvent *Event
 			if isComponent {
@@ -204,18 +215,17 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 				// Update the component's nextArrivalTime
 				ev.job.component.nextArrivalTime += ev.job.component.period
 			}
+			// Check if there is a completion event in the queue, if so then that event's job becomes the current job
 			ce.currentJob = nil
-			if !isComponent {
-				eventsTmp := []*Event{}
-				for ce.eq.Len() > 0 {
-					eventsTmp = append(eventsTmp, heap.Pop(ce.eq).(*Event))
+			eventsTmp := []*Event{}
+			for ce.eq.Len() > 0 {
+				eventsTmp = append(eventsTmp, heap.Pop(ce.eq).(*Event))
+			}
+			for _, event := range eventsTmp {
+				if ce.currentJob == nil && event.eventType == COMPLETED {
+					ce.currentJob = event.job
 				}
-				for _, event := range eventsTmp {
-					if ce.currentJob == nil && event.eventType == COMPLETED {
-						ce.currentJob = event.job
-					}
-					heap.Push(ce.eq, event)
-				}
+				heap.Push(ce.eq, event)
 			}
 		}
 
