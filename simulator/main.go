@@ -160,8 +160,4 @@ func main() {
 	for _, task := range tasks {
 		fmt.Printf("%-10s %10.3f %10.3f %10.1f\t %-t\n", task.taskName, task.avgResponse, task.maxResponse, task.period, task.maxResponse <= task.period)
 	}
-
-	// for _, task := range tasks {
-	// 	fmt.Printf("Task %s got avg: %f max: %f period: %f schedulable %t\n", task.taskName, task.avgResponse, task.maxResponse, task.period, task.maxResponse <= task.period)
-	// }
 }
