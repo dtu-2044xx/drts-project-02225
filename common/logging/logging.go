@@ -14,7 +14,7 @@ type Logging struct {
 func NewLogger(name string, logFile *os.File) *Logging {
 	return &Logging{
 		name:   name,
-		logger: log.New(logFile, "", log.LstdFlags),
+		logger: log.New(logFile, "", 0),
 	}
 }
 
