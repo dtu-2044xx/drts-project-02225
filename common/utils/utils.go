@@ -62,14 +62,19 @@ func ReadModels(pathToTasks, pathToArch, pathToBudget string) ([]*model.Task, []
 }
 
 // Returns path to tasks, architecture and budgets
-func GetTaskSpecificationFiles() (string, string, string) {
+func GetTaskSpecificationFiles(nonArgPath string) (string, string, string) {
 	args := os.Args[1:]
 	requiredFiles := []string{"tasks.csv", "architecture.csv", "budgets.csv"}
 	missingFiles := []string{}
 	fullPaths := []string{}
 
-	if len(args) == 1 {
-		dir := args[0]
+	if len(args) == 1 || nonArgPath != "" {
+		var dir string
+		if nonArgPath != "" {
+			dir = nonArgPath
+		} else {
+			dir = args[0]
+		}
 		info, err := os.Stat(dir)
 		if err != nil || !info.IsDir() {
 			fmt.Println("Invalid directory: ", dir)

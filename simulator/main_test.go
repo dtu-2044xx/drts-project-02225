@@ -258,13 +258,40 @@ func TestConvertion(t *testing.T) {
 	pBuds := "/workspaces/drts-project/task-specifications/4-large-test-case/budgets.csv"
 	pTasks := "/workspaces/drts-project/task-specifications/4-large-test-case/tasks.csv"
 
-	tasks, arcs, budgets, err := utils.ReadModels(pTasks, pArcs, pBuds)
+	_, _, _, err := utils.ReadModels(pTasks, pArcs, pBuds)
 
 	if err != nil {
 		return
 	}
 
-	cores, components, ttask := convertToSim(arcs, budgets, tasks)
+}
 
-	fmt.Printf("%v %v %v", cores, components, ttask)
+func TestSimulator(t *testing.T) {
+	var testCases = map[string]bool{
+		"1-tiny-test-case":           true,
+		"2-small-test-case":          true,
+		"3-medium-test-case":         true,
+		"4-large-test-case":          true,
+		"5-huge-test-case":           true,
+		"6-gigantic-test-case":       true,
+		"7-unschedulable-test-case":  false,
+		"8-unschedulable-test-case":  false,
+		"9-unschedulable-test-case":  false,
+		"10-unschedulable-test-case": false,
+	}
+
+	for testCaseName, expectedResult := range testCases {
+		testCasePath := fmt.Sprintf("../task-specifications/%s/", testCaseName)
+		coreExes, tasks := NewSim(testCasePath, nil)
+		for _, coreExe := range coreExes {
+			coreExe.Run(false, coreExe.currentTime, 1000.0)
+		}
+		actualResult := true
+		for _, task := range tasks {
+			actualResult = actualResult && (task.maxResponse != 0.0 && task.maxResponse <= task.period)
+		}
+		if actualResult != expectedResult {
+			t.Errorf("Result mismatch for %s: got %v, wanted %v", testCaseName, actualResult, expectedResult)
+		}
+	}
 }

@@ -10,22 +10,14 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-func main() {
-
-	tasksFile, architectureFile, budgetsFile := utils.GetTaskSpecificationFiles()
+func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
+	tasksFile, architectureFile, budgetsFile := utils.GetTaskSpecificationFiles(nonArgPath)
 
 	task_csv, archs, budgets, err := utils.ReadModels(tasksFile, architectureFile, budgetsFile)
 	if err != nil {
 		fmt.Printf("Received error when reading CSV files: %s\n", err.Error())
 		os.Exit(2)
 	}
-
-	logFile, err := os.OpenFile("sim.log", os.O_CREATE|os.O_WRONLY, 0666)
-	if err != nil {
-		fmt.Printf("Received error when opening log file: %s\n", err.Error())
-		os.Exit(3)
-	}
-	defer logFile.Close()
 
 	cores, _, tasks := convertToSim(archs, budgets, task_csv)
 
@@ -110,6 +102,21 @@ func main() {
 				heap.Push(componentExe.eq, event)
 			}
 		}
+	}
+	return coreExes, tasks
+}
+
+func main() {
+	logFile, err := os.OpenFile("sim.log", os.O_CREATE|os.O_WRONLY, 0666)
+	if err != nil {
+		fmt.Printf("Received error when opening log file: %s\n", err.Error())
+		os.Exit(3)
+	}
+	defer logFile.Close()
+
+	coreExes, tasks := NewSim("", logFile)
+
+	for _, coreExe := range coreExes {
 		coreExe.Run(false, coreExe.currentTime, 1000.0)
 	}
 
@@ -117,7 +124,7 @@ func main() {
 	fmt.Printf("%s\n", strings.Repeat("-", 65))
 
 	for _, task := range tasks {
-		fmt.Printf("%-10s %10.3f %10.3f %10.1f\t %-t\n", task.taskName, task.avgResponse, task.maxResponse, task.period, task.maxResponse <= task.period)
+		fmt.Printf("%-10s %10.3f %10.3f %10.1f\t %-t\n", task.taskName, task.avgResponse, task.maxResponse, task.period, task.maxResponse != 0.0 && task.maxResponse <= task.period)
 	}
 
 }
