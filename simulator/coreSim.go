@@ -58,7 +58,7 @@ func (ce *CoreExe) Run(deadline float64) {
 						eventsTmp = append(eventsTmp, heap.Pop(ce.eq).(*Event))
 					}
 					for _, event := range eventsTmp {
-						if (isRM && event.job.component.priority > ev.job.component.priority) || (isEDF && event.job.deadline >= ev.job.deadline) {
+						if event.eventType == COMPLETED && ((isRM && event.job.component.priority > ev.job.component.priority) || (isEDF && event.job.deadline >= ev.job.deadline)) {
 							event.time += ev.job.executionTime
 						}
 						heap.Push(ce.eq, event)
