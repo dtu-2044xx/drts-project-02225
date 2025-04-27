@@ -9,9 +9,6 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-const floatToIntFactor = 10 //for quick testing
-// const floatToIntFactor = 10e6 //for precise testing
-
 var testCases = map[string]bool{
 	"1-tiny-test-case":           true,
 	"2-small-test-case":          true,
@@ -73,23 +70,6 @@ func runTestCase(t *testing.T, testDir string) {
 	if err != nil {
 		t.Errorf("Failed to read input files: %v", err)
 		return
-	}
-
-	// Convert float values to integers
-	for i := range budgets {
-		budgets[i].BudgetInt = int(budgets[i].Budget * floatToIntFactor)
-		budgets[i].PeriodInt = int(budgets[i].Period * floatToIntFactor)
-	}
-
-	for i := range tasks {
-		for _, core := range archs {
-			for _, component := range budgets {
-				if component.CoreID == core.CoreID && tasks[i].ComponentID == component.ComponentID {
-					tasks[i].PeriodInt = int(tasks[i].Period * floatToIntFactor)
-					tasks[i].WCETInt = int(tasks[i].WCET * floatToIntFactor / core.SpeedFactor)
-				}
-			}
-		}
 	}
 
 	result := NewRTA(tasks, archs, budgets).Run()
