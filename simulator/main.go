@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
@@ -116,9 +117,17 @@ func main() {
 
 	coreExes, tasks := NewSim("", logFile)
 
+	var wg sync.WaitGroup
+
 	for _, coreExe := range coreExes {
-		coreExe.Run(false, coreExe.currentTime, 1000.0)
+		wg.Add(1)
+		go func(ce *Exe) {
+			defer wg.Done()
+			ce.Run(false, coreExe.currentTime, 1000.0)
+		}(coreExe)
 	}
+
+	wg.Wait()
 
 	fmt.Printf("\n%-10s %10s %10s %10s\t %10s\n", "Tasks", "Avg", "Max", "Period", "Schedulable")
 	fmt.Printf("%s\n", strings.Repeat("-", 65))
