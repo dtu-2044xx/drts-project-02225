@@ -70,7 +70,7 @@ func main() {
 
 	cores, _, tasks := convertToSim(archs, budgets, task_csv)
 
-	var coreExes []*CoreExe
+	var coreExes []*Exe
 
 	for _, core := range cores {
 		eq := make(PriorityQueueEvent, 0)
@@ -78,12 +78,13 @@ func main() {
 		jq := make(PriorityQueueJob, 0)
 		heap.Init(&jq)
 
-		coreExe := &CoreExe{
+		coreExe := &Exe{
 			core:          core,
+			component:     nil,
 			currentJob:    nil,
 			lastStartTime: 0.0,
 			currentTime:   0.0,
-			componentExes: []*ComponentExe{},
+			componentExes: []*Exe{},
 			eq:            &eq,
 			jq:            &jq,
 			logging:       *logging.NewLogger(core.id, logFile),
@@ -96,7 +97,7 @@ func main() {
 			heap.Init(&eq2)
 			jq2 := make(PriorityQueueJob, 0)
 			heap.Init(&jq2)
-			coreExe.componentExes = append(coreExe.componentExes, &ComponentExe{
+			coreExe.componentExes = append(coreExe.componentExes, &Exe{
 				component:     component,
 				currentJob:    nil,
 				lastStartTime: 0.0,
@@ -104,6 +105,8 @@ func main() {
 				eq:            &eq2,
 				jq:            &jq2,
 				logging:       *logging.NewLogger(component.id, logFile),
+				core:          nil,
+				componentExes: nil,
 			})
 		}
 	}
@@ -148,7 +151,7 @@ func main() {
 				heap.Push(componentExe.eq, event)
 			}
 		}
-		coreExe.Run(1000.0)
+		coreExe.Run(false, coreExe.currentTime, 1000.0)
 	}
 
 	fmt.Printf("\n%-10s %10s %10s %10s\t %10s\n", "Tasks", "Avg", "Max", "Period", "Schedulable")
