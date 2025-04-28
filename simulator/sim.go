@@ -284,7 +284,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 
 		// Check time skip again
 		timeSkip := (*ce.eq)[0].time - ce.currentTime
-		ce.logging.Logf(ce.currentTime, "Time skip is now %f", timeSkip)
+		ce.logging.Logf(ce.currentTime, "Time skip is now %f (after re-calculating due to potentially making new jobs)", timeSkip)
 
 		if isComponent {
 			if timeToSkipTo > deadline {
@@ -298,19 +298,15 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 				}
 			}
 		} else {
-			if ce.currentJob != nil && timeSkip > 0.0 && timeToSkipTo <= deadline {
-				ce.logging.Logf(ce.currentTime, "Running component %s until %f. Core's current time is %f", ce.currentJob.component.id, timeToSkipTo, ce.currentTime)
-				ce.currentJob.componentExe.Run(true, ce.currentTime, timeToSkipTo)
+			if ce.currentJob == nil {
+				ce.logging.Log(ce.currentTime, "There are no current job to run\n")
+			} else if timeSkip <= 0.0 {
+				ce.logging.Logf(ce.currentTime, "Time skip is %f, therefore no component can run\n", timeSkip)
+			} else if timeToSkipTo > deadline {
+				ce.logging.Logf(ce.currentTime, "Time to skip to is %f, stopping core simulation\n", timeToSkipTo)
 			} else {
-				if ce.currentJob == nil {
-					ce.logging.Log(ce.currentTime, "There are no current job to run\n")
-				} else if timeSkip <= 0.0 {
-					ce.logging.Logf(ce.currentTime, "Time skip is %f, therefore no component can run\n", timeSkip)
-				} else if timeToSkipTo > deadline {
-					ce.logging.Logf(ce.currentTime, "Time to skip to is %f, stopping core simulation\n", timeToSkipTo)
-				} else {
-					ce.logging.Log(ce.currentTime, "Something unexpected happened if this is printed\n")
-				}
+				ce.logging.Logf(ce.currentTime, "Running component %s until %f. Core's current time is %f", ce.currentJob.component.id, timeToSkipTo, ce.currentTime)
+				ce.currentJob.componentExe.Run(true, ce.currentTime, timeToSkipTo) // In case new jobs were created, shouldn't timeToSkipTo be re-calculated like timeSkip???
 			}
 		}
 	}
