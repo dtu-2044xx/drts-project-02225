@@ -229,12 +229,9 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			}
 		}
 
-		// Calculate time until next event
-		timeSkip := (*ce.eq)[0].time - ce.currentTime
-		ce.logging.Logf(ce.currentTime, "Time skip is %f", timeSkip)
-
 		// Create new arrival events
-		timeToSkipTo := ce.currentTime + timeSkip
+		timeToSkipTo := (*ce.eq)[0].time
+		ce.logging.Logf(ce.currentTime, "Time to skip to is %f. Current time is %f. Time skip is %f", timeToSkipTo, ce.currentTime, timeToSkipTo-ce.currentTime)
 		eqTmp := []*Event{}
 		for _, ev := range *ce.eq {
 			if isComponent {
@@ -286,7 +283,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		}
 
 		// Check time skip again
-		timeSkip = (*ce.eq)[0].time - ce.currentTime
+		timeSkip := (*ce.eq)[0].time - ce.currentTime
 		ce.logging.Logf(ce.currentTime, "Time skip is now %f", timeSkip)
 
 		if isComponent {
