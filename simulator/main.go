@@ -132,8 +132,13 @@ func main() {
 	fmt.Printf("\n%-10s %10s %10s %10s\t %10s\n", "Tasks", "Avg", "Max", "Period", "Schedulable")
 	fmt.Printf("%s\n", strings.Repeat("-", 65))
 
+	caseIsSchedulable := true
 	for _, task := range tasks {
-		fmt.Printf("%-10s %10.3f %10.3f %10.1f\t %-t\n", task.taskName, task.avgResponse, task.maxResponse, task.period, task.maxResponse != 0.0 && task.maxResponse <= task.period)
+		taskIsSchedulable := task.maxResponse != 0.0 && task.maxResponse <= task.period
+		fmt.Printf("%-10s %10.3f %10.3f %10.1f\t %-t\n", task.taskName, task.avgResponse, task.maxResponse, task.period, taskIsSchedulable)
+		if !taskIsSchedulable {
+			caseIsSchedulable = false
+		}
 	}
-
+	fmt.Printf("Case is schedulable: %t\n", caseIsSchedulable)
 }
