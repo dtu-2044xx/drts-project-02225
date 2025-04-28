@@ -27,12 +27,12 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 	}
 
 	// Print event queue
-	ce.logging.Log(ce.currentTime, "Event queue after pause\n")
+	ce.logging.Log(ce.currentTime, "Event queue after pause:\n")
 	for _, event := range *ce.eq {
 		if isComponent {
-			ce.logging.Logf(ce.currentTime, "%s event for %s with time %f", event.eventType, event.job.task.taskName, event.time)
+			ce.logging.Logf(ce.currentTime, "\t%s event for %s with time %f", event.eventType, event.job.task.taskName, event.time)
 		} else {
-			ce.logging.Logf(ce.currentTime, "%s event for %s with time %f", event.eventType, event.job.component.id, event.time)
+			ce.logging.Logf(ce.currentTime, "\t%s event for %s with time %f", event.eventType, event.job.component.id, event.time)
 		}
 	}
 
@@ -72,19 +72,19 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			// Check if a job is already running
 			if ce.currentJob != nil {
 				ce.logging.Log(ce.currentTime, "A job is running, now checking preemption")
-				var isRM, RMPrempt bool
-				var isEDF, EDFPrempt bool
+				var isRM, RMPreempt bool
+				var isEDF, EDFPreempt bool
 
 				if isComponent {
 					isRM = ce.component.scheduler == RM
-					RMPrempt = isRM && ev.job.task.priority < ce.currentJob.task.priority
+					RMPreempt = isRM && ev.job.task.priority < ce.currentJob.task.priority
 					isEDF = ce.component.scheduler == EDF
-					EDFPrempt = isEDF && ev.job.deadline < ce.currentJob.deadline
+					EDFPreempt = isEDF && ev.job.deadline < ce.currentJob.deadline
 				} else {
 					isRM = ce.core.scheduler == RM
-					RMPrempt = isRM && ev.job.component.priority < ce.currentJob.component.priority
+					RMPreempt = isRM && ev.job.component.priority < ce.currentJob.component.priority
 					isEDF = ce.core.scheduler == EDF
-					EDFPrempt = isEDF && ev.job.deadline < ce.currentJob.deadline
+					EDFPreempt = isEDF && ev.job.deadline < ce.currentJob.deadline
 				}
 
 				if isRM && isComponent {
@@ -96,17 +96,19 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 				}
 
 				// Check for preemption
-				if RMPrempt || EDFPrempt {
-					ce.logging.Log(ce.currentTime, "Preemption is possible, pausing current job")
-					// Reduce the execution time for all completed events with a lower importance
+				if RMPreempt || EDFPreempt {
+					ce.logging.Log(ce.currentTime, "Preemption is performed. Pausing current job.")
+					// Increase the execution time for all completed events with a lower importance
 					eventsTmp := []*Event{}
 					for ce.eq.Len() > 0 {
 						eventsTmp = append(eventsTmp, heap.Pop(ce.eq).(*Event))
 					}
 					for _, event := range eventsTmp {
-						if isComponent && event.eventType == COMPLETED && ((isRM && event.job.task.priority > ev.job.task.priority) || (isEDF && event.job.deadline >= ev.job.deadline)) {
-							event.time += ev.job.executionTime
-						} else if !isComponent && event.eventType == COMPLETED && ((isRM && event.job.component.priority > ev.job.component.priority) || (isEDF && event.job.deadline >= ev.job.deadline)) {
+						isCompleted := event.eventType == COMPLETED
+						isEDFAndHigherDeadline := isEDF && event.job.deadline >= ev.job.deadline
+						isRMComponentAndLessImportant := isRM && isComponent && event.job.task.priority > ev.job.task.priority
+						isRMCoreAndLessImportant := isRM && !isComponent && event.job.component.priority > ev.job.component.priority
+						if isCompleted && (isEDFAndHigherDeadline || isRMComponentAndLessImportant || isRMCoreAndLessImportant) {
 							event.time += ev.job.executionTime
 						}
 						heap.Push(ce.eq, event)
@@ -120,7 +122,8 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 					} else {
 						ce.logging.Logf(ce.currentTime, "Switching to new job %s\n", ce.currentJob.component.id)
 					}
-					ce.lastStartTime = ce.currentTime
+					// lastStartTime is never used???
+					// ce.lastStartTime = ce.currentTime
 					completedEv := &Event{
 						job:       ev.job,
 						time:      ce.currentTime + ev.job.executionTime,
@@ -148,7 +151,8 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			} else { // No job is running, so the new one can start
 				ce.logging.Log(ce.currentTime, "No job is running, starting on the new job")
 				ce.currentJob = ev.job
-				ce.lastStartTime = ce.currentTime
+				// lastStartTime is never used???
+				// ce.lastStartTime = ce.currentTime
 				completedEv := &Event{
 					job:       ev.job,
 					time:      ce.currentTime + ev.job.executionTime,
@@ -173,10 +177,11 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			}
 			ce.currentJob = ev.job
 			var nextArrivalEvent *Event
+			var jobName string
 			if isComponent {
 				// Update response time for task
 				responseTime := ce.currentTime - ce.currentJob.arrivalTime
-				ce.logging.Logf(ce.currentTime, "Job for task %s just finished at time %f\nArrival time was %f\nResponse time is %f", ev.job.task.taskName, ce.currentTime, ev.job.arrivalTime, responseTime)
+				ce.logging.Logf(ce.currentTime, "Job for task %s just finished at time %f. Arrival time was %f. Response time is %f", ev.job.task.taskName, ce.currentTime, ev.job.arrivalTime, responseTime)
 				ev.job.task.UpdateResponseTime(responseTime)
 
 				// Create next job for task
@@ -190,6 +195,9 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 					time:      ce.currentJob.task.nextArrivalTime,
 					eventType: ARRIVAL,
 				}
+				// Update the task's nextArrivalTime
+				ev.job.task.nextArrivalTime += ev.job.task.period
+				jobName = ev.job.task.taskName
 			} else {
 				ce.logging.Logf(ce.currentTime, "Job for component %s just finished at time %f", ev.job.component.id, ce.currentTime)
 				// Create next job for component
@@ -204,17 +212,13 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 					time:      ce.currentJob.component.nextArrivalTime,
 					eventType: ARRIVAL,
 				}
-			}
-			heap.Push(ce.eq, nextArrivalEvent)
-			if isComponent {
-				ce.logging.Logf(ce.currentTime, "Pushed new job for %s that arrives at %f", ev.job.task.taskName, nextArrivalEvent.time)
-				// Update the task's nextArrivalTime
-				ev.job.task.nextArrivalTime += ev.job.task.period
-			} else {
-				ce.logging.Logf(ce.currentTime, "Pushed new job for %s that arrives at %f", ev.job.component.id, ev.job.component.nextArrivalTime)
 				// Update the component's nextArrivalTime
 				ev.job.component.nextArrivalTime += ev.job.component.period
+				jobName = ev.job.component.id
 			}
+			heap.Push(ce.eq, nextArrivalEvent)
+			ce.logging.Logf(ce.currentTime, "Pushed new job for %s that arrives at %f", jobName, nextArrivalEvent.time)
+
 			// Check if there is a completion event in the queue, if so then that event's job becomes the current job
 			ce.currentJob = nil
 			eventsTmp := []*Event{}
@@ -234,13 +238,13 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 
 		if isComponent {
 			if timeToSkipTo > deadline {
-				ce.logging.Logf(ce.currentTime, "Time to skip to is %f\nDeadline is %f. Pausing simulation for component %s", timeToSkipTo, deadline, ce.component.id)
+			ce.logging.Logf(ce.currentTime, "Time to skip to is %f. Deadline is %f. Pausing simulation for component %s.", timeToSkipTo, deadline, ce.component.id)
 				ce.currentTime = deadline
 				stopRunning = true
 
-				ce.logging.Log(ce.currentTime, "Event queue before pause\n")
+				ce.logging.Log(ce.currentTime, "Event queue before pause:\n")
 				for _, event := range *ce.eq {
-					ce.logging.Logf(ce.currentTime, "%s event for %s with time %f", event.eventType, event.job.task.taskName, event.time)
+					ce.logging.Logf(ce.currentTime, "\t%s event for %s with time %f", event.eventType, event.job.task.taskName, event.time)
 				}
 			}
 		} else {
