@@ -4,6 +4,7 @@ import (
 	"container/heap"
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 	"sync"
 
@@ -132,6 +133,9 @@ func main() {
 	fmt.Printf("\n%-10s %10s %10s %10s\t %10s\n", "Tasks", "Avg", "Max", "Period", "Schedulable")
 	fmt.Printf("%s\n", strings.Repeat("-", 65))
 
+	sort.Slice(tasks, func(i, j int) bool {
+		return tasks[i].taskName < tasks[j].taskName
+	})
 	caseIsSchedulable := true
 	for _, task := range tasks {
 		taskIsSchedulable := task.maxResponse != 0.0 && task.maxResponse <= task.period
