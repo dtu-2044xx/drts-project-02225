@@ -109,7 +109,7 @@ func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
 }
 
 func main() {
-	logFile, err := os.OpenFile("sim.log", os.O_CREATE|os.O_WRONLY, 0666)
+	logFile, err := os.Create("sim.log")
 	if err != nil {
 		fmt.Printf("Received error when opening log file: %s\n", err.Error())
 		os.Exit(3)
