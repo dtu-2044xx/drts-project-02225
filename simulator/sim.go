@@ -229,62 +229,8 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			}
 		}
 
-		// Create new arrival events
 		timeToSkipTo := (*ce.eq)[0].time
 		ce.logging.Logf(ce.currentTime, "Time to skip to is %f. Current time is %f. Time skip is %f", timeToSkipTo, ce.currentTime, timeToSkipTo-ce.currentTime)
-		eqTmp := []*Event{}
-		for _, ev := range *ce.eq {
-			if isComponent {
-				// If a task's nextArrivalTime is within the timeskip
-				if timeToSkipTo >= ev.job.task.nextArrivalTime {
-					// Create the next arrival event
-					eqTmp = append(eqTmp, &Event{
-						job: &Job{
-							executionTime: ev.job.task.wcet,
-							arrivalTime:   ev.job.task.nextArrivalTime,
-							deadline:      ev.job.task.nextArrivalTime + ev.job.task.period,
-							task:          ev.job.task,
-						},
-						time:      ev.job.task.nextArrivalTime,
-						eventType: ARRIVAL,
-					})
-					ce.logging.Logf(ce.currentTime, "Created new job for %s that arrives at %f", ev.job.task.taskName, ev.job.task.nextArrivalTime)
-					// Update the task's nextArrivalTime
-					ev.job.task.nextArrivalTime += ev.job.task.period
-				}
-			} else {
-				// If a component's nextArrivalTime is within the timeskip
-				if timeToSkipTo >= ev.job.component.nextArrivalTime {
-					// Create the next arrival event
-					eqTmp = append(eqTmp, &Event{
-						job: &Job{
-							executionTime: ev.job.component.budget,
-							arrivalTime:   ev.job.component.nextArrivalTime,
-							deadline:      ev.job.component.nextArrivalTime + ev.job.component.period,
-							component:     ev.job.component,
-							componentExe:  ev.job.componentExe,
-						},
-						time:      ev.job.component.nextArrivalTime,
-						eventType: ARRIVAL,
-					})
-					// Update the component's nextArrivalTime
-					ev.job.component.nextArrivalTime += ev.job.component.period
-				}
-			}
-		}
-
-		for _, newEvent := range eqTmp {
-			heap.Push(ce.eq, newEvent)
-			if isComponent {
-				ce.logging.Logf(ce.currentTime, "Pushed new job for %s that arrives at %f", newEvent.job.task.taskName, newEvent.job.task.nextArrivalTime)
-			} else {
-				ce.logging.Logf(ce.currentTime, "Pushed new job for %s that arrives at %f", newEvent.job.component.id, newEvent.job.component.nextArrivalTime)
-			}
-		}
-
-		// Check time skip again
-		timeSkip := (*ce.eq)[0].time - ce.currentTime
-		ce.logging.Logf(ce.currentTime, "Time skip is now %f (after re-calculating due to potentially making new jobs)", timeSkip)
 
 		if isComponent {
 			if timeToSkipTo > deadline {
@@ -300,13 +246,13 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		} else {
 			if ce.currentJob == nil {
 				ce.logging.Log(ce.currentTime, "There are no current job to run\n")
-			} else if timeSkip <= 0.0 {
-				ce.logging.Logf(ce.currentTime, "Time skip is %f, therefore no component can run\n", timeSkip)
+			} else if timeToSkipTo <= ce.currentTime {
+				ce.logging.Logf(ce.currentTime, "Time to skip to is %f and current time is %f, so no component can run\n", timeToSkipTo, ce.currentTime)
 			} else if timeToSkipTo > deadline {
 				ce.logging.Logf(ce.currentTime, "Time to skip to is %f, stopping core simulation\n", timeToSkipTo)
 			} else {
 				ce.logging.Logf(ce.currentTime, "Running component %s until %f. Core's current time is %f", ce.currentJob.component.id, timeToSkipTo, ce.currentTime)
-				ce.currentJob.componentExe.Run(true, ce.currentTime, timeToSkipTo) // In case new jobs were created, shouldn't timeToSkipTo be re-calculated like timeSkip???
+				ce.currentJob.componentExe.Run(true, ce.currentTime, timeToSkipTo)
 			}
 		}
 	}
