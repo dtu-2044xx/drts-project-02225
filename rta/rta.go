@@ -36,21 +36,18 @@ func coresAreSchedulable(cores []*Core) bool {
 	for _, core := range cores {
 		n := 0.0
 		sum := 0.0
-		schedulable := false
 
 		for _, component := range core.components {
 			n += 1.0
 			sum += component.alpha
 		}
 
-		if core.scheduler == EDF {
-			schedulable = sum <= 1.0
-		} else if core.scheduler == RM {
-			schedulable = sum <= n*(math.Pow(2.0, 1.0/n)-1)
-		}
-
-		if !schedulable {
-			fmt.Printf("%s NOT schedulable\n", core.id)
+		switch core.scheduler {
+		case EDF:
+			return sum <= 1.0
+		case RM:
+			return sum <= n*(math.Pow(2.0, 1.0/n)-1)
+		default:
 			return false
 		}
 	}
