@@ -79,7 +79,6 @@ func componentsAreSchedulable(cores []*Core) bool {
 						if taskSchedulable {
 							break
 						}
-
 					}
 
 					if !taskSchedulable {
@@ -100,7 +99,9 @@ func componentsAreSchedulable(cores []*Core) bool {
 				for t := startDelta; t < float64(hyperperiod); t += 0.1 {
 					sum := 0.0
 					for _, task := range component.tasks {
-						sum += math.Floor(t/task.period) * task.wcet
+						if 0 <= task.period && task.period <= t {
+							sum += math.Floor(t/task.period) * task.wcet
+						}
 						componentSchedulable := sum <= sbf(component.alpha, component.delta, t)
 						if !componentSchedulable {
 							fmt.Printf("%s NOT schedulable\n", component.id)
