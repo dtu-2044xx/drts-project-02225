@@ -40,7 +40,6 @@ type Exe struct {
 	currentTime   float64
 	componentExes []*Exe
 	eq            *PriorityQueueEvent
-	jq            *PriorityQueueJob
 	logging       logging.Logging
 }
 
@@ -88,7 +87,6 @@ type Job struct {
 	component     *Component
 	completedEv   *Event
 	componentExe  *Exe
-	index         int // Needed for the priority queue
 }
 
 func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*model.Task) ([]*Core, []*Component, []*Task) {

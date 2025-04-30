@@ -28,8 +28,6 @@ func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
 	for _, core := range cores {
 		eq := make(PriorityQueueEvent, 0)
 		heap.Init(&eq)
-		jq := make(PriorityQueueJob, 0)
-		heap.Init(&jq)
 
 		coreExe := &Exe{
 			core:          core,
@@ -38,7 +36,6 @@ func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
 			currentTime:   0.0,
 			componentExes: []*Exe{},
 			eq:            &eq,
-			jq:            &jq,
 			logging:       *logging.NewLogger(core.id, logFile),
 		}
 
@@ -47,14 +44,11 @@ func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
 		for _, component := range core.components {
 			eq2 := make(PriorityQueueEvent, 0)
 			heap.Init(&eq2)
-			jq2 := make(PriorityQueueJob, 0)
-			heap.Init(&jq2)
 			coreExe.componentExes = append(coreExe.componentExes, &Exe{
 				component:     component,
 				currentJob:    nil,
 				currentTime:   0.0,
 				eq:            &eq2,
-				jq:            &jq2,
 				logging:       *logging.NewLogger(component.id, logFile),
 				core:          nil,
 				componentExes: nil,

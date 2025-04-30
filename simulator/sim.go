@@ -53,10 +53,6 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		// Handle the event
 		switch ev.eventType {
 		case ARRIVAL:
-			// Add the job to the job queue
-			heap.Push(ce.jq, ev.job)
-			ce.logging.Logf(ce.currentTime, "Pushed arrived job %s to queue. Length is now: %d", getName(ev.job, isComponent), len(*ce.jq))
-
 			// Check if a job is already running
 			if ce.currentJob != nil {
 				ce.logging.Log(ce.currentTime, "A job is running, now checking preemption")
@@ -101,7 +97,6 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 						}
 						heap.Push(ce.eq, event)
 					}
-					heap.Push(ce.jq, ce.currentJob)
 
 					// Switch to the new job
 					ce.currentJob = ev.job
