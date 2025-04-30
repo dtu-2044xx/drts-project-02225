@@ -37,7 +37,6 @@ type Exe struct {
 	core          *Core
 	component     *Component
 	currentJob    *Job
-	lastStartTime float64
 	currentTime   float64
 	componentExes []*Exe
 	eq            *PriorityQueueEvent

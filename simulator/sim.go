@@ -106,8 +106,6 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 					// Switch to the new job
 					ce.currentJob = ev.job
 					ce.logging.Logf(ce.currentTime, "Switching to new job %s.\n", getName(ce.currentJob, isComponent))
-					// lastStartTime is never used???
-					// ce.lastStartTime = ce.currentTime
 					completedEv := &Event{
 						job:       ev.job,
 						time:      ce.currentTime + ev.job.executionTime,
@@ -125,8 +123,6 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			} else { // No job is running, so the new one can start
 				ce.logging.Log(ce.currentTime, "No job is running, starting on the new job")
 				ce.currentJob = ev.job
-				// lastStartTime is never used???
-				// ce.lastStartTime = ce.currentTime
 				completedEv := &Event{
 					job:       ev.job,
 					time:      ce.currentTime + ev.job.executionTime,

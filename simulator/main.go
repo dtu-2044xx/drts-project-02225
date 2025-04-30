@@ -35,7 +35,6 @@ func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
 			core:          core,
 			component:     nil,
 			currentJob:    nil,
-			lastStartTime: 0.0,
 			currentTime:   0.0,
 			componentExes: []*Exe{},
 			eq:            &eq,
@@ -53,7 +52,6 @@ func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
 			coreExe.componentExes = append(coreExe.componentExes, &Exe{
 				component:     component,
 				currentJob:    nil,
-				lastStartTime: 0.0,
 				currentTime:   0.0,
 				eq:            &eq2,
 				jq:            &jq2,
