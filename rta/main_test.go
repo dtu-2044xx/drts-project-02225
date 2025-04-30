@@ -1,8 +1,6 @@
 package main
 
 import (
-	"flag"
-	"os"
 	"path/filepath"
 	"testing"
 
@@ -22,70 +20,19 @@ var testCases = map[string]bool{
 	"10-unschedulable-test-case": false,
 }
 
-var testFolder = flag.String("folder", "", "Specific test case folder to run")
-
-func TestMain(m *testing.M) {
-	flag.Parse()
-	os.Exit(m.Run())
-}
-
 func TestRTA(t *testing.T) {
-	if *testFolder != "" {
-		path := filepath.Join("../task-specifications", *testFolder)
-		if !hasRequiredFiles(path) {
-			t.Fatalf("Missing required files in %s", path)
-		}
-		runTestCase(t, path)
-	} else {
-		runAllTestCases(t)
+	for name, expected := range testCases {
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join("../task-specifications", name)
+			tasks, archs, budgets, _ := utils.ReadModels(
+				filepath.Join(path, "tasks.csv"),
+				filepath.Join(path, "architecture.csv"),
+				filepath.Join(path, "budgets.csv"),
+			)
+
+			if result := NewRTA(tasks, archs, budgets).Run(); result != expected {
+				t.Errorf("got %v, want %v", result, expected)
+			}
+		})
 	}
-}
-
-func runAllTestCases(t *testing.T) {
-	err := filepath.Walk("../task-specifications", func(path string, info os.FileInfo, err error) error {
-		if err != nil || !info.IsDir() || path == "../task-specifications" {
-			return nil
-		}
-
-		caseName := filepath.Base(path)
-		if _, exists := testCases[caseName]; exists && hasRequiredFiles(path) {
-			t.Run(caseName, func(t *testing.T) {
-				runTestCase(t, path)
-			})
-		}
-		return nil
-	})
-
-	if err != nil {
-		t.Errorf("Error walking test cases directory: %v", err)
-	}
-}
-
-func runTestCase(t *testing.T, testDir string) {
-	tasks, archs, budgets, err := utils.ReadModels(
-		filepath.Join(testDir, "tasks.csv"),
-		filepath.Join(testDir, "architecture.csv"),
-		filepath.Join(testDir, "budgets.csv"),
-	)
-	if err != nil {
-		t.Errorf("Failed to read input files: %v", err)
-		return
-	}
-
-	result := NewRTA(tasks, archs, budgets).Run()
-	caseName := filepath.Base(testDir)
-
-	if expected, exists := testCases[caseName]; exists && result != expected {
-		t.Errorf("Result mismatch for %s: got %v, want %v", caseName, result, expected)
-	}
-}
-
-func hasRequiredFiles(dir string) bool {
-	required := []string{"tasks.csv", "architecture.csv", "budgets.csv"}
-	for _, file := range required {
-		if _, err := os.Stat(filepath.Join(dir, file)); os.IsNotExist(err) {
-			return false
-		}
-	}
-	return true
 }
