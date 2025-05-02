@@ -42,6 +42,7 @@ type Exe struct {
 	componentExes []*Exe
 	eq            *PriorityQueueEvent
 	logging       logging.Logging
+	stopRunning   bool
 }
 
 type Component struct {
