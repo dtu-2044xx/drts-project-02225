@@ -65,7 +65,138 @@ Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-i
 1. Install the extension `ms-vscode-remote.remote-containers`
 2. When opening the repo as a workspace open the command palette and choose `Dev Containers: Reopen in Container`
 
+## Model of analysator
+
 ```mermaid
+classDiagram
+
+    class Core {
+        id: string
+        speedFactor: float64
+        scheduler: Scheduler
+        components: []*Component
+    }
+
+    class Component {
+        id: string
+        core: *Core
+        scheduler: Scheduler
+        budget: float64
+        period: float64
+        priority: int
+        tasks: []*Task
+        alpha: float64
+        delta: float64
+        +alpha(budget float64, period float64) float64
+        +delta(budget float64, period float64) float64
+    }
+
+    class Task {
+        -id: string
+        -wcet: float64
+        -component: *Component
+        -priority: int
+        -period: float64
+    }
+
+
+    Core  *-- "*" Component
+    Component  *-- "*" Task
+```
+
+## Model of simulator
+
+<!-- ```mermaid
+classDiagram
+
+    note for JobQueue "Is essentially a wrapper for a PriorityQueue when sorting based on EDF or RM"
+    class JobQueue {
+        <<Interface>>
+        Push(Job)
+        Job Pop()
+    }
+
+    class RMQueue
+    class EDFQueue
+
+    RMQueue -- JobQueue
+    EDFQueue -- JobQueue
+    JobQueue -- Job
+
+    class EventQueue {
+        Push(Event)
+        Event Pop()
+    }
+
+    class Event {
+        Job* job
+        int time
+        EventType type
+    }
+
+    class EventType {
+        <<enum>>
+        ARRIVAL
+        COMPLETED
+    }
+
+    Event -- EventType
+    Event -- EventQueue
+
+    class Job {
+        int executionTime
+        int arrivalTime
+        int deadline
+        Task* task
+        Component* component
+    }
+
+    class Task {
+        string task_name
+        float wcet
+        string component_id
+        int priority
+        float period
+        bool task_schedulable
+        float avg_response_time
+        float max_response_time
+        AddResponseTime()
+    }
+
+    class Component {
+        string id
+        string core_id
+        string scheduler
+        float budget
+        float period
+        bool component_scheduable
+        AddResponseTime()
+    }
+
+    Job -- Task
+    Job -- Component
+    Event -- Job
+
+    class ComponentExe {
+        Job currentJob
+        int lastStartTime
+        int currentTime
+        Run(int deadline, int coreTime)
+    }
+
+    class CoreExe {
+        Job currentJob
+        int lastStartTime
+        int currentTime
+        Run(int)
+    }
+
+    Job -- CoreExe
+    ComponentExe -- Job
+
+``` -->
+
+<!-- ```mermaid
 classDiagram
 
     class Core {
@@ -114,6 +245,137 @@ classDiagram
 
         init()
         run(uint budget)
+    }
+
+    Core "1" *-- "*" ComponentJob
+    ComponentJob "1" *-- "*" TaskJob
+    Component "1" -- "*" ComponentJob
+    Task "1" -- "*" TaskJob
+    Component "1" -- "*" Task
+```
+
+```mermaid
+classDiagram
+
+    note for JobQueue "Is essentially a wrapper for a PriorityQueue when sorting based on EDF or RM"
+    class JobQueue {
+        <<Interface>>
+        Push(Job)
+        Job Pop()
+    }
+
+    class RMQueue
+    class EDFQueue
+
+    RMQueue -- JobQueue
+    EDFQueue -- JobQueue
+    JobQueue -- Job
+
+    class EventQueue {
+        Push(Event)
+        Event Pop()
+    }
+
+    class Event {
+        Job* job
+        int time
+        EventType type
+    }
+
+    class EventType {
+        <<enum>>
+        ARRIVAL
+        COMPLETED
+    }
+
+    Event -- EventType
+    Event -- EventQueue
+
+    class Job {
+        int executionTime
+        int arrivalTime
+        int deadline
+        Task* task
+        Component* component
+    }
+
+    class Task {
+        string task_name
+        float wcet
+        string component_id
+        int priority
+        float period
+        bool task_schedulable
+        float avg_response_time
+        float max_response_time
+        AddResponseTime()
+    }
+
+    class Component {
+        string id
+        string core_id
+        string scheduler
+        float budget
+        float period
+        bool component_scheduable
+        AddResponseTime()
+    }
+
+    Job -- Task
+    Job -- Component
+    Event -- Job
+
+    class ComponentExe {
+        Job currentJob
+        int lastStartTime
+        int currentTime
+        Run(int deadline, int coreTime)
+    }
+
+    class CoreExe {
+        Job currentJob
+        int lastStartTime
+        int currentTime
+        Run(int)
+    }
+
+    Job -- CoreExe
+    ComponentExe -- Job
+
+``` -->
+
+<!-- ```mermaid
+classDiagram
+
+    class Core {
+        string id
+        float speed_factor
+        Scheduler scheduler
+        uint time
+
+        run(uint stoptime)
+        init()
+    }
+
+    class Component {
+        string id
+        string core_id
+        string scheduler
+        float budget
+        float period
+        bool component_scheduable
+    }
+
+    class Task {
+        string task_name
+        float wcet
+        string component_id
+        int priority
+        float period
+        bool task_schedulable
+        float avg_response_time
+        float max_response_time
+        uint deadline
     }
 
     Core "1" *-- "*" ComponentJob
@@ -323,152 +585,4 @@ runFor(float simulationDeadline, float coreCurrentTime) {
     }
 }
 
-```
-
-```mermaid
-classDiagram
-
-    class Core {
-        string id
-        float speed_factor
-        Scheduler scheduler
-        uint time
-
-        run(uint stoptime)
-        init()
-    }
-
-    class Component {
-        string id
-        string core_id
-        string scheduler
-        float budget
-        float period
-        bool component_scheduable
-    }
-
-    class Task {
-        string task_name
-        float wcet
-        string component_id
-        int priority
-        float period
-        bool task_schedulable
-        float avg_response_time
-        float max_response_time
-        uint deadline
-    }
-
-    class TaskJob {
-        uint executionTime
-        uint deadline
-        uint releaseTime
-
-        run(uint budget)
-    }
-
-    class ComponentJob {
-        uint executionTime
-        uint deadline
-        uint releaseTime
-
-        init()
-        run(uint budget)
-    }
-
-    Core "1" *-- "*" ComponentJob
-    ComponentJob "1" *-- "*" TaskJob
-    Component "1" -- "*" ComponentJob
-    Task "1" -- "*" TaskJob
-    Component "1" -- "*" Task
-```
-
-```mermaid
-classDiagram
-
-    note for JobQueue "Is essentially a wrapper for a PriorityQueue when sorting based on EDF or RM"
-    class JobQueue {
-        <<Interface>>
-        Push(Job)
-        Job Pop()
-    }
-
-    class RMQueue
-    class EDFQueue
-
-    RMQueue -- JobQueue
-    EDFQueue -- JobQueue
-    JobQueue -- Job
-
-    class EventQueue {
-        Push(Event)
-        Event Pop()
-    }
-
-    class Event {
-        Job* job
-        int time
-        EventType type
-    }
-
-    class EventType {
-        <<enum>>
-        ARRIVAL
-        COMPLETED
-    }
-
-    Event -- EventType
-    Event -- EventQueue
-
-    class Job {
-        int executionTime
-        int arrivalTime
-        int deadline
-        Task* task
-        Component* component
-    }
-
-    class Task {
-        string task_name
-        float wcet
-        string component_id
-        int priority
-        float period
-        bool task_schedulable
-        float avg_response_time
-        float max_response_time
-        AddResponseTime()
-    }
-
-    class Component {
-        string id
-        string core_id
-        string scheduler
-        float budget
-        float period
-        bool component_scheduable
-        AddResponseTime()
-    }
-
-    Job -- Task
-    Job -- Component
-    Event -- Job
-
-    class ComponentExe {
-        Job currentJob
-        int lastStartTime
-        int currentTime
-        Run(int deadline, int coreTime)
-    }
-
-    class CoreExe {
-        Job currentJob
-        int lastStartTime
-        int currentTime
-        Run(int)
-    }
-
-    Job -- CoreExe
-    ComponentExe -- Job
-
-```
+``` -->
