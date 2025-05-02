@@ -38,11 +38,11 @@ type Task struct {
 	period    float64
 }
 
-func alpha(budget float64, period float64) float64 {
+func convertToAlpha(budget float64, period float64) float64 {
 	return budget / period
 }
 
-func delta(budget float64, period float64) float64 {
+func convertToDelta(budget float64, period float64) float64 {
 	return 2 * (period - budget)
 }
 
