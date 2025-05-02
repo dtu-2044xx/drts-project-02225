@@ -3,7 +3,6 @@ package main
 import "container/heap"
 
 func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
-	ce.stopRunning = false
 	if isComponent {
 		// Check if the component was paused
 		timePaused := coreCurrentTime - ce.currentTime
@@ -31,7 +30,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 	}
 
 	// Run simulation until there are no more events and the deadline has not been reached
-	for len(*ce.eq) != 0 && ce.currentTime <= deadline && !ce.stopRunning {
+	for len(*ce.eq) != 0 && ce.currentTime <= deadline {
 
 		// Check if next event's time is after the deadline
 		if (*ce.eq)[0].time > deadline {
@@ -201,13 +200,13 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 
 		if isComponent && timeToSkipTo > deadline {
 			ce.logging.Logf(ce.currentTime, "Time to skip to is %f. Deadline is %f. Pausing simulation for component %s.", timeToSkipTo, deadline, ce.component.id)
-			ce.currentTime = deadline
-			ce.stopRunning = true
-
 			ce.logging.Log(ce.currentTime, "Event queue before pause:\n")
 			for _, event := range *ce.eq {
 				ce.logging.Logf(ce.currentTime, "\t%s event for %s with time %f", event.eventType, event.job.task.taskName, event.time)
 			}
+
+			ce.currentTime = deadline
+			return
 		} else if !isComponent {
 			if ce.currentJob == nil {
 				ce.logging.Log(ce.currentTime, "There are no current job to run\n")
