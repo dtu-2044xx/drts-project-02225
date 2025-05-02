@@ -106,42 +106,6 @@ func GetTaskSpecificationFiles(nonArgPath string) (string, string, string) {
 	return fullPaths[0], fullPaths[1], fullPaths[2]
 }
 
-/*
-// Takes a list filepath and list of ResponseTimeRes and creates a CSV file containing the tasks' names and their WCRT
-func WriteResponseTimeRes(filePath string, result []*model.ResponseTimeRes) error {
-	resultFile, err := os.OpenFile(filePath, os.O_RDWR|os.O_CREATE, os.ModePerm)
-	if err != nil {
-		return err
-	}
-	defer resultFile.Close()
-
-	err = gocsv.MarshalFile(result, resultFile)
-	if err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func ReadResponseTimeRes(path_to_file string) ([]*model.ResponseTimeRes, error) {
-	if path_to_file[len(path_to_file)-4:] != ".csv" {
-		path_to_file += ".csv"
-	}
-	dataFile, err := os.OpenFile(path_to_file, os.O_RDONLY, os.ModePerm)
-	if err != nil {
-		return nil, err
-	}
-	defer dataFile.Close()
-
-	responeTime := []*model.ResponseTimeRes{}
-
-	if err := gocsv.UnmarshalFile(dataFile, &responeTime); err != nil { // Load tasks from file
-		return nil, err
-	}
-	return responeTime, nil
-}
-*/
-
 // The following 3 functions were made by copilot.microsoft.com, using the prompt "In GoLang give me a function to calculate the Least Common Multiplier of a list of integers"
 // Function to calculate the Greatest Common Divisor (GCD) of two integers
 func gcd(a, b int) int {
