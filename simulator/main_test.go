@@ -147,27 +147,29 @@ func TestSimulator(t *testing.T) {
 	}
 
 	for testCaseName, expectedResult := range testCases {
-		testCasePath := fmt.Sprintf("../task-specifications/%s/", testCaseName)
-		coreExes, tasks := NewSim(testCasePath, nil)
+		t.Run(testCaseName, func(t *testing.T) {
+			testCasePath := fmt.Sprintf("../task-specifications/%s/", testCaseName)
+			coreExes, tasks := NewSim(testCasePath, nil)
 
-		for _, coreExe := range coreExes {
-			var listOfPeriods []int
-			for _, componentExe := range coreExe.componentExes {
-				listOfPeriods = append(listOfPeriods, int(componentExe.component.period))
-				for _, task := range componentExe.component.tasks {
-					listOfPeriods = append(listOfPeriods, int(task.period))
+			for _, coreExe := range coreExes {
+				var listOfPeriods []int
+				for _, componentExe := range coreExe.componentExes {
+					listOfPeriods = append(listOfPeriods, int(componentExe.component.period))
+					for _, task := range componentExe.component.tasks {
+						listOfPeriods = append(listOfPeriods, int(task.period))
+					}
 				}
+				hyperperiod := float64(utils.LcmOfList(listOfPeriods))
+				coreExe.Run(false, coreExe.currentTime, hyperperiod)
 			}
-			hyperperiod := float64(utils.LcmOfList(listOfPeriods))
-			coreExe.Run(false, coreExe.currentTime, hyperperiod)
-		}
 
-		actualResult := true
-		for _, task := range tasks {
-			actualResult = actualResult && (task.maxResponse != 0.0 && task.maxResponse <= task.period)
-		}
-		if actualResult != expectedResult {
-			t.Errorf("Result mismatch for %s: got %v, wanted %v", testCaseName, actualResult, expectedResult)
-		}
+			actualResult := true
+			for _, task := range tasks {
+				actualResult = actualResult && (task.maxResponse != 0.0 && task.maxResponse <= task.period)
+			}
+			if actualResult != expectedResult {
+				t.Errorf("Result mismatch for %s: got %v, wanted %v", testCaseName, actualResult, expectedResult)
+			}
+		})
 	}
 }
