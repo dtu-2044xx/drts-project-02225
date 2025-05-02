@@ -71,8 +71,8 @@ func convertToRTA(arcs []*model.Architecture, budgets []*model.Budget, tasks []*
 			budget:    budget.Budget,
 			period:    budget.Period,
 			priority:  budget.Priority,
-			alpha:     alpha(budget.Budget, budget.Period),
-			delta:     delta(budget.Budget, budget.Period),
+			alpha:     convertToAlpha(budget.Budget, budget.Period),
+			delta:     convertToDelta(budget.Budget, budget.Period),
 		}
 
 		core := component.core
