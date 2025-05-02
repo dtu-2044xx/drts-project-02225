@@ -42,12 +42,15 @@ func coresAreSchedulable(cores []*Core) bool {
 			sum += component.alpha
 		}
 
+		schedulable := false
 		switch core.scheduler {
 		case EDF:
-			return sum <= 1.0
+			schedulable = sum <= 1.0
 		case RM:
-			return sum <= n*(math.Pow(2.0, 1.0/n)-1)
-		default:
+			schedulable = sum <= n*(math.Pow(2.0, 1.0/n)-1)
+		}
+		if !schedulable {
+			fmt.Printf("%s NOT schedulable\n", core.id)
 			return false
 		}
 	}
@@ -124,7 +127,7 @@ func (rta *RTA) Run() bool {
 		fmt.Print("All schedulable\n")
 		return true
 	} else {
-		fmt.Print("NOT schedualable\n")
+		fmt.Print("NOT schedulable\n")
 		return false
 	}
 
