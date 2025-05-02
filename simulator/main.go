@@ -113,10 +113,19 @@ func main() {
 	var wg sync.WaitGroup
 
 	for _, coreExe := range coreExes {
+		var listOfPeriods []int
+		for _, componentExe := range coreExe.componentExes {
+			listOfPeriods = append(listOfPeriods, int(componentExe.component.period))
+			for _, task := range componentExe.component.tasks {
+				listOfPeriods = append(listOfPeriods, int(task.period))
+			}
+		}
+		hyperperiod := float64(utils.LcmOfList(listOfPeriods))
+
 		wg.Add(1)
 		go func(ce *Exe) {
 			defer wg.Done()
-			ce.Run(false, coreExe.currentTime, 1000.0)
+			ce.Run(false, coreExe.currentTime, hyperperiod)
 		}(coreExe)
 	}
 
