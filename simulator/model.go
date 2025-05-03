@@ -24,7 +24,6 @@ type Event struct {
 	time      float64
 	eventType EventType
 	index     int // Needed for the priority queue
-	checked   bool
 }
 
 type Core struct {
@@ -58,6 +57,12 @@ type Component struct {
 	supply          []model.SDPoint
 	totalDemand     float64
 	demand          []model.SDPoint
+	demandList      []demand
+}
+
+type demand struct {
+	absoluteDeadline float64
+	wcet             float64
 }
 
 type Task struct {

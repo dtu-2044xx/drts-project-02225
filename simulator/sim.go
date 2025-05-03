@@ -2,6 +2,7 @@ package main
 
 import (
 	"container/heap"
+	"sort"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 )
@@ -54,13 +55,6 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		// Handle the event
 		switch ev.eventType {
 		case ARRIVAL:
-			if isComponent && !ev.checked {
-				// Increase the component's demand when a new task arrives
-				ce.component.totalDemand += ev.job.executionTime
-				ev.checked = true
-				ce.component.demand = append(ce.component.demand, model.SDPoint{Time: ce.currentTime, Value: ce.component.totalDemand})
-			}
-
 			// Check if a job is already running
 			if ce.currentJob != nil {
 				ce.logging.Log(ce.currentTime, "A job is running, now checking preemption")
@@ -117,6 +111,12 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 					ce.currentJob.completedEv = completedEv
 					heap.Push(ce.eq, completedEv)
 					ce.logging.Logf(ce.currentTime, "Pushed completed event for %s into the event queue with time %f. It now has length %d.", getName(ce.currentJob, isComponent), completedEv.time, ce.eq.Len())
+					if isComponent {
+						ce.component.demandList = append(ce.component.demandList, demand{
+							absoluteDeadline: ev.job.deadline,
+							wcet:             ev.job.task.wcet * ce.component.core.speedFactor,
+						})
+					}
 				} else {
 					// No preemption, so the new job just waits until its turn
 					ev.time = ce.currentJob.completedEv.time
@@ -134,6 +134,12 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 				ce.currentJob.completedEv = completedEv
 				heap.Push(ce.eq, completedEv)
 				ce.logging.Logf(ce.currentTime, "Pushed completed event for %s into the event queue with time %f. It now has length %d.", getName(ce.currentJob, isComponent), completedEv.time, ce.eq.Len())
+				if isComponent {
+					ce.component.demandList = append(ce.component.demandList, demand{
+						absoluteDeadline: ev.job.deadline,
+						wcet:             ev.job.task.wcet * ce.component.core.speedFactor,
+					})
+				}
 			}
 
 		case COMPLETED:
@@ -202,15 +208,31 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		timeToSkipTo := (*ce.eq)[0].time
 		ce.logging.Logf(ce.currentTime, "Time to skip to is %f. Current time is %f. Time skip is %f", timeToSkipTo, ce.currentTime, timeToSkipTo-ce.currentTime)
 
-		if isComponent && timeToSkipTo > deadline {
-			ce.logging.Logf(ce.currentTime, "Time to skip to is %f. Deadline is %f. Pausing simulation for component %s.", timeToSkipTo, deadline, ce.component.id)
-			ce.logging.Log(ce.currentTime, "Event queue before pause:\n")
-			for _, event := range *ce.eq {
-				ce.logging.Logf(ce.currentTime, "\t%s event for %s with time %f", event.eventType, event.job.task.taskName, event.time)
+		if isComponent {
+			newDemandList := []demand{}
+			sort.Slice(ce.component.demandList, func(i, j int) bool {
+				return ce.component.demandList[i].absoluteDeadline < ce.component.demandList[j].absoluteDeadline
+			})
+			for _, demand := range ce.component.demandList {
+				if ce.currentTime < demand.absoluteDeadline && demand.absoluteDeadline <= timeToSkipTo {
+					ce.component.totalDemand += demand.wcet
+					ce.component.demand = append(ce.component.demand, model.SDPoint{Time: demand.absoluteDeadline, Value: ce.component.totalDemand})
+				} else {
+					newDemandList = append(newDemandList, demand)
+				}
 			}
+			ce.component.demandList = newDemandList
+			ce.component.demand = append(ce.component.demand, model.SDPoint{Time: timeToSkipTo, Value: ce.component.totalDemand})
+			if timeToSkipTo > deadline {
+				ce.logging.Logf(ce.currentTime, "Time to skip to is %f. Deadline is %f. Pausing simulation for component %s.", timeToSkipTo, deadline, ce.component.id)
+				ce.logging.Log(ce.currentTime, "Event queue before pause:\n")
+				for _, event := range *ce.eq {
+					ce.logging.Logf(ce.currentTime, "\t%s event for %s with time %f", event.eventType, event.job.task.taskName, event.time)
+				}
 
-			ce.currentTime = deadline
-			return
+				ce.currentTime = deadline
+				return
+			}
 		} else if !isComponent {
 			if ce.currentJob == nil {
 				ce.logging.Log(ce.currentTime, "There are no current job to run\n")
@@ -228,9 +250,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 				ce.currentJob.componentExe.Run(true, ce.currentTime, timeToSkipTo)
 
 				// Record the supply when a component is paused/finished
-				duration := timeToSkipTo - ce.currentTime
-				coreTime := duration * ce.core.speedFactor
-				ce.currentJob.component.totalCoreSupply += coreTime
+				ce.currentJob.component.totalCoreSupply += (timeToSkipTo - ce.currentTime) * ce.core.speedFactor
 				ce.currentJob.component.supply = append(ce.currentJob.component.supply, model.SDPoint{Time: timeToSkipTo, Value: ce.currentJob.component.totalCoreSupply})
 			}
 		}
