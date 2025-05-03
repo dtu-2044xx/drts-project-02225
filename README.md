@@ -586,3 +586,26 @@ runFor(float simulationDeadline, float coreCurrentTime) {
 }
 
 ``` -->
+
+## Suite flow
+
+```mermaid
+flowchart TD
+
+conf[Config file]
+epoch(Epoch)
+epoch2(Epoch)
+analyzer(Analyzer)
+sim(Simulator)
+plot(Plotter)
+sol[Solution.csv]
+report[Report.json]
+imgs[graphs folder]
+
+conf -- Read config file --> epoch
+epoch -- Start analyzer with config --> analyzer -- Give results --> epoch2
+epoch -- Start simulator with config --> sim -- Give results --> epoch2
+epoch2 -- Give results --> plot --> imgs
+epoch2 -- Give results --> report
+epoch2 -- Give results --> sol
+```
