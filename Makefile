@@ -82,3 +82,7 @@ clean:
 	rm -rf ./build/
 	@echo "Clearing the Go test cache"
 	go clean -testcache
+	@echo "Deleting the results folder"
+	rm -rf ./results/
+	@echo "Deleting the simulation logfile"
+	rm -f ./sim.log
