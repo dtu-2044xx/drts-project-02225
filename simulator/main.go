@@ -12,7 +12,7 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
+func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task, []*Component) {
 	tasksFile, architectureFile, budgetsFile := utils.GetTaskSpecificationFiles(nonArgPath)
 
 	task_csv, archs, budgets, err := utils.ReadModels(tasksFile, architectureFile, budgetsFile)
@@ -21,7 +21,7 @@ func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
 		os.Exit(2)
 	}
 
-	cores, _, tasks := convertToSim(archs, budgets, task_csv)
+	cores, components, tasks := convertToSim(archs, budgets, task_csv)
 
 	var coreExes []*Exe
 
@@ -97,7 +97,7 @@ func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
 			}
 		}
 	}
-	return coreExes, tasks
+	return coreExes, tasks, components
 }
 
 func main() {
@@ -108,7 +108,7 @@ func main() {
 	}
 	defer logFile.Close()
 
-	coreExes, tasks := NewSim("", logFile)
+	coreExes, tasks, components := NewSim("", nil)
 
 	var wg sync.WaitGroup
 
@@ -146,4 +146,20 @@ func main() {
 		}
 	}
 	fmt.Printf("Case is schedulable: %t\n", caseIsSchedulable)
+
+	// Save the demand and supply for each component
+	for _, component := range components {
+		// Create demand file
+		path := fmt.Sprintf("./results/%s/demand.json", component.id)
+		err := utils.WriteToJSONFile(path, component.demand)
+		if err != nil {
+			panic(err)
+		}
+		// Create supply file
+		path = fmt.Sprintf("./results/%s/supply.json", component.id)
+		err = utils.WriteToJSONFile(path, component.supply)
+		if err != nil {
+			panic(err)
+		}
+	}
 }

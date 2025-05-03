@@ -61,8 +61,8 @@ type Component struct {
 }
 
 type SDPoint struct {
-	time float64
-	sd   float64
+	Time  float64 `json:"time"`
+	Value float64 `json:"value"`
 }
 
 type Task struct {

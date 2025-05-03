@@ -54,7 +54,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 				// Increase the component's demand when a new task arrives
 				ce.component.totalDemand += ev.job.executionTime
 				ev.checked = true
-				ce.component.demand = append(ce.component.demand, SDPoint{time: ce.currentTime, sd: ce.component.totalDemand})
+				ce.component.demand = append(ce.component.demand, SDPoint{Time: ce.currentTime, Value: ce.component.totalDemand})
 			}
 
 			// Check if a job is already running
@@ -218,7 +218,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 				ce.logging.Logf(ce.currentTime, "Running component %s until %f. Core's current time is %f", ce.currentJob.component.id, timeToSkipTo, ce.currentTime)
 
 				// Record the supply when a component starts runing
-				ce.currentJob.component.supply = append(ce.currentJob.component.supply, SDPoint{time: ce.currentTime, sd: ce.currentJob.component.totalCoreSupply})
+				ce.currentJob.component.supply = append(ce.currentJob.component.supply, SDPoint{Time: ce.currentTime, Value: ce.currentJob.component.totalCoreSupply})
 
 				// Run the component
 				ce.currentJob.componentExe.Run(true, ce.currentTime, timeToSkipTo)
@@ -227,7 +227,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 				duration := timeToSkipTo - ce.currentTime
 				coreTime := duration * ce.core.speedFactor
 				ce.currentJob.component.totalCoreSupply += coreTime
-				ce.currentJob.component.supply = append(ce.currentJob.component.supply, SDPoint{time: timeToSkipTo, sd: ce.currentJob.component.totalCoreSupply})
+				ce.currentJob.component.supply = append(ce.currentJob.component.supply, SDPoint{Time: timeToSkipTo, Value: ce.currentJob.component.totalCoreSupply})
 			}
 		}
 	}
