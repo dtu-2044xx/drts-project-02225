@@ -32,9 +32,9 @@ for directory in directories:
             plt.plot(x2_values, y2_values, label="Supply", marker="s", linestyle="--")
 
             # Customize plot
-            plt.xlabel("Time (X)")
-            plt.ylabel("Values (Y)")
-            plt.title("Comparison of Two JSON Datasets (Different Time Points)")
+            plt.xlabel("Time")
+            plt.ylabel("Resource supply / demand")
+            plt.title(folder)
             plt.legend()
             plt.grid()
 
