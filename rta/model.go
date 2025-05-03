@@ -28,6 +28,8 @@ type Component struct {
 	tasks     []*Task
 	alpha     float64
 	delta     float64
+	supply    []model.SDPoint
+	demand    []model.SDPoint
 }
 
 type Task struct {

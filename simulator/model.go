@@ -55,14 +55,9 @@ type Component struct {
 	tasks           []*Task
 	nextArrivalTime float64
 	totalCoreSupply float64
-	supply          []SDPoint
+	supply          []model.SDPoint
 	totalDemand     float64
-	demand          []SDPoint
-}
-
-type SDPoint struct {
-	Time  float64 `json:"time"`
-	Value float64 `json:"value"`
+	demand          []model.SDPoint
 }
 
 type Task struct {
@@ -127,9 +122,9 @@ func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*
 			schedulable:     false,
 			nextArrivalTime: budget.Period,
 			totalCoreSupply: 0,
-			supply:          []SDPoint{},
+			supply:          []model.SDPoint{},
 			totalDemand:     0,
-			demand:          []SDPoint{},
+			demand:          []model.SDPoint{},
 		}
 
 		core := component.core

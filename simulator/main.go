@@ -150,13 +150,13 @@ func main() {
 	// Save the demand and supply for each component
 	for _, component := range components {
 		// Create demand file
-		path := fmt.Sprintf("./results/%s/demand.json", component.id)
+		path := fmt.Sprintf("./results/simulator/%s/demand.json", component.id)
 		err := utils.WriteToJSONFile(path, component.demand)
 		if err != nil {
 			panic(err)
 		}
 		// Create supply file
-		path = fmt.Sprintf("./results/%s/supply.json", component.id)
+		path = fmt.Sprintf("./results/simulator/%s/supply.json", component.id)
 		err = utils.WriteToJSONFile(path, component.supply)
 		if err != nil {
 			panic(err)

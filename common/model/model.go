@@ -26,3 +26,8 @@ type Budget struct {
 	CoreID      string `csv:"core_id"`
 	Priority    int    `csv:"priority"`
 }
+
+type SDPoint struct {
+	Time  float64 `json:"time"`
+	Value float64 `json:"value"`
+}

@@ -8,15 +8,11 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-type IRTA interface {
-	Run() bool
-}
-
 type RTA struct {
 	cores []*Core
 }
 
-func NewRTA(tasks []*model.Task, archs []*model.Architecture, budgets []*model.Budget) IRTA {
+func NewRTA(tasks []*model.Task, archs []*model.Architecture, budgets []*model.Budget) *RTA {
 	cores, _, _ := convertToRTA(archs, budgets, tasks)
 	rta := RTA{
 		cores: cores,
@@ -78,6 +74,9 @@ func componentsAreSchedulable(cores []*Core) bool {
 						dbf := task.wcet + sum
 						sbf := sbf(component.alpha, component.delta, t)
 
+						component.demand = append(component.demand, model.SDPoint{Time: t, Value: dbf})
+						component.supply = append(component.supply, model.SDPoint{Time: t, Value: sbf})
+
 						taskSchedulable = dbf <= sbf
 						if taskSchedulable {
 							break
@@ -101,16 +100,21 @@ func componentsAreSchedulable(cores []*Core) bool {
 
 				for t := startDelta; t < float64(hyperperiod); t += 0.1 {
 					sum := 0.0
+					sbf := sbf(component.alpha, component.delta, t)
 					for _, task := range component.tasks {
 						if 0 <= task.period && task.period <= t {
 							sum += math.Floor(t/task.period) * task.wcet
 						}
-						componentSchedulable := sum <= sbf(component.alpha, component.delta, t)
+						componentSchedulable := sum <= sbf
 						if !componentSchedulable {
 							fmt.Printf("%s NOT schedulable\n", component.id)
+							component.demand = append(component.demand, model.SDPoint{Time: t, Value: sum})
+							component.supply = append(component.supply, model.SDPoint{Time: t, Value: sbf})
 							return false
 						}
 					}
+					component.demand = append(component.demand, model.SDPoint{Time: t, Value: sum})
+					component.supply = append(component.supply, model.SDPoint{Time: t, Value: sbf})
 				}
 			}
 		}
