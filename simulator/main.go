@@ -101,14 +101,22 @@ func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task, []*Component)
 }
 
 func main() {
-	logFile, err := os.Create("sim.log")
+	config, err := LoadConfig("./simulator-config.yaml")
 	if err != nil {
-		fmt.Printf("Received error when opening log file: %s\n", err.Error())
-		os.Exit(3)
+		panic(err)
 	}
-	defer logFile.Close()
+	var logFile *os.File
 
-	coreExes, tasks, components := NewSim("", nil)
+	if config.Features.CreateLogFiles {
+		logFile, err = os.Create("sim.log")
+		if err != nil {
+			fmt.Printf("Received error when opening log file: %s\n", err.Error())
+			os.Exit(3)
+		}
+		defer logFile.Close()
+	}
+
+	coreExes, tasks, components := NewSim("", logFile)
 
 	var wg sync.WaitGroup
 
