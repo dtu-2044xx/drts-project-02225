@@ -32,6 +32,26 @@ func sbf(alpha float64, delta float64, time float64) float64 {
 	}
 }
 
+func dbfRM(tasks []*Task, currentTask *Task, t float64) float64 {
+	sum := 0.0
+	for _, taskHP := range tasks {
+		if taskHP.priority < currentTask.priority {
+			sum += math.Ceil(t/taskHP.period) * taskHP.wcet
+		}
+	}
+	return currentTask.wcet + sum
+}
+
+func dbfEDF(tasks []*Task, t float64) float64 {
+	sum := 0.0
+	for _, task := range tasks {
+		if 0 <= task.period && task.period <= t {
+			sum += math.Floor(t/task.period) * task.wcet
+		}
+	}
+	return sum
+}
+
 func coresAreSchedulable(cores []*Core) bool {
 	for _, core := range cores {
 		n := 0.0
@@ -68,14 +88,7 @@ func componentsAreSchedulable(cores []*Core) bool {
 					taskSchedulable := false
 
 					for t := startDelta; t < task.period; t += 0.1 {
-						sum := 0.0
-						for _, taskHP := range component.tasks {
-							if taskHP.priority < task.priority {
-								sum += math.Ceil(t/taskHP.period) * taskHP.wcet
-							}
-						}
-
-						dbf := task.wcet + sum
+						dbf := dbfRM(component.tasks, task, t)
 						sbf := sbf(component.alpha, component.delta, t)
 
 						taskSchedulable = dbf <= sbf
@@ -100,16 +113,11 @@ func componentsAreSchedulable(cores []*Core) bool {
 				hyperperiod := utils.LcmOfList(listOfPeriod)
 
 				for t := startDelta; t < float64(hyperperiod); t += 0.1 {
-					sum := 0.0
-					for _, task := range component.tasks {
-						if 0 <= task.period && task.period <= t {
-							sum += math.Floor(t/task.period) * task.wcet
-						}
-						componentSchedulable := sum <= sbf(component.alpha, component.delta, t)
-						if !componentSchedulable {
-							fmt.Printf("%s NOT schedulable\n", component.id)
-							return false
-						}
+					sum := dbfEDF(component.tasks, t)
+					componentSchedulable := sum <= sbf(component.alpha, component.delta, t)
+					if !componentSchedulable {
+						fmt.Printf("%s NOT schedulable\n", component.id)
+						return false
 					}
 				}
 			}
