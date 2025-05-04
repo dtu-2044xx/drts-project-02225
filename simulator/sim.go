@@ -218,7 +218,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 				return ce.component.demandList[i].absoluteDeadline < ce.component.demandList[j].absoluteDeadline
 			})
 			for _, demand := range ce.component.demandList {
-				if ce.currentTime < demand.absoluteDeadline && demand.absoluteDeadline <= timeToSkipTo {
+				if demand.absoluteDeadline <= timeToSkipTo {
 					ce.component.totalDemand += demand.wcet
 					ce.component.demand = append(ce.component.demand, model.SDPoint{Time: demand.absoluteDeadline, Value: ce.component.totalDemand})
 				} else {
