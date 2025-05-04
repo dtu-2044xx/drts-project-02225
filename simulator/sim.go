@@ -2,6 +2,7 @@ package main
 
 import (
 	"container/heap"
+	"math"
 	"sort"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
@@ -49,6 +50,9 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		ce.logging.Logf(ce.currentTime, "Popped event: %s for %s with time %f at time %f. Event queue length is now %d.", ev.eventType, getName(ev.job, isComponent), ev.time, ce.currentTime, ce.eq.Len())
 
 		// Advance the timer
+		if ev.time < ce.currentTime {
+			ce.logging.Logf(ce.currentTime, "Going backwards, from %f to %f\n", ce.currentTime, ev.time)
+		}
 		ce.currentTime = ev.time
 		ce.logging.Logf(ce.currentTime, "Advancing time to %f", ce.currentTime)
 
@@ -166,7 +170,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 						deadline:      ce.currentJob.task.nextArrivalTime + ce.currentJob.task.period,
 						task:          ce.currentJob.task,
 					},
-					time:      ce.currentJob.task.nextArrivalTime,
+					time:      math.Max(ce.currentTime, ce.currentJob.task.nextArrivalTime),
 					eventType: ARRIVAL,
 				}
 				// Update the task's nextArrivalTime
@@ -182,7 +186,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 						component:     ce.currentJob.component,
 						componentExe:  ce.currentJob.componentExe,
 					},
-					time:      ce.currentJob.component.nextArrivalTime,
+					time:      math.Max(ce.currentTime, ce.currentJob.component.nextArrivalTime),
 					eventType: ARRIVAL,
 				}
 				// Update the component's nextArrivalTime
