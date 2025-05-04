@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"sort"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
@@ -63,7 +64,34 @@ func componentsAreSchedulable(cores []*Core) bool {
 				for _, task := range component.tasks {
 					taskSchedulable := false
 
-					for t := startDelta; t < task.period; t += 0.1 {
+					criticalPoints := []float64{}
+					criticalPointsTmp := []float64{}
+					// Find the critical points, which are when t = a period from a higher priority task, but still less than the current task's period
+					for _, taskHP := range component.tasks {
+						k := 1.0
+						for {
+							potentialPoint := taskHP.period * k
+							if potentialPoint <= task.period {
+								criticalPointsTmp = append(criticalPointsTmp, potentialPoint)
+							} else {
+								break
+							}
+							k++
+						}
+					}
+					criticalPointsTmp = append(criticalPointsTmp, startDelta)
+					criticalPointsTmp = append(criticalPointsTmp, task.period)
+					// Sort in ascending order
+					sort.Float64s(criticalPointsTmp)
+					// Remove duplicate numbers
+					for i, v := range criticalPointsTmp {
+						if i == 0 || v != criticalPointsTmp[i-1] {
+							criticalPoints = append(criticalPoints, v)
+						}
+					}
+
+					// Check dbf <= sbf only at the critical points
+					for _, t := range criticalPoints {
 						sum := 0.0
 						for _, taskHP := range component.tasks {
 							if taskHP.priority < task.priority {
