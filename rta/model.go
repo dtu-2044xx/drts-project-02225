@@ -40,8 +40,8 @@ type Task struct {
 	period    float64
 }
 
-func convertToAlpha(budget float64, period float64) float64 {
-	return budget / period
+func convertToAlpha(budget float64, period float64, speedFactor float64) float64 {
+	return (budget * speedFactor) / period
 }
 
 func convertToDelta(budget float64, period float64) float64 {
@@ -73,7 +73,7 @@ func convertToRTA(arcs []*model.Architecture, budgets []*model.Budget, tasks []*
 			budget:    budget.Budget,
 			period:    budget.Period,
 			priority:  budget.Priority,
-			alpha:     convertToAlpha(budget.Budget, budget.Period),
+			alpha:     convertToAlpha(budget.Budget, budget.Period, coreMap[budget.CoreID].speedFactor),
 			delta:     convertToDelta(budget.Budget, budget.Period),
 		}
 
@@ -89,7 +89,7 @@ func convertToRTA(arcs []*model.Architecture, budgets []*model.Budget, tasks []*
 
 		t := Task{
 			id:        task.Name,
-			wcet:      task.WCET / component.core.speedFactor,
+			wcet:      task.WCET,
 			component: component,
 			priority:  task.Priority,
 			period:    task.Period,
