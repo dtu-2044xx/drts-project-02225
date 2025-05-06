@@ -29,10 +29,10 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		ce.logging.Logf(ce.currentTime, "\t%s event for %s with time %f", event.eventType, getName(event.job, isComponent), event.time)
 	}
 
-	// Run simulation until there are no more events and the deadline has not been reached
-	for len(*ce.eq) != 0 && ce.currentTime <= deadline {
+	// Run the simulation until the deadline has been reached
+	for {
 
-		// Check if next event's time is after the deadline
+		// Check if next event exceeds the deadline
 		if (*ce.eq)[0].time > deadline {
 			ce.logging.Logf(ce.currentTime, "Time to advance to is %f. Deadline is %f. Pausing simulation.", (*ce.eq)[0].time, deadline)
 			ce.logging.Log(ce.currentTime, "Event queue before pause:\n")
