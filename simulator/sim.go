@@ -34,11 +34,15 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 
 		// Check if next event's time is after the deadline
 		if (*ce.eq)[0].time > deadline {
+			ce.logging.Logf(ce.currentTime, "Time to advance to is %f. Deadline is %f. Pausing simulation.", (*ce.eq)[0].time, deadline)
+			ce.logging.Log(ce.currentTime, "Event queue before pause:\n")
+			for _, event := range *ce.eq {
+				ce.logging.Logf(ce.currentTime, "\t%s event for %s with time %f", event.eventType, getName(event.job, isComponent), event.time)
+			}
+
 			ce.currentTime = deadline
-			ce.logging.Logf(ce.currentTime, "Next event time is %f deadline is %f, nothing can be completed", (*ce.eq)[0].time, deadline)
 			return
 		}
-
 		// Get latest event
 		ev := heap.Pop(ce.eq).(*Event)
 		ce.logging.Logf(ce.currentTime, "Popped event: %s for %s with time %f at time %f. Event queue length is now %d.", ev.eventType, getName(ev.job, isComponent), ev.time, ce.currentTime, ce.eq.Len())
@@ -198,16 +202,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		timeToSkipTo := (*ce.eq)[0].time
 		ce.logging.Logf(ce.currentTime, "Time to skip to is %f. Current time is %f. Time skip is %f", timeToSkipTo, ce.currentTime, timeToSkipTo-ce.currentTime)
 
-		if isComponent && timeToSkipTo > deadline {
-			ce.logging.Logf(ce.currentTime, "Time to skip to is %f. Deadline is %f. Pausing simulation for component %s.", timeToSkipTo, deadline, ce.component.id)
-			ce.logging.Log(ce.currentTime, "Event queue before pause:\n")
-			for _, event := range *ce.eq {
-				ce.logging.Logf(ce.currentTime, "\t%s event for %s with time %f", event.eventType, event.job.task.taskName, event.time)
-			}
-
-			ce.currentTime = deadline
-			return
-		} else if !isComponent {
+		if !isComponent {
 			if ce.currentJob == nil {
 				ce.logging.Log(ce.currentTime, "There are no current job to run\n")
 			} else if timeToSkipTo <= ce.currentTime {
