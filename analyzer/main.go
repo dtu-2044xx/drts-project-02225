@@ -18,21 +18,21 @@ func main() {
 		os.Exit(2)
 	}
 
-	rta := NewRTA(tasks_csv, archs_csv, budgets_csv)
+	analyzer := NewAnalyzer(tasks_csv, archs_csv, budgets_csv)
 
-	fmt.Printf("%v\n", rta.Run())
+	fmt.Printf("%v\n", analyzer.Run())
 
 	// Save the demand and supply for each component
-	for _, core := range rta.cores {
+	for _, core := range analyzer.cores {
 		for _, component := range core.components {
 			// Create demand file
-			path := fmt.Sprintf("./results/rta/%s/demand.json", component.id)
+			path := fmt.Sprintf("./results/analyzer/%s/demand.json", component.id)
 			err := utils.WriteToJSONFile(path, component.demand)
 			if err != nil {
 				panic(err)
 			}
 			// Create supply file
-			path = fmt.Sprintf("./results/rta/%s/supply.json", component.id)
+			path = fmt.Sprintf("./results/analyzer/%s/supply.json", component.id)
 			err = utils.WriteToJSONFile(path, component.supply)
 			if err != nil {
 				panic(err)

@@ -55,7 +55,7 @@ func convertToDelta(budget float64, period float64) float64 {
 	return 2 * (period - budget)
 }
 
-func convertToRTA(arcs []*model.Architecture, budgets []*model.Budget, tasks []*model.Task) ([]*Core, []*Component, []*Task) {
+func convertToAnalyzer(arcs []*model.Architecture, budgets []*model.Budget, tasks []*model.Task) ([]*Core, []*Component, []*Task) {
 
 	coreMap := make(map[string]*Core, len(arcs))
 	componentMap := make(map[string]*Component, len(budgets))

@@ -9,18 +9,18 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-type RTA struct {
+type Analyzer struct {
 	cores   []*Core
 	sbfFunc SBFFunctions
 }
 
-func NewRTA(tasks []*model.Task, archs []*model.Architecture, budgets []*model.Budget) *RTA {
-	cores, _, _ := convertToRTA(archs, budgets, tasks)
-	rta := RTA{
+func NewAnalyzer(tasks []*model.Task, archs []*model.Architecture, budgets []*model.Budget) *Analyzer {
+	cores, _, _ := convertToAnalyzer(archs, budgets, tasks)
+	analyzer := Analyzer{
 		cores:   cores,
 		sbfFunc: BDR,
 	}
-	return &rta
+	return &analyzer
 }
 
 func sbfBDR(alpha float64, delta float64, time float64) float64 {
@@ -62,8 +62,8 @@ func sbfPRM(theta, pi, time float64) float64 {
 	}
 }
 
-func (rta *RTA) coresAreSchedulable() bool {
-	for _, core := range rta.cores {
+func (analyzer *Analyzer) coresAreSchedulable() bool {
+	for _, core := range analyzer.cores {
 		n := 0.0
 		sum := 0.0
 
@@ -88,8 +88,8 @@ func (rta *RTA) coresAreSchedulable() bool {
 	return true
 }
 
-func (rta *RTA) componentsAreSchedulable() bool {
-	for _, core := range rta.cores {
+func (analyzer *Analyzer) componentsAreSchedulable() bool {
+	for _, core := range analyzer.cores {
 		for _, component := range core.components {
 			startDelta := math.Floor(component.delta)
 
@@ -127,9 +127,9 @@ func (rta *RTA) componentsAreSchedulable() bool {
 					for _, t := range criticalPoints {
 						dbf := dbfRM(component.tasks, task, t)
 						var sbf float64
-						if rta.sbfFunc == BDR {
+						if analyzer.sbfFunc == BDR {
 							sbf = sbfBDR(component.alpha, component.delta, t)
-						} else if rta.sbfFunc == PRM {
+						} else if analyzer.sbfFunc == PRM {
 							sbf = sbfPRM(component.budget, component.period, t)
 						}
 
@@ -160,9 +160,9 @@ func (rta *RTA) componentsAreSchedulable() bool {
 				for t := startDelta; t < float64(hyperperiod); t += 0.1 {
 					dbf := dbfEDF(component.tasks, t)
 					var sbf float64
-					if rta.sbfFunc == BDR {
+					if analyzer.sbfFunc == BDR {
 						sbf = sbfBDR(component.alpha, component.delta, t)
-					} else if rta.sbfFunc == PRM {
+					} else if analyzer.sbfFunc == PRM {
 						sbf = sbfPRM(component.budget, component.period, t)
 					}
 					componentSchedulable := dbf <= sbf
@@ -182,9 +182,9 @@ func (rta *RTA) componentsAreSchedulable() bool {
 }
 
 // Runs the real-time analysis, and returns whether or not the tasks are schedulable
-func (rta *RTA) Run() bool {
+func (analyzer *Analyzer) Run() bool {
 
-	if rta.coresAreSchedulable() && rta.componentsAreSchedulable() {
+	if analyzer.coresAreSchedulable() && analyzer.componentsAreSchedulable() {
 		fmt.Print("All schedulable\n")
 		return true
 	} else {

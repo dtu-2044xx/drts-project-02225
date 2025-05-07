@@ -20,7 +20,7 @@ var testCases = map[string]bool{
 	"10-unschedulable-test-case": false,
 }
 
-func TestRTA(t *testing.T) {
+func TestAnalyzer(t *testing.T) {
 	for name, expected := range testCases {
 		t.Run(name, func(t *testing.T) {
 			path := filepath.Join("../task-specifications", name)
@@ -30,7 +30,7 @@ func TestRTA(t *testing.T) {
 				filepath.Join(path, "budgets.csv"),
 			)
 
-			if result := NewRTA(tasks, archs, budgets).Run(); result != expected {
+			if result := NewAnalyzer(tasks, archs, budgets).Run(); result != expected {
 				t.Errorf("got %v, want %v", result, expected)
 			}
 		})
