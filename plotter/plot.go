@@ -20,3 +20,11 @@ func PlotTimeDiagram(data map[string]TaskData) {
 		panic(err)
 	}
 }
+
+func PlotSupplyDemand() {
+	cmd := exec.Command("python3", "/workspaces/drts-project/plotter/plot_supply_demand.py")
+	err := cmd.Run()
+	if err != nil {
+		panic(err)
+	}
+}
