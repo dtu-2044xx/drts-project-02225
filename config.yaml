@@ -1,0 +1,17 @@
+general_configuration:
+  task_specification_path: ""
+  run_analyzer: true
+  run_simulator: true
+
+simulator_configuration:
+  generate_log_file: false
+
+analyzer_configuration:
+  # BDR or PRM
+  sbf_function: BDR
+
+plotter_confguration:
+  supply_demand_simulator: true
+  supply_demand_analyzer: true
+  timing_diagram_simulator: true
+  timing_diagram_analyzer: true

@@ -1,4 +1,4 @@
-package main
+package analyzer
 
 import (
 	"fmt"
@@ -10,15 +10,17 @@ import (
 )
 
 type Analyzer struct {
-	cores   []*Core
-	sbfFunc SBFFunctions
+	cores            []*Core
+	sbfFunc          SBFFunction
+	saveDemandSupply bool
 }
 
-func NewAnalyzer(tasks []*model.Task, archs []*model.Architecture, budgets []*model.Budget) *Analyzer {
+func NewAnalyzer(tasks []*model.Task, archs []*model.Architecture, budgets []*model.Budget, sbfFunc SBFFunction, saveDemandSupply bool) *Analyzer {
 	cores, _, _ := convertToAnalyzer(archs, budgets, tasks)
 	analyzer := Analyzer{
-		cores:   cores,
-		sbfFunc: BDR,
+		cores:            cores,
+		sbfFunc:          sbfFunc,
+		saveDemandSupply: saveDemandSupply,
 	}
 	return &analyzer
 }
@@ -63,6 +65,7 @@ func sbfPRM(theta, pi, time float64) float64 {
 }
 
 func (analyzer *Analyzer) coresAreSchedulable() bool {
+	allSchedulable := true
 	for _, core := range analyzer.cores {
 		n := 0.0
 		sum := 0.0
@@ -72,28 +75,26 @@ func (analyzer *Analyzer) coresAreSchedulable() bool {
 			sum += component.budget / component.period
 		}
 
-		schedulable := false
+		coreSchedulable := false
 		switch core.scheduler {
 		case EDF:
-			schedulable = sum <= 1.0
+			coreSchedulable = sum <= 1.0
 		case RM:
-			schedulable = sum <= n*(math.Pow(2.0, 1.0/n)-1)
+			coreSchedulable = sum <= n*(math.Pow(2.0, 1.0/n)-1)
 		}
-		if !schedulable {
-			fmt.Printf("%s NOT schedulable\n", core.id)
-			return false
-		}
+		core.schedulable = coreSchedulable
+		allSchedulable = allSchedulable && coreSchedulable
 	}
-
-	return true
+	return allSchedulable
 }
 
 func (analyzer *Analyzer) componentsAreSchedulable() bool {
+	allSchedulable := true
 	for _, core := range analyzer.cores {
 		for _, component := range core.components {
 			startDelta := math.Floor(component.delta)
-
 			if component.scheduler == RM {
+				componentScheduable := true
 				for _, task := range component.tasks {
 					taskSchedulable := false
 
@@ -141,13 +142,11 @@ func (analyzer *Analyzer) componentsAreSchedulable() bool {
 							break
 						}
 					}
-
-					if !taskSchedulable {
-						fmt.Printf("%s NOT schedulable\n", task.id)
-						return false
-					}
-
+					componentScheduable = componentScheduable && taskSchedulable
+					task.schedulable = taskSchedulable
 				}
+				component.schedulable = componentScheduable
+				allSchedulable = allSchedulable && componentScheduable
 			} else if component.scheduler == EDF {
 				var listOfPeriod []int
 
@@ -166,11 +165,12 @@ func (analyzer *Analyzer) componentsAreSchedulable() bool {
 						sbf = sbfPRM(component.budget, component.period, t)
 					}
 					componentSchedulable := dbf <= sbf
+					component.schedulable = componentSchedulable
+					allSchedulable = allSchedulable && componentSchedulable
 					if !componentSchedulable {
-						fmt.Printf("%s NOT schedulable\n", component.id)
-						component.demand = append(component.demand, model.SDPoint{Time: t, Value: dbf})
-						component.supply = append(component.supply, model.SDPoint{Time: t, Value: sbf})
-						return false
+						for _, task := range component.tasks {
+							task.schedulable = false
+						}
 					}
 					component.demand = append(component.demand, model.SDPoint{Time: t, Value: dbf})
 					component.supply = append(component.supply, model.SDPoint{Time: t, Value: sbf})
@@ -178,17 +178,61 @@ func (analyzer *Analyzer) componentsAreSchedulable() bool {
 			}
 		}
 	}
-	return true
+	return allSchedulable
 }
 
 // Runs the real-time analysis, and returns whether or not the tasks are schedulable
-func (analyzer *Analyzer) Run() bool {
+func (analyzer *Analyzer) Run() Result {
+	result := Result{}
 
-	if analyzer.coresAreSchedulable() && analyzer.componentsAreSchedulable() {
-		fmt.Print("All schedulable\n")
-		return true
-	} else {
-		fmt.Print("NOT schedulable\n")
-		return false
+	result.Schedulable = analyzer.coresAreSchedulable() && analyzer.componentsAreSchedulable()
+
+	for _, core := range analyzer.cores {
+		result.Cores = append(result.Cores, CoreResult{
+			ID:          core.id,
+			Schedulable: core.schedulable,
+		})
+
+		for _, component := range core.components {
+			result.Components = append(result.Components, ComponentResult{
+				ID:          component.id,
+				CoreID:      core.id,
+				Schedulable: component.schedulable,
+				Alpha:       component.alpha,
+				Delta:       component.delta,
+			})
+
+			for _, task := range component.tasks {
+				result.Tasks = append(result.Tasks, TaskResult{
+					Name:                 task.id,
+					ComponentID:          component.id,
+					CoreID:               core.id,
+					Schedulable:          task.schedulable,
+					ComponentSchedulable: component.schedulable,
+				})
+			}
+		}
 	}
+
+	if analyzer.saveDemandSupply {
+		// Save the demand and supply for each component
+		for _, core := range analyzer.cores {
+			for _, component := range core.components {
+				// Create demand file
+				path := fmt.Sprintf("./results/analyzer/%s/demand.json", component.id)
+				err := utils.WriteToJSONFile(path, component.demand)
+				if err != nil {
+					panic(err)
+				}
+				// Create supply file
+				path = fmt.Sprintf("./results/analyzer/%s/supply.json", component.id)
+				err = utils.WriteToJSONFile(path, component.supply)
+				if err != nil {
+					panic(err)
+				}
+			}
+		}
+	}
+
+	return result
 }

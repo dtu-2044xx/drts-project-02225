@@ -1,4 +1,4 @@
-package main
+package analyzer
 
 import (
 	"path/filepath"
@@ -30,8 +30,8 @@ func TestAnalyzer(t *testing.T) {
 				filepath.Join(path, "budgets.csv"),
 			)
 
-			if result := NewAnalyzer(tasks, archs, budgets).Run(); result != expected {
-				t.Errorf("got %v, want %v", result, expected)
+			if result := NewAnalyzer(tasks, archs, budgets, BDR, false).Run(); result.Schedulable != expected {
+				t.Errorf("got %v, want %v", result.Schedulable, expected)
 			}
 		})
 	}
