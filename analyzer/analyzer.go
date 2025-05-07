@@ -69,7 +69,7 @@ func (analyzer *Analyzer) coresAreSchedulable() bool {
 
 		for _, component := range core.components {
 			n += 1.0
-			sum += component.alpha
+			sum += component.budget / component.period
 		}
 
 		schedulable := false
