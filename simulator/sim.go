@@ -40,8 +40,16 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 
 		// Check if next event's time is after the deadline
 		if (*ce.eq)[0].time > deadline {
+			ce.prevEvTime = ce.currentTime
 			ce.currentTime = deadline
 			ce.logging.Logf(ce.currentTime, "Next event time is %f deadline is %f, nothing can be completed", (*ce.eq)[0].time, deadline)
+			if !isComponent {
+				timeSinceLastEvent := ce.currentTime - ce.prevEvTime
+				coreWasBusy := ce.currentJob != nil
+				if coreWasBusy {
+					ce.totalTimeExecuting += timeSinceLastEvent
+				}
+			}
 			return
 		}
 
@@ -53,8 +61,18 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		if ev.time < ce.currentTime {
 			ce.logging.Logf(ce.currentTime, "Going backwards, from %f to %f\n", ce.currentTime, ev.time)
 		}
+		ce.prevEvTime = ce.currentTime
 		ce.currentTime = ev.time
 		ce.logging.Logf(ce.currentTime, "Advancing time to %f", ce.currentTime)
+
+		// Update core utilization
+		if !isComponent && ce.currentTime != 0.0 {
+			timeSinceLastEvent := ce.currentTime - ce.prevEvTime
+			coreWasBusy := ce.currentJob != nil
+			if coreWasBusy {
+				ce.totalTimeExecuting += timeSinceLastEvent
+			}
+		}
 
 		// Handle the event
 		switch ev.eventType {

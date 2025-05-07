@@ -34,13 +34,15 @@ type Core struct {
 }
 
 type Exe struct {
-	core          *Core
-	component     *Component
-	currentJob    *Job
-	currentTime   float64
-	componentExes []*Exe
-	eq            *PriorityQueueEvent
-	logging       logging.Logging
+	core               *Core
+	component          *Component
+	currentJob         *Job
+	currentTime        float64
+	componentExes      []*Exe
+	eq                 *PriorityQueueEvent
+	logging            logging.Logging
+	prevEvTime         float64
+	totalTimeExecuting float64
 }
 
 type Component struct {
