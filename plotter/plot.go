@@ -1,0 +1,22 @@
+package plotter
+
+import (
+	"os/exec"
+
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
+)
+
+type TaskData struct {
+	Activations []int    `json:"activations"`
+	Executions  [][2]int `json:"executions"`
+	Color       string   `json:"color"`
+}
+
+func PlotTimeDiagram(data map[string]TaskData) {
+	utils.WriteToJSONFile("./timedata.json", data)
+	cmd := exec.Command("python3", "/workspaces/drts-project/plotter/plot_timediagram.py")
+	err := cmd.Run()
+	if err != nil {
+		panic(err)
+	}
+}
