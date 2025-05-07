@@ -16,6 +16,7 @@ y_positions = []
 
 fig, ax = plt.subplots(figsize=(10, 4))
 
+graphLength = 0
 
 for i, taskName in enumerate(data):
 
@@ -28,6 +29,10 @@ for i, taskName in enumerate(data):
     # Plot execution bars
     for start, duration in info['executions']:
         ax.barh(y - 0.25, duration, left=start, height=0.4, color=info['color'], edgecolor='black')
+
+        if start+duration > graphLength:
+            graphLength = start + duration
+
     
     # Plot activation lines
     for t in info['activations']:
@@ -38,7 +43,7 @@ for i, taskName in enumerate(data):
 ax.set_yticks(y_positions)
 ax.set_yticklabels(tasks)
 ax.set_xlabel("Time")
-ax.set_xlim(0, 110)
+ax.set_xlim(0, graphLength/8)
 ax.set_ylim(0.5, numberOfTasks + 0.5)
 ax.grid(True, axis='x', linestyle='--', alpha=0.5)
 ax.set_title("Real-Time Task Schedule")
