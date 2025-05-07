@@ -1,17 +1,23 @@
 package main
 
+import "math"
+
 type PriorityQueueEvent []*Event
 
 func (pq PriorityQueueEvent) Len() int { return len(pq) }
 
 func (pq PriorityQueueEvent) Less(i, j int) bool {
-	if pq[i].time < pq[j].time {
+	if round(pq[i].time) < round(pq[j].time) {
 		return true
-	} else if pq[i].time == pq[j].time {
+	} else if round(pq[i].time) == round(pq[j].time) {
 		return pq[i].eventType == COMPLETED
 	} else {
 		return false
 	}
+}
+func round(float float64) float64 {
+	precision := math.Pow(10, 10)
+	return math.Round(precision*float) / precision
 }
 
 func (pq PriorityQueueEvent) Swap(i, j int) {
