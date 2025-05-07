@@ -64,7 +64,7 @@ func sbfPRM(theta, pi, time float64) float64 {
 	}
 }
 
-func (analyzer *Analyzer) coresAreSchedulable() bool {
+func (analyzer *Analyzer) utilizationTest() bool {
 	allSchedulable := true
 	for _, core := range analyzer.cores {
 		n := 0.0
@@ -88,7 +88,7 @@ func (analyzer *Analyzer) coresAreSchedulable() bool {
 	return allSchedulable
 }
 
-func (analyzer *Analyzer) componentsAreSchedulable() bool {
+func (analyzer *Analyzer) supplyDemandTest() bool {
 	allSchedulable := true
 	for _, core := range analyzer.cores {
 		for _, component := range core.components {
@@ -185,7 +185,7 @@ func (analyzer *Analyzer) componentsAreSchedulable() bool {
 func (analyzer *Analyzer) Run() Result {
 	result := Result{}
 
-	result.Schedulable = analyzer.coresAreSchedulable() && analyzer.componentsAreSchedulable()
+	result.Schedulable = analyzer.utilizationTest() && analyzer.supplyDemandTest()
 
 	for _, core := range analyzer.cores {
 		result.Cores = append(result.Cores, CoreResult{
