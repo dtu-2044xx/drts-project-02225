@@ -10,18 +10,20 @@ import (
 )
 
 type RTA struct {
-	cores []*Core
+	cores   []*Core
+	sbfFunc SBFFunctions
 }
 
 func NewRTA(tasks []*model.Task, archs []*model.Architecture, budgets []*model.Budget) *RTA {
 	cores, _, _ := convertToRTA(archs, budgets, tasks)
 	rta := RTA{
-		cores: cores,
+		cores:   cores,
+		sbfFunc: BDR,
 	}
 	return &rta
 }
 
-func sbf(alpha float64, delta float64, time float64) float64 {
+func sbfBDR(alpha float64, delta float64, time float64) float64 {
 	if time >= delta {
 		return alpha * (time - delta)
 	} else {
@@ -49,8 +51,19 @@ func dbfEDF(tasks []*Task, t float64) float64 {
 	return sum
 }
 
-func coresAreSchedulable(cores []*Core) bool {
-	for _, core := range cores {
+func sbfPRM(theta, pi, time float64) float64 {
+	k := math.Max(math.Floor((time-(pi-theta))/pi), 1.0)
+	lower := (k+1)*pi - 2*theta
+	upper := (k+1)*pi - theta
+	if lower <= time && time < upper {
+		return time - (k+1)*(pi-theta)
+	} else {
+		return (k - 1) * theta
+	}
+}
+
+func (rta *RTA) coresAreSchedulable() bool {
+	for _, core := range rta.cores {
 		n := 0.0
 		sum := 0.0
 
@@ -75,8 +88,8 @@ func coresAreSchedulable(cores []*Core) bool {
 	return true
 }
 
-func componentsAreSchedulable(cores []*Core) bool {
-	for _, core := range cores {
+func (rta *RTA) componentsAreSchedulable() bool {
+	for _, core := range rta.cores {
 		for _, component := range core.components {
 			startDelta := math.Floor(component.delta)
 
@@ -113,7 +126,12 @@ func componentsAreSchedulable(cores []*Core) bool {
 					// Check dbf <= sbf only at the critical points
 					for _, t := range criticalPoints {
 						dbf := dbfRM(component.tasks, task, t)
-						sbf := sbf(component.alpha, component.delta, t)
+						var sbf float64
+						if rta.sbfFunc == BDR {
+							sbf = sbfBDR(component.alpha, component.delta, t)
+						} else if rta.sbfFunc == PRM {
+							sbf = sbfPRM(component.budget, component.period, t)
+						}
 
 						component.demand = append(component.demand, model.SDPoint{Time: t, Value: dbf})
 						component.supply = append(component.supply, model.SDPoint{Time: t, Value: sbf})
@@ -141,7 +159,12 @@ func componentsAreSchedulable(cores []*Core) bool {
 
 				for t := startDelta; t < float64(hyperperiod); t += 0.1 {
 					dbf := dbfEDF(component.tasks, t)
-					sbf := sbf(component.alpha, component.delta, t)
+					var sbf float64
+					if rta.sbfFunc == BDR {
+						sbf = sbfBDR(component.alpha, component.delta, t)
+					} else if rta.sbfFunc == PRM {
+						sbf = sbfPRM(component.budget, component.period, t)
+					}
 					componentSchedulable := dbf <= sbf
 					if !componentSchedulable {
 						fmt.Printf("%s NOT schedulable\n", component.id)
@@ -161,12 +184,11 @@ func componentsAreSchedulable(cores []*Core) bool {
 // Runs the real-time analysis, and returns whether or not the tasks are schedulable
 func (rta *RTA) Run() bool {
 
-	if coresAreSchedulable(rta.cores) && componentsAreSchedulable(rta.cores) {
+	if rta.coresAreSchedulable() && rta.componentsAreSchedulable() {
 		fmt.Print("All schedulable\n")
 		return true
 	} else {
 		fmt.Print("NOT schedulable\n")
 		return false
 	}
-
 }
