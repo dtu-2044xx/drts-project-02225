@@ -7,7 +7,7 @@ def load_json(file_path):
     with open(file_path, 'r') as file:
         return json.load(file)
     
-directories = ["rta","simulator"]
+directories = ["analyzer","simulator"]
 for directory in directories:
     results_directory = "./results/"+directory+"/"
     for folder,subfolders,files in os.walk(results_directory):
