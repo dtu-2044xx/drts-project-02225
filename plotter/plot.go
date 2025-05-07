@@ -13,7 +13,7 @@ type TaskData struct {
 }
 
 func PlotTimeDiagram(data map[string]TaskData) {
-	utils.WriteToJSONFile("./timedata.json", data)
+	utils.WriteToJSONFile("./results/timediagram/timedata.json", data)
 	cmd := exec.Command("python3", "/workspaces/drts-project/plotter/plot_timediagram.py")
 	err := cmd.Run()
 	if err != nil {

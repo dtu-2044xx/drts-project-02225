@@ -7,7 +7,7 @@ def load_json(file_path):
     with open(file_path, 'r') as file:
         return json.load(file)
 
-data = load_json('/workspaces/drts-project/timedata.json')
+data = load_json('/workspaces/drts-project/results/timediagram/timedata.json')
 numberOfTasks = len(data)
 
 # Task names and y positions
@@ -49,4 +49,4 @@ ax.grid(True, axis='x', linestyle='--', alpha=0.5)
 ax.set_title("Real-Time Task Schedule")
 
 plt.tight_layout()
-plt.savefig("schedule.png")
+plt.savefig("./graphs/schedule.png")
