@@ -24,7 +24,6 @@ type Event struct {
 	time      float64
 	eventType EventType
 	index     int // Needed for the priority queue
-	checked   bool
 }
 
 type Core struct {
@@ -55,14 +54,15 @@ type Component struct {
 	tasks           []*Task
 	nextArrivalTime float64
 	totalCoreSupply float64
-	supply          []SDPoint
+	supply          []model.SDPoint
 	totalDemand     float64
-	demand          []SDPoint
+	demand          []model.SDPoint
+	demandList      []demand
 }
 
-type SDPoint struct {
-	time float64
-	sd   float64
+type demand struct {
+	absoluteDeadline float64
+	wcet             float64
 }
 
 type Task struct {
@@ -127,9 +127,9 @@ func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*
 			schedulable:     false,
 			nextArrivalTime: budget.Period,
 			totalCoreSupply: 0,
-			supply:          []SDPoint{},
+			supply:          []model.SDPoint{},
 			totalDemand:     0,
-			demand:          []SDPoint{},
+			demand:          []model.SDPoint{},
 		}
 
 		core := component.core

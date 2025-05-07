@@ -149,7 +149,7 @@ func TestSimulator(t *testing.T) {
 	for testCaseName, expectedResult := range testCases {
 		t.Run(testCaseName, func(t *testing.T) {
 			testCasePath := fmt.Sprintf("../task-specifications/%s/", testCaseName)
-			coreExes, tasks := NewSim(testCasePath, nil)
+			coreExes, tasks, _ := NewSim(testCasePath, nil)
 
 			for _, coreExe := range coreExes {
 				var listOfPeriods []int

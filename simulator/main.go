@@ -12,7 +12,7 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
+func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task, []*Component) {
 	tasksFile, architectureFile, budgetsFile := utils.GetTaskSpecificationFiles(nonArgPath)
 
 	task_csv, archs, budgets, err := utils.ReadModels(tasksFile, architectureFile, budgetsFile)
@@ -21,7 +21,7 @@ func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
 		os.Exit(2)
 	}
 
-	cores, _, tasks := convertToSim(archs, budgets, task_csv)
+	cores, components, tasks := convertToSim(archs, budgets, task_csv)
 
 	var coreExes []*Exe
 
@@ -97,18 +97,26 @@ func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task) {
 			}
 		}
 	}
-	return coreExes, tasks
+	return coreExes, tasks, components
 }
 
 func main() {
-	logFile, err := os.Create("sim.log")
+	config, err := LoadConfig("./simulator-config.yaml")
 	if err != nil {
-		fmt.Printf("Received error when opening log file: %s\n", err.Error())
-		os.Exit(3)
+		panic(err)
 	}
-	defer logFile.Close()
+	var logFile *os.File
 
-	coreExes, tasks := NewSim("", logFile)
+	if config.Features.CreateLogFiles {
+		logFile, err = os.Create("sim.log")
+		if err != nil {
+			fmt.Printf("Received error when opening log file: %s\n", err.Error())
+			os.Exit(3)
+		}
+		defer logFile.Close()
+	}
+
+	coreExes, tasks, components := NewSim("", logFile)
 
 	var wg sync.WaitGroup
 
@@ -146,4 +154,20 @@ func main() {
 		}
 	}
 	fmt.Printf("Case is schedulable: %t\n", caseIsSchedulable)
+
+	// Save the demand and supply for each component
+	for _, component := range components {
+		// Create demand file
+		path := fmt.Sprintf("./results/simulator/%s/demand.json", component.id)
+		err := utils.WriteToJSONFile(path, component.demand)
+		if err != nil {
+			panic(err)
+		}
+		// Create supply file
+		path = fmt.Sprintf("./results/simulator/%s/supply.json", component.id)
+		err = utils.WriteToJSONFile(path, component.supply)
+		if err != nil {
+			panic(err)
+		}
+	}
 }

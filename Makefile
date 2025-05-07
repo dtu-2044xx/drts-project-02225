@@ -64,7 +64,7 @@ build-rta-macos-arm64:
 # Testing
 TEST_TIMEOUT ?= 1000s  # Default timeout can be overridden by setting environment variable
 
-test: clean test-simulator test-rta
+test: clean test-rta test-simulator 
 
 ## Simulator
 test-simulator:
@@ -82,3 +82,7 @@ clean:
 	rm -rf ./build/
 	@echo "Clearing the Go test cache"
 	go clean -testcache
+	@echo "Deleting the results folder"
+	rm -rf ./results/
+	@echo "Deleting the simulation logfile"
+	rm -f ./sim.log

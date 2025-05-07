@@ -22,4 +22,21 @@ func main() {
 
 	fmt.Printf("%v\n", rta.Run())
 
+	// Save the demand and supply for each component
+	for _, core := range rta.cores {
+		for _, component := range core.components {
+			// Create demand file
+			path := fmt.Sprintf("./results/rta/%s/demand.json", component.id)
+			err := utils.WriteToJSONFile(path, component.demand)
+			if err != nil {
+				panic(err)
+			}
+			// Create supply file
+			path = fmt.Sprintf("./results/rta/%s/supply.json", component.id)
+			err = utils.WriteToJSONFile(path, component.supply)
+			if err != nil {
+				panic(err)
+			}
+		}
+	}
 }
