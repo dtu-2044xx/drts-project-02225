@@ -64,16 +64,40 @@ func sbfPRM(theta, pi, time float64) float64 {
 	}
 }
 
-func getCriticalPointsRM(task *Task, tasks []*Task, startDelta float64) []float64 {
+func getCriticalPoints(isRM bool, task *Task, tasks []*Task, startDelta float64) []float64 {
 	criticalPoints := []float64{}
 	criticalPointsTmp := []float64{}
-	// Find the critical points, which are when t = a period from a higher priority task, but still less than the current task's period
-	for _, taskHP := range tasks {
-		if taskHP.priority < task.priority {
+
+	if isRM {
+		// Find the critical points, which are when t = a period from a higher priority task, but still less than the current task's period
+		for _, taskHP := range tasks {
+			if taskHP.priority < task.priority {
+				k := 1.0
+				for {
+					potentialPoint := taskHP.period * k
+					if potentialPoint <= task.period {
+						criticalPointsTmp = append(criticalPointsTmp, potentialPoint)
+					} else {
+						break
+					}
+					k++
+				}
+			}
+		}
+		criticalPointsTmp = append(criticalPointsTmp, startDelta, task.period)
+	} else {
+		// Calculate the hyperperiod
+		var listOfPeriod []int
+		for _, task := range tasks {
+			listOfPeriod = append(listOfPeriod, int(task.period))
+		}
+		hyperperiod := utils.LcmOfList(listOfPeriod)
+		// Find the critical points, which are when t = a period from any task, but still less than the hyperperiod
+		for _, task := range tasks {
 			k := 1.0
 			for {
-				potentialPoint := taskHP.period * k
-				if potentialPoint <= task.period {
+				potentialPoint := task.period * k
+				if potentialPoint <= float64(hyperperiod) {
 					criticalPointsTmp = append(criticalPointsTmp, potentialPoint)
 				} else {
 					break
@@ -81,42 +105,9 @@ func getCriticalPointsRM(task *Task, tasks []*Task, startDelta float64) []float6
 				k++
 			}
 		}
+		criticalPointsTmp = append(criticalPointsTmp, startDelta, float64(hyperperiod))
 	}
-	criticalPointsTmp = append(criticalPointsTmp, startDelta, task.period)
-	// Sort in ascending order
-	sort.Float64s(criticalPointsTmp)
-	// Remove duplicate numbers
-	for i, v := range criticalPointsTmp {
-		if i == 0 || v != criticalPointsTmp[i-1] {
-			criticalPoints = append(criticalPoints, v)
-		}
-	}
-	return criticalPoints
-}
 
-func getCriticalPointsEDF(tasks []*Task, startDelta float64) []float64 {
-	var listOfPeriod []int
-	for _, task := range tasks {
-		listOfPeriod = append(listOfPeriod, int(task.period))
-	}
-	hyperperiod := utils.LcmOfList(listOfPeriod)
-
-	criticalPoints := []float64{}
-	criticalPointsTmp := []float64{}
-	// Find the critical points, which are when t = a period from any task, but still less than the hyperperiod
-	for _, task := range tasks {
-		k := 1.0
-		for {
-			potentialPoint := task.period * k
-			if potentialPoint <= float64(hyperperiod) {
-				criticalPointsTmp = append(criticalPointsTmp, potentialPoint)
-			} else {
-				break
-			}
-			k++
-		}
-	}
-	criticalPointsTmp = append(criticalPointsTmp, startDelta, float64(hyperperiod))
 	// Sort in ascending order
 	sort.Float64s(criticalPointsTmp)
 	// Remove duplicate numbers
@@ -161,7 +152,7 @@ func (analyzer *Analyzer) supplyDemandTest() bool {
 				componentScheduable := true
 				for _, task := range component.tasks {
 					taskSchedulable := false
-					criticalPoints := getCriticalPointsRM(task, component.tasks, startDelta)
+					criticalPoints := getCriticalPoints(true, task, component.tasks, startDelta)
 
 					// Check dbf <= sbf only at the critical points
 					for _, t := range criticalPoints {
@@ -187,7 +178,7 @@ func (analyzer *Analyzer) supplyDemandTest() bool {
 				component.schedulable = componentScheduable
 				allSchedulable = allSchedulable && componentScheduable
 			} else if component.scheduler == EDF {
-				criticalPoints := getCriticalPointsEDF(component.tasks, startDelta)
+				criticalPoints := getCriticalPoints(false, nil, component.tasks, startDelta)
 
 				for _, t := range criticalPoints {
 					dbf := dbfEDF(component.tasks, t)
