@@ -10,6 +10,7 @@ import (
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/plotter"
 )
 
 func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task, []*Component) {
@@ -169,5 +170,42 @@ func main() {
 		if err != nil {
 			panic(err)
 		}
+		plotter.PlotSupplyDemand()
 	}
+
+	// Time diagram
+	// return
+	timeData := map[string]plotter.TaskData{}
+	for _, task := range tasks {
+		minLength := min(len(task.executionsStart), len(task.executionsStop))
+
+		for i := range minLength {
+
+			task.executionsLength = append(task.executionsLength, task.executionsStop[i]-task.executionsStart[i])
+		}
+
+		var execution [][2]int
+		for i := range minLength {
+			execution = append(execution, [2]int{task.executionsStart[i], task.executionsLength[i]})
+		}
+
+		data := plotter.TaskData{
+			Activations: task.activations,
+			Executions:  execution,
+			Color:       "mediumseagreen",
+		}
+
+		timeData[task.taskName] = data
+
+	}
+
+	plotter.PlotTimeDiagram(timeData)
+
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
