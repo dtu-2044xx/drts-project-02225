@@ -68,22 +68,27 @@ type demand struct {
 }
 
 type Task struct {
-	taskName         string
-	wcet             float64
-	component        *Component
-	priority         int
-	period           float64
-	schedulable      bool
-	avgResponse      float64
-	maxResponse      float64
-	sumResponse      float64
-	responseCount    int
-	nextArrivalTime  float64
-	activations      []int
-	executionsStart  []int
-	executionsStop   []int
-	executionsLength []int
-	color            string
+	taskName        string
+	wcet            float64
+	component       *Component
+	priority        int
+	period          float64
+	schedulable     bool
+	avgResponse     float64
+	maxResponse     float64
+	sumResponse     float64
+	responseCount   int
+	nextArrivalTime float64
+	arrivals        []float64
+	executionsStart []float64
+	executionsStop  []float64
+}
+
+func (task *Task) addExecution(executionStartTime, executionStopTime float64, isComponent bool) {
+	if isComponent {
+		task.executionsStart = append(task.executionsStart, executionStartTime)
+		task.executionsStop = append(task.executionsStop, executionStopTime)
+	}
 }
 
 func (t *Task) UpdateResponseTime(responseTime float64) {

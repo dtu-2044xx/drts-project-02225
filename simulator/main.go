@@ -174,25 +174,23 @@ func main() {
 	}
 
 	// Time diagram
-	// return
 	timeData := map[string]plotter.TaskData{}
 	for _, task := range tasks {
-		minLength := min(len(task.executionsStart), len(task.executionsStop))
+		// The amount of times the task is started and stopped. Amount started and stopped should be equal
+		amountOfPoints := len(task.executionsStart)
 
-		for i := range minLength {
-
-			task.executionsLength = append(task.executionsLength, task.executionsStop[i]-task.executionsStart[i])
-		}
-
-		var execution [][2]int
-		for i := range minLength {
-			execution = append(execution, [2]int{task.executionsStart[i], task.executionsLength[i]})
+		var executions [][2]float64
+		for i := range amountOfPoints {
+			executionDuration := task.executionsStop[i] - task.executionsStart[i]
+			if round(executionDuration) != round(0) {
+				executions = append(executions, [2]float64{task.executionsStart[i], executionDuration})
+			}
 		}
 
 		data := plotter.TaskData{
-			Activations: task.activations,
-			Executions:  execution,
-			Color:       "mediumseagreen",
+			Arrivals:   task.arrivals,
+			Executions: executions,
+			Color:      "mediumseagreen",
 		}
 
 		timeData[task.taskName] = data
@@ -200,12 +198,4 @@ func main() {
 	}
 
 	plotter.PlotTimeDiagram(timeData)
-
-}
-
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
 }

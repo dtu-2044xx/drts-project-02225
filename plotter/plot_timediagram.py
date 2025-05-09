@@ -34,10 +34,9 @@ for i, taskName in enumerate(data):
             graphLength = start + duration
 
     
-    # Plot activation lines
-    for t in info['activations']:
+    # Plot arrival lines
+    for t in info['arrivals']:
         ax.vlines(t, y - 0.5, y + 0.5, color='blue', linewidth=2)
-
 
 # Task labels
 ax.set_yticks(y_positions)

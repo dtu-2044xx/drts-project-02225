@@ -47,6 +47,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			}
 			if ce.currentJob != nil {
 				ce.currentJob.executionTime -= deadline - ce.currentTime
+				ce.currentJob.task.addExecution(ce.currentTime, deadline, isComponent)
 			}
 			ce.prevEvTime = ce.currentTime
 			ce.currentTime = deadline
@@ -70,6 +71,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		ce.prevEvTime = ce.currentTime
 		if ce.currentJob != nil {
 			ce.currentJob.executionTime -= ev.time - ce.currentTime
+			ce.currentJob.task.addExecution(ce.currentTime, ev.time, isComponent)
 		}
 		ce.currentTime = ev.time
 		ce.logging.Logf(ce.currentTime, "Advancing time to %f", ce.currentTime)
@@ -124,9 +126,6 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			ce.logging.Logf(ce.currentTime, "Pushed completed event for %s into the event queue with time %f. It now has length %d.", completedEv.job.getName(), completedEv.time, ce.eq.Len())
 
 			if isComponent {
-				if ce.currentJob != nil {
-					ce.currentJob.task.executionsStart = append(ev.job.task.executionsStart, int(ce.currentTime))
-				}
 				ce.component.demandList = append(ce.component.demandList, demand{
 					absoluteDeadline: ev.job.deadline,
 					wcet:             ev.job.task.wcet * ce.component.core.speedFactor,
@@ -141,12 +140,8 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 				RMPreempt := isRM && ev.job.getPriority() < ce.currentJob.getPriority()
 				EDFPreempt := isEDF && ev.job.deadline < ce.currentJob.deadline
 				if RMPreempt || EDFPreempt {
-					if isComponent {
-						ce.currentJob.task.executionsStart = append(ev.job.task.executionsStart, int(ce.currentTime))
-					}
 					ce.logging.Logf(ce.currentTime, "Preemption is performed. Switching to new job %s.\n", ce.currentJob.getName())
 					ce.currentJob = ev.job
-
 				} else {
 					ce.logging.Log(ce.currentTime, "Preemption is NOT performed. Keeping current job.")
 				}
@@ -160,9 +155,6 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			ce.currentJob = ev.job
 			var nextArrivalEvent *Event
 			if isComponent {
-
-				ev.job.task.activations = append(ev.job.task.activations, int(ce.currentJob.arrivalTime))
-				ev.job.task.executionsStop = append(ev.job.task.executionsStop, int(ce.currentTime))
 
 				// Update response time for task
 				responseTime := ce.currentTime - ce.currentJob.arrivalTime
@@ -183,6 +175,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 
 				// Update the task's nextArrivalTime
 				ev.job.task.nextArrivalTime += ev.job.task.period
+				ev.job.task.arrivals = append(ev.job.task.arrivals, ev.job.arrivalTime)
 			} else {
 				ce.logging.Logf(ce.currentTime, "Job for component %s just finished at time %f", ev.job.component.id, ce.currentTime)
 				// Create next job for component
@@ -220,9 +213,6 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		timeToSkipTo := (*ce.eq)[0].time
 		ce.logging.Logf(ce.currentTime, "Time to skip to is %f. Current time is %f. Time skip is %f", timeToSkipTo, ce.currentTime, timeToSkipTo-ce.currentTime)
 
-		if isComponent && ev != nil {
-			// ev.job.task.executionsStop = append(ev.job.task.executionsStop, int(ce.currentTime))
-		}
 		if isComponent {
 			newDemandList := []demand{}
 			sort.Slice(ce.component.demandList, func(i, j int) bool {

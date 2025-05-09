@@ -7,9 +7,9 @@ import (
 )
 
 type TaskData struct {
-	Activations []int    `json:"activations"`
-	Executions  [][2]int `json:"executions"`
-	Color       string   `json:"color"`
+	Arrivals   []float64    `json:"arrivals"`
+	Executions [][2]float64 `json:"executions"`
+	Color      string       `json:"color"`
 }
 
 func PlotTimeDiagram(data map[string]TaskData) {
