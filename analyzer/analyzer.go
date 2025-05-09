@@ -102,6 +102,7 @@ func (analyzer *Analyzer) supplyDemandTest() bool {
 					criticalPointsTmp := []float64{}
 					// Find the critical points, which are when t = a period from a higher priority task, but still less than the current task's period
 					for _, taskHP := range component.tasks {
+						if taskHP.priority < task.priority {
 						k := 1.0
 						for {
 							potentialPoint := taskHP.period * k
@@ -111,6 +112,7 @@ func (analyzer *Analyzer) supplyDemandTest() bool {
 								break
 							}
 							k++
+							}
 						}
 					}
 					criticalPointsTmp = append(criticalPointsTmp, startDelta, task.period)
