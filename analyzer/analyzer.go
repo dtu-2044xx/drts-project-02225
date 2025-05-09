@@ -103,15 +103,15 @@ func (analyzer *Analyzer) supplyDemandTest() bool {
 					// Find the critical points, which are when t = a period from a higher priority task, but still less than the current task's period
 					for _, taskHP := range component.tasks {
 						if taskHP.priority < task.priority {
-						k := 1.0
-						for {
-							potentialPoint := taskHP.period * k
-							if potentialPoint <= task.period {
-								criticalPointsTmp = append(criticalPointsTmp, potentialPoint)
-							} else {
-								break
-							}
-							k++
+							k := 1.0
+							for {
+								potentialPoint := taskHP.period * k
+								if potentialPoint <= task.period {
+									criticalPointsTmp = append(criticalPointsTmp, potentialPoint)
+								} else {
+									break
+								}
+								k++
 							}
 						}
 					}
@@ -157,7 +157,32 @@ func (analyzer *Analyzer) supplyDemandTest() bool {
 
 				hyperperiod := utils.LcmOfList(listOfPeriod)
 
-				for t := startDelta; t < float64(hyperperiod); t += 0.1 {
+				criticalPoints := []float64{}
+				criticalPointsTmp := []float64{}
+				// Find the critical points, which are when t = a period from a higher priority task, but still less than the current task's period
+				for _, task := range component.tasks {
+					k := 1.0
+					for {
+						potentialPoint := task.period * k
+						if potentialPoint <= float64(hyperperiod) {
+							criticalPointsTmp = append(criticalPointsTmp, potentialPoint)
+						} else {
+							break
+						}
+						k++
+					}
+				}
+				criticalPointsTmp = append(criticalPointsTmp, startDelta, float64(hyperperiod))
+				// Sort in ascending order
+				sort.Float64s(criticalPointsTmp)
+				// Remove duplicate numbers
+				for i, v := range criticalPointsTmp {
+					if i == 0 || v != criticalPointsTmp[i-1] {
+						criticalPoints = append(criticalPoints, v)
+					}
+				}
+
+				for _, t := range criticalPoints {
 					dbf := dbfEDF(component.tasks, t)
 					var sbf float64
 					if analyzer.sbfFunc == BDR {
