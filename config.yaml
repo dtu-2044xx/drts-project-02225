@@ -14,4 +14,3 @@ plotter_confguration:
   supply_demand_simulator: true
   supply_demand_analyzer: true
   timing_diagram_simulator: true
-  timing_diagram_analyzer: true

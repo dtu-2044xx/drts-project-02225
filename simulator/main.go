@@ -1,27 +1,36 @@
-package main
+package simulator
 
 import (
 	"container/heap"
 	"fmt"
 	"os"
-	"sort"
-	"strings"
 	"sync"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 )
 
-func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task, []*Component) {
-	tasksFile, architectureFile, budgetsFile := utils.GetTaskSpecificationFiles(nonArgPath)
+type Simulator struct {
+	coreExes         []*Exe
+	Tasks            []*Task
+	Components       []*Component
+	saveDemandSupply bool
+}
 
-	task_csv, archs, budgets, err := utils.ReadModels(tasksFile, architectureFile, budgetsFile)
-	if err != nil {
-		fmt.Printf("Received error when reading CSV files: %s\n", err.Error())
-		os.Exit(2)
-	}
-
+func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool) *Simulator {
 	cores, components, tasks := convertToSim(archs, budgets, task_csv)
+
+	var logFile *os.File
+
+	if createLogFile {
+		logFile, err := os.Create("sim.log")
+		if err != nil {
+			fmt.Printf("Received error when opening log file: %s\n", err.Error())
+			os.Exit(3)
+		}
+		defer logFile.Close()
+	}
 
 	var coreExes []*Exe
 
@@ -97,30 +106,19 @@ func NewSim(nonArgPath string, logFile *os.File) ([]*Exe, []*Task, []*Component)
 			}
 		}
 	}
-	return coreExes, tasks, components
+	return &Simulator{
+		coreExes:         coreExes,
+		Tasks:            tasks,
+		Components:       components,
+		saveDemandSupply: saveDemandSupply,
+	}
 }
 
-func main() {
-	config, err := LoadConfig("./simulator-config.yaml")
-	if err != nil {
-		panic(err)
-	}
-	var logFile *os.File
-
-	if config.Features.CreateLogFiles {
-		logFile, err = os.Create("sim.log")
-		if err != nil {
-			fmt.Printf("Received error when opening log file: %s\n", err.Error())
-			os.Exit(3)
-		}
-		defer logFile.Close()
-	}
-
-	coreExes, tasks, components := NewSim("", logFile)
+func (sim *Simulator) Simulate() Result {
 
 	var wg sync.WaitGroup
 
-	for _, coreExe := range coreExes {
+	for _, coreExe := range sim.coreExes {
 		var listOfPeriods []int
 		for _, componentExe := range coreExe.componentExes {
 			listOfPeriods = append(listOfPeriods, int(componentExe.component.period))
@@ -139,35 +137,55 @@ func main() {
 
 	wg.Wait()
 
-	fmt.Printf("\n%-10s %10s %10s %10s\t %10s\n", "Tasks", "Avg", "Max", "Period", "Schedulable")
-	fmt.Printf("%s\n", strings.Repeat("-", 65))
-
-	sort.Slice(tasks, func(i, j int) bool {
-		return tasks[i].taskName < tasks[j].taskName
-	})
-	caseIsSchedulable := true
-	for _, task := range tasks {
-		taskIsSchedulable := task.maxResponse != 0.0 && task.maxResponse <= task.period
-		fmt.Printf("%-10s %10.3f %10.3f %10.1f\t %-t\n", task.taskName, task.avgResponse, task.maxResponse, task.period, taskIsSchedulable)
-		if !taskIsSchedulable {
-			caseIsSchedulable = false
+	if sim.saveDemandSupply {
+		// Save the demand and supply for each component
+		for _, component := range sim.Components {
+			// Create demand file
+			path := fmt.Sprintf("./results/simulator/%s/demand.json", component.id)
+			err := utils.WriteToJSONFile(path, component.demand)
+			if err != nil {
+				panic(err)
+			}
+			// Create supply file
+			path = fmt.Sprintf("./results/simulator/%s/supply.json", component.id)
+			err = utils.WriteToJSONFile(path, component.supply)
+			if err != nil {
+				panic(err)
+			}
 		}
 	}
-	fmt.Printf("Case is schedulable: %t\n", caseIsSchedulable)
 
-	// Save the demand and supply for each component
-	for _, component := range components {
-		// Create demand file
-		path := fmt.Sprintf("./results/simulator/%s/demand.json", component.id)
-		err := utils.WriteToJSONFile(path, component.demand)
-		if err != nil {
-			panic(err)
-		}
-		// Create supply file
-		path = fmt.Sprintf("./results/simulator/%s/supply.json", component.id)
-		err = utils.WriteToJSONFile(path, component.supply)
-		if err != nil {
-			panic(err)
+	result := Result{}
+	result.Schedulable = true
+
+	for _, coreExe := range sim.coreExes {
+		core := coreExe.core
+		result.Cores = append(result.Cores, CoreResult{
+			ID:          core.id,
+			Utilization: coreExe.utilization,
+		})
+
+		for _, componentExe := range coreExe.componentExes {
+			component := componentExe.component
+			result.Components = append(result.Components, ComponentResult{
+				ID:     component.id,
+				CoreID: core.id,
+			})
+
+			for _, task := range component.tasks {
+				taskIsSchedulable := task.maxResponse != 0.0 && task.maxResponse <= task.period
+				result.Schedulable = result.Schedulable && taskIsSchedulable
+				result.Tasks = append(result.Tasks, TaskResult{
+					Name:        task.taskName,
+					ComponentID: component.id,
+					CoreID:      core.id,
+					AvgResponse: task.avgResponse,
+					MaxResponse: task.maxResponse,
+					Schedulable: taskIsSchedulable,
+					Period:      task.period,
+				})
+			}
 		}
 	}
+	return result
 }

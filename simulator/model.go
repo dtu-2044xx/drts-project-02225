@@ -1,4 +1,4 @@
-package main
+package simulator
 
 import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
@@ -43,6 +43,7 @@ type Exe struct {
 	logging            logging.Logging
 	prevEvTime         float64
 	totalTimeExecuting float64
+	utilization        float64
 }
 
 type Component struct {
@@ -177,4 +178,31 @@ func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*
 
 	return cores, components, t
 
+}
+
+type TaskResult struct {
+	Name        string  `json:"name"`
+	ComponentID string  `json:"componentID"`
+	CoreID      string  `json:"coreID"`
+	AvgResponse float64 `json:"avgResponse"`
+	MaxResponse float64 `json:"maxResponse"`
+	Schedulable bool    `json:"schedulable"`
+	Period      float64 `json:"period"`
+}
+
+type ComponentResult struct {
+	ID     string `json:"id"`
+	CoreID string `json:"coreID"`
+}
+
+type CoreResult struct {
+	ID          string  `json:"id"`
+	Utilization float64 `json:"utilization"`
+}
+
+type Result struct {
+	Schedulable bool              `json:"schedulable"`
+	Tasks       []TaskResult      `json:"tasks"`
+	Components  []ComponentResult `json:"components"`
+	Cores       []CoreResult      `json:"cores"`
 }

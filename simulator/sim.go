@@ -1,4 +1,4 @@
-package main
+package simulator
 
 import (
 	"container/heap"
@@ -56,6 +56,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 				if coreWasBusy {
 					ce.totalTimeExecuting += timeSinceLastEvent
 				}
+				ce.utilization = ce.totalTimeExecuting / deadline
 			}
 			return
 		}
