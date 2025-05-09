@@ -72,7 +72,7 @@ func (analyzer *Analyzer) utilizationTest() bool {
 
 		for _, component := range core.components {
 			n += 1.0
-			sum += component.budget / component.period
+			sum += component.alpha
 		}
 
 		coreSchedulable := false

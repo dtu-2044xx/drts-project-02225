@@ -78,8 +78,8 @@ type Result struct {
 	Cores       []CoreResult      `json:"cores"`
 }
 
-func convertToAlpha(budget float64, period float64, speedFactor float64) float64 {
-	return (budget * speedFactor) / period
+func convertToAlpha(budget float64, period float64) float64 {
+	return budget / period
 }
 
 func convertToDelta(budget float64, period float64) float64 {
@@ -112,7 +112,7 @@ func convertToAnalyzer(arcs []*model.Architecture, budgets []*model.Budget, task
 			budget:      budget.Budget,
 			period:      budget.Period,
 			priority:    budget.Priority,
-			alpha:       convertToAlpha(budget.Budget, budget.Period, coreMap[budget.CoreID].speedFactor),
+			alpha:       convertToAlpha(budget.Budget, budget.Period),
 			delta:       convertToDelta(budget.Budget, budget.Period),
 			schedulable: true,
 		}
@@ -129,7 +129,7 @@ func convertToAnalyzer(arcs []*model.Architecture, budgets []*model.Budget, task
 
 		t := Task{
 			id:          task.Name,
-			wcet:        task.WCET,
+			wcet:        task.WCET / component.core.speedFactor,
 			component:   component,
 			priority:    task.Priority,
 			period:      task.Period,
