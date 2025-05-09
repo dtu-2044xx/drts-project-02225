@@ -113,8 +113,7 @@ func (analyzer *Analyzer) supplyDemandTest() bool {
 							k++
 						}
 					}
-					criticalPointsTmp = append(criticalPointsTmp, startDelta)
-					criticalPointsTmp = append(criticalPointsTmp, task.period)
+					criticalPointsTmp = append(criticalPointsTmp, startDelta, task.period)
 					// Sort in ascending order
 					sort.Float64s(criticalPointsTmp)
 					// Remove duplicate numbers
