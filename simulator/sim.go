@@ -10,22 +10,17 @@ import (
 )
 
 func (su *SimUnit) checkIfComponentWasPaused(coreCurrentTime float64) {
-	// Check if the component was paused
 	timePaused := coreCurrentTime - su.currentTime
 	if timePaused > 0.0 {
 		su.logging.Logf(su.currentTime, "Time paused is %f", timePaused)
-		eventsTmp := []*Event{}
-		for su.eq.Len() > 0 {
-			eventsTmp = append(eventsTmp, heap.Pop(su.eq).(*Event))
-		}
-		for _, ev := range eventsTmp {
+		for _, ev := range *su.eq {
 			if ev.eventType == COMPLETED {
 				ev.time += timePaused
 			} else if ev.eventType == ARRIVAL && ev.time < coreCurrentTime {
 				ev.time = coreCurrentTime
 			}
-			heap.Push(su.eq, ev)
 		}
+		su.eq.sort()
 		su.currentTime = coreCurrentTime
 	}
 }
@@ -73,11 +68,7 @@ func (su *SimUnit) nextEventExceedsDeadline(isComponent bool, deadline float64) 
 
 func (su *SimUnit) updateCompletedEventsTimes(isEDF, isRM bool, completedEv *Event) {
 	// Increase the execution time for all COMPLETED events with a lower importance and increase execution time for new event for all COMPLETED events with higher importance
-	eventsTmp := []*Event{}
-	for su.eq.Len() > 0 {
-		eventsTmp = append(eventsTmp, heap.Pop(su.eq).(*Event))
-	}
-	for _, event := range eventsTmp {
+	for _, event := range *su.eq {
 		isEDFAndLessImportant := isEDF && event.job.deadline > su.currentEv.job.deadline
 		isRMAndLessImportant := isRM && event.job.getPriority() > su.currentEv.job.getPriority()
 
@@ -87,11 +78,10 @@ func (su *SimUnit) updateCompletedEventsTimes(isEDF, isRM bool, completedEv *Eve
 		} else {
 			completedEv.time += event.job.executionTime
 		}
-		heap.Push(su.eq, event)
 	}
+	su.eq.sort()
 	heap.Push(su.eq, completedEv)
 	su.logging.Logf(su.currentTime, "Pushed completed event for %s into the event queue with time %f. It now has length %d.", completedEv.job.getName(), completedEv.time, su.eq.Len())
-
 }
 
 func (su *SimUnit) updateDemandList() {
@@ -164,17 +154,19 @@ func (su *SimUnit) createNextArrivalEvent(isComponent bool) {
 
 }
 
+// Check if there is a COMPLETED event in the event queue. If so, the job of that event becomes the current job
 func (su *SimUnit) decideNextJob() {
-	// Check if there is a completion event in the queue, if so then that event's job becomes the current job
 	su.currentJob = nil
 	eventsTmp := []*Event{}
 	for su.eq.Len() > 0 {
-		eventsTmp = append(eventsTmp, heap.Pop(su.eq).(*Event))
+		event := heap.Pop(su.eq).(*Event)
+		eventsTmp = append(eventsTmp, event)
+		if event.eventType == COMPLETED {
+			su.currentJob = event.job
+			break
+		}
 	}
 	for _, event := range eventsTmp {
-		if su.currentJob == nil && event.eventType == COMPLETED {
-			su.currentJob = event.job
-		}
 		heap.Push(su.eq, event)
 	}
 }

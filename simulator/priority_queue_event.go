@@ -1,6 +1,9 @@
 package simulator
 
-import "math"
+import (
+	"container/heap"
+	"math"
+)
 
 type PriorityQueueEvent []*Event
 
@@ -41,4 +44,15 @@ func (pq *PriorityQueueEvent) Pop() any {
 	item.index = -1
 	*pq = old[0 : n-1]
 	return item
+}
+
+// Sorts the entire event queue in an inefficient way.
+func (pq *PriorityQueueEvent) sort() {
+	eventsTmp := []*Event{}
+	for pq.Len() > 0 {
+		eventsTmp = append(eventsTmp, heap.Pop(pq).(*Event))
+	}
+	for _, event := range eventsTmp {
+		heap.Push(pq, event)
+	}
 }
