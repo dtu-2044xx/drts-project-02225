@@ -67,7 +67,7 @@ func main() {
 	}
 
 	if config.GeneralConfig.RunSimulator {
-		simulator := simulator.NewSim(tasks_csv, archs_csv, budgets_csv, config.SimulatorConfig.GenerateLogFile, config.PlotterConfig.SupplyDemandSim, config.PlotterConfig.TimingDiagramSim)
+		simulator := simulator.NewSim(tasks_csv, archs_csv, budgets_csv, config.SimulatorConfig.GenerateLogFile, config.PlotterConfig.SupplyDemandSim, config.PlotterConfig.TimingDiagramSim, config.PlotterConfig.BoxplotSim)
 		result := simulator.Simulate()
 		utils.WriteToJSONFile("./results/simulator/result.json", result)
 		fmt.Printf("%sSimulator%s\n", strings.Repeat("-", 28), strings.Repeat("-", 28))
@@ -101,6 +101,10 @@ func main() {
 
 	if config.PlotterConfig.TimingDiagramSim {
 		plotter.PlotTimeDiagram()
+	}
+
+	if config.PlotterConfig.BoxplotSim {
+		plotter.PlotBoxplot()
 	}
 
 	if config.PlotterConfig.SupplyDemandAnalyzer || config.PlotterConfig.SupplyDemandSim {

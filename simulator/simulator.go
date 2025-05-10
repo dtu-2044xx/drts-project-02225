@@ -17,6 +17,7 @@ type Simulator struct {
 	Components       []*Component
 	saveDemandSupply bool
 	makeTimeDiagram  bool
+	makeBoxplot      bool
 }
 
 type TaskData struct {
@@ -25,7 +26,12 @@ type TaskData struct {
 	Color      string       `json:"color"`
 }
 
-func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool, makeTimeDiagram bool) *Simulator {
+type BoxData struct {
+	Name          string    `json:"name"`
+	ResponseTimes []float64 `json:"response_times"`
+}
+
+func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool, makeTimeDiagram bool, makeBoxplot bool) *Simulator {
 	cores, components, tasks := convertToSim(archs, budgets, task_csv)
 
 	var logFile *os.File
@@ -119,6 +125,7 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 		Components:       components,
 		saveDemandSupply: saveDemandSupply,
 		makeTimeDiagram:  makeTimeDiagram,
+		makeBoxplot:      makeBoxplot,
 	}
 }
 
@@ -233,6 +240,17 @@ func (sim *Simulator) Simulate() Result {
 		}
 
 	}
+
+	if sim.makeBoxplot {
+		boxplotData := []BoxData{}
+		for _, task := range sim.Tasks {
+			boxplotData = append(boxplotData, BoxData{Name: task.taskName, ResponseTimes: task.allResponses})
+		}
+
+		utils.WriteToJSONFile("./results/boxplot/boxplotData.json", boxplotData)
+
+	}
+
 	sim.coreSimUnits[0].logging.Close()
 	return result
 }

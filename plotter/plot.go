@@ -19,3 +19,11 @@ func PlotSupplyDemand() {
 		panic(err)
 	}
 }
+
+func PlotBoxplot() {
+	cmd := exec.Command("python3", "/workspaces/drts-project/plotter/boxplot.py")
+	err := cmd.Run()
+	if err != nil {
+		panic(err)
+	}
+}

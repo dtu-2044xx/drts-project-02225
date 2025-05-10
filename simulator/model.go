@@ -107,6 +107,7 @@ type Task struct {
 	schedulable     bool
 	avgResponse     float64
 	maxResponse     float64
+	allResponses    []float64
 	sumResponse     float64
 	responseCount   int
 	nextArrivalTime float64
@@ -123,6 +124,7 @@ func (task *Task) addExecution(executionStartTime, executionStopTime float64, is
 }
 
 func (t *Task) UpdateResponseTime(responseTime float64) {
+	t.allResponses = append(t.allResponses, responseTime)
 	t.responseCount++
 	t.sumResponse += responseTime
 	t.avgResponse = t.sumResponse / float64(t.responseCount)
