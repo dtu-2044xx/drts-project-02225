@@ -9,7 +9,6 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/plotter"
 )
 
 type Simulator struct {
@@ -18,6 +17,12 @@ type Simulator struct {
 	Components       []*Component
 	saveDemandSupply bool
 	makeTimeDiagram  bool
+}
+
+type TaskData struct {
+	Arrivals   []float64    `json:"arrivals"`
+	Executions [][2]float64 `json:"executions"`
+	Color      string       `json:"color"`
 }
 
 func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool, makeTimeDiagram bool) *Simulator {
@@ -192,9 +197,13 @@ func (sim *Simulator) Simulate() Result {
 	}
 
 	if sim.makeTimeDiagram {
+
 		// Time diagram
-		timeData := map[string]plotter.TaskData{}
+		// timeData := map[string]TaskData{}
+		timeData := map[string]map[string]TaskData{}
+
 		for _, task := range sim.Tasks {
+
 			// The amount of times the task is started and stopped. Amount started and stopped should be equal
 			amountOfPoints := len(task.executionsStart)
 
@@ -206,16 +215,22 @@ func (sim *Simulator) Simulate() Result {
 				}
 			}
 
-			data := plotter.TaskData{
+			data := TaskData{
 				Arrivals:   task.arrivals,
 				Executions: executions,
 				Color:      "mediumseagreen",
 			}
 
-			timeData[task.taskName] = data
-
+			if _, ok := timeData[task.component.core.id]; !ok {
+				timeData[task.component.core.id] = make(map[string]TaskData)
+			}
+			timeData[task.component.core.id][task.taskName] = data
 		}
-		utils.WriteToJSONFile("./results/timediagram/timedata.json", timeData)
+
+		for key, val := range timeData {
+
+			utils.WriteToJSONFile("./results/timediagram/"+key+".json", val)
+		}
 
 	}
 	sim.coreSimUnits[0].logging.Close()
