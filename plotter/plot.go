@@ -5,7 +5,7 @@ import (
 )
 
 func PlotTimeDiagram() {
-	cmd := exec.Command("python3", "/workspaces/drts-project/plotter/plot_timediagram.py")
+	cmd := exec.Command("python3", "./plotter/plot_timediagram.py")
 	err := cmd.Run()
 	if err != nil {
 		panic(err)
@@ -13,7 +13,7 @@ func PlotTimeDiagram() {
 }
 
 func PlotSupplyDemand() {
-	cmd := exec.Command("python3", "/workspaces/drts-project/plotter/plot_supply_demand.py")
+	cmd := exec.Command("python3", "./plotter/plot_supply_demand.py")
 	err := cmd.Run()
 	if err != nil {
 		panic(err)
@@ -21,7 +21,7 @@ func PlotSupplyDemand() {
 }
 
 func PlotBoxplot() {
-	cmd := exec.Command("python3", "/workspaces/drts-project/plotter/boxplot.py")
+	cmd := exec.Command("python3", "./plotter/boxplot.py")
 	err := cmd.Run()
 	if err != nil {
 		panic(err)
