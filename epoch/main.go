@@ -67,7 +67,11 @@ func main() {
 	}
 
 	if config.GeneralConfig.RunSimulator {
-		simulator := simulator.NewSim(tasks_csv, archs_csv, budgets_csv, config.SimulatorConfig.GenerateLogFile, config.PlotterConfig.SupplyDemandSim, config.PlotterConfig.TimingDiagramSim)
+		givenWCETRandDist := simulator.Distribution(strings.ToLower(config.SimulatorConfig.WCETRandDistribution))
+		if givenWCETRandDist != simulator.None && givenWCETRandDist != simulator.Normal && givenWCETRandDist != simulator.Poisson && givenWCETRandDist != simulator.Triangular && givenWCETRandDist != simulator.Uniform {
+			log.Fatalf("The given random distribution: %s, is not valid\n", givenWCETRandDist)
+		}
+		simulator := simulator.NewSim(tasks_csv, archs_csv, budgets_csv, config.SimulatorConfig.GenerateLogFile, config.PlotterConfig.SupplyDemandSim, config.PlotterConfig.TimingDiagramSim, givenWCETRandDist)
 		result := simulator.Simulate()
 		utils.WriteToJSONFile("./results/simulator/report.json", result)
 		fmt.Printf("%sSimulator%s\n", strings.Repeat("-", 28), strings.Repeat("-", 28))

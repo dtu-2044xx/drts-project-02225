@@ -138,6 +138,7 @@ func (su *SimUnit) createNextArrivalEvent(isComponent bool) {
 			time:      math.Max(su.currentTime, su.currentJob.task.nextArrivalTime),
 			eventType: ARRIVAL,
 		}
+		nextArrivalEvent.job.setExecutionTime(su.distribution)
 
 		// Update the task's nextArrivalTime
 		su.currentJob.task.nextArrivalTime += su.currentJob.task.period

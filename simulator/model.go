@@ -44,6 +44,7 @@ const (
 	Poisson    Distribution = "poisson"
 	Normal     Distribution = "normal"
 	Triangular Distribution = "triangular"
+	None       Distribution = "none"
 )
 
 type Event struct {
@@ -131,40 +132,39 @@ func (t *Task) UpdateResponseTime(responseTime float64) {
 	}
 }
 
-func (j *Job) setExecutionTime(distribution Distribution, useWorstCase bool) {
+func (j *Job) setExecutionTime(distribution Distribution) {
 	bcet := 0.0
 	wcet := j.task.wcet
 
-	if useWorstCase {
+	switch distribution {
+	case None:
 		j.executionTime = wcet
-	} else {
-		switch distribution {
-		case Uniform:
-			// Uniform distribution between BCET and WCET (float64)
-			j.executionTime = rand.Float64()*(wcet-bcet) + bcet
 
-		case Poisson:
-			// Poisson distribution with lambda (convert to float)
-			lambda := (bcet + wcet) / 2.0
-			poissonValue := float64(poisson(lambda))
-			j.executionTime = clampFloat(poissonValue, bcet, wcet)
+	case Uniform:
+		// Uniform distribution between BCET and WCET (float64)
+		j.executionTime = rand.Float64()*(wcet-bcet) + bcet
 
-		case Normal:
-			mean := (bcet + wcet) / 2.0
-			stdDev := (wcet - bcet) / 6.0 // 99.7% of values within BCET-WCET
-			normalVal := rand.NormFloat64()*stdDev + mean
-			j.executionTime = clampFloat(normalVal, bcet, wcet)
+	case Poisson:
+		// Poisson distribution with lambda (convert to float)
+		lambda := (bcet + wcet) / 2.0
+		poissonValue := float64(poisson(lambda))
+		j.executionTime = clampFloat(poissonValue, bcet, wcet)
 
-		case Triangular:
-			mid := (bcet + wcet) / 2.0
-			j.executionTime = triangular(bcet, mid, wcet)
+	case Normal:
+		mean := (bcet + wcet) / 2.0
+		stdDev := (wcet - bcet) / 6.0 // 99.7% of values within BCET-WCET
+		normalVal := rand.NormFloat64()*stdDev + mean
+		j.executionTime = clampFloat(normalVal, bcet, wcet)
 
-		default:
-			// Default to Poisson
-			lambda := (bcet + wcet) / 2.0
-			poissonValue := float64(poisson(lambda))
-			j.executionTime = clampFloat(poissonValue, bcet, wcet)
-		}
+	case Triangular:
+		mid := (bcet + wcet) / 2.0
+		j.executionTime = triangular(bcet, mid, wcet)
+
+	default:
+		// Default to Poisson
+		lambda := (bcet + wcet) / 2.0
+		poissonValue := float64(poisson(lambda))
+		j.executionTime = clampFloat(poissonValue, bcet, wcet)
 	}
 }
 

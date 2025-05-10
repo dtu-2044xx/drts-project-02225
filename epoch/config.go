@@ -13,7 +13,8 @@ type Config struct {
 		RunSimulator bool   `yaml:"run_simulator"`
 	} `yaml:"general_configuration"`
 	SimulatorConfig struct {
-		GenerateLogFile bool `yaml:"generate_log_file"`
+		GenerateLogFile      bool   `yaml:"generate_log_file"`
+		WCETRandDistribution string `yaml:"wcet_rand_distribution"`
 	} `yaml:"simulator_configuration"`
 	AnalyzerConfig struct {
 		SBFFunction string `yaml:"sbf_function"`

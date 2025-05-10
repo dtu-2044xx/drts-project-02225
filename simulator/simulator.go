@@ -19,7 +19,7 @@ type Simulator struct {
 	makeTimeDiagram  bool
 }
 
-func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool, makeTimeDiagram bool) *Simulator {
+func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool, makeTimeDiagram bool, distribution Distribution) *Simulator {
 	cores, components, tasks := convertToSim(archs, budgets, task_csv)
 
 	var logFile *os.File
@@ -47,6 +47,8 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 			componentSimUnits: []*SimUnit{},
 			eq:                &eq,
 			logging:           *NewLogger(core.id, logFile),
+			currentEv:         nil,
+			distribution:      distribution,
 		}
 
 		coreSimUnits = append(coreSimUnits, coreSimUnit)
@@ -62,6 +64,8 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 				logging:           *NewLogger(component.id, logFile),
 				core:              nil,
 				componentSimUnits: nil,
+				currentEv:         nil,
+				distribution:      distribution,
 			})
 		}
 	}
