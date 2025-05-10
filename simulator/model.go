@@ -7,6 +7,8 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 )
 
+// Constants
+
 type Scheduler string
 
 const (
@@ -47,6 +49,8 @@ const (
 	None       Distribution = "none"
 )
 
+// Structs
+
 type Event struct {
 	job       *Job
 	time      float64
@@ -77,23 +81,23 @@ type SimUnit struct {
 }
 
 type Component struct {
-	id              string
-	core            *Core
-	scheduler       Scheduler
-	budget          float64
-	period          float64
-	priority        int
-	schedulable     bool
-	tasks           []*Task
-	nextArrivalTime float64
-	totalCoreSupply float64
-	supply          []model.SDPoint
-	totalDemand     float64
-	demand          []model.SDPoint
-	demandList      []demand
+	id                string
+	core              *Core
+	scheduler         Scheduler
+	budget            float64
+	period            float64
+	priority          int
+	schedulable       bool
+	tasks             []*Task
+	nextArrivalTime   float64
+	totalSupply       float64
+	supply            []model.SDPoint
+	totalDemand       float64
+	demand            []model.SDPoint
+	deadlineWCETPairs []deadlineWCETPair
 }
 
-type demand struct {
+type deadlineWCETPair struct {
 	absoluteDeadline float64
 	wcet             float64
 }
@@ -116,6 +120,18 @@ type Task struct {
 	executionsStop  []float64
 }
 
+type Job struct {
+	executionTime    float64
+	arrivalTime      float64
+	deadline         float64
+	task             *Task
+	component        *Component
+	completedEv      *Event
+	componentSimUnit *SimUnit
+}
+
+// Task methods
+
 func (task *Task) addExecution(executionStartTime, executionStopTime float64, isComponent bool) {
 	if isComponent {
 		task.executionsStart = append(task.executionsStart, executionStartTime)
@@ -131,6 +147,32 @@ func (t *Task) UpdateResponseTime(responseTime float64) {
 
 	if responseTime > t.maxResponse {
 		t.maxResponse = responseTime
+	}
+}
+
+// Job methods
+
+func (job *Job) getName() string {
+	if job.component != nil && job.task != nil {
+		panic("Neither component nor task is nil.")
+	} else if job.component != nil {
+		return job.component.id
+	} else if job.task != nil {
+		return job.task.taskName
+	} else {
+		panic("Both component and task are nil.")
+	}
+}
+
+func (job *Job) getPriority() int {
+	if job.component != nil && job.task != nil {
+		panic("Neither component nor task is nil.")
+	} else if job.component != nil {
+		return job.component.priority
+	} else if job.task != nil {
+		return job.task.priority
+	} else {
+		panic("Both component and task are nil.")
 	}
 }
 
@@ -173,6 +215,8 @@ func (j *Job) setExecutionTime(distribution Distribution) {
 	}
 }
 
+// Random distributions
+
 // Sample Poisson-distributed integer value
 func poisson(lambda float64) int {
 	L := math.Exp(-lambda)
@@ -200,16 +244,7 @@ func clampFloat(value, min, max float64) float64 {
 	return math.Max(min, math.Min(value, max))
 }
 
-type Job struct {
-	executionTime    float64
-	arrivalTime      float64
-	deadline         float64
-	task             *Task
-	component        *Component
-	completedEv      *Event
-	componentSimUnit *SimUnit
-}
-
+// Epoch to Simulator data model converter
 func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*model.Task) ([]*Core, []*Component, []*Task) {
 
 	coreMap := make(map[string]*Core, len(arcs))
@@ -237,7 +272,7 @@ func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*
 			priority:        budget.Priority,
 			schedulable:     false,
 			nextArrivalTime: budget.Period,
-			totalCoreSupply: 0,
+			totalSupply:     0,
 			supply:          []model.SDPoint{},
 			totalDemand:     0,
 			demand:          []model.SDPoint{},

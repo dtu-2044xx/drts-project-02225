@@ -83,7 +83,7 @@ func (su *SimUnit) updateCompletedEventsTimes(isEDF, isRM bool, completedEv *Eve
 }
 
 func (su *SimUnit) updateDemandList() {
-	su.component.demandList = append(su.component.demandList, demand{
+	su.component.deadlineWCETPairs = append(su.component.deadlineWCETPairs, deadlineWCETPair{
 		absoluteDeadline: su.currentEv.job.deadline,
 		wcet:             su.currentEv.job.task.wcet * su.component.core.speedFactor,
 	})
@@ -166,11 +166,11 @@ func (su *SimUnit) decideNextJob() {
 }
 
 func (su *SimUnit) updateDemandSum(timeToSkipTo float64) {
-	newDemandList := []demand{}
-	sort.Slice(su.component.demandList, func(i, j int) bool {
-		return su.component.demandList[i].absoluteDeadline < su.component.demandList[j].absoluteDeadline
+	newDemandList := []deadlineWCETPair{}
+	sort.Slice(su.component.deadlineWCETPairs, func(i, j int) bool {
+		return su.component.deadlineWCETPairs[i].absoluteDeadline < su.component.deadlineWCETPairs[j].absoluteDeadline
 	})
-	for _, demand := range su.component.demandList {
+	for _, demand := range su.component.deadlineWCETPairs {
 		if demand.absoluteDeadline <= timeToSkipTo {
 			su.component.totalDemand += demand.wcet
 			su.component.demand = append(su.component.demand, model.SDPoint{Time: demand.absoluteDeadline, Value: su.component.totalDemand})
@@ -178,16 +178,16 @@ func (su *SimUnit) updateDemandSum(timeToSkipTo float64) {
 			newDemandList = append(newDemandList, demand)
 		}
 	}
-	su.component.demandList = newDemandList
+	su.component.deadlineWCETPairs = newDemandList
 	su.component.demand = append(su.component.demand, model.SDPoint{Time: timeToSkipTo, Value: su.component.totalDemand})
 }
 
 func (su *SimUnit) updateCoreSupply(timeToSkipTo float64) {
 	// Record the supply when a component starts runing
-	su.currentJob.component.supply = append(su.currentJob.component.supply, model.SDPoint{Time: su.currentTime, Value: su.currentJob.component.totalCoreSupply})
+	su.currentJob.component.supply = append(su.currentJob.component.supply, model.SDPoint{Time: su.currentTime, Value: su.currentJob.component.totalSupply})
 	// Record the supply when a component is paused/finished
-	su.currentJob.component.totalCoreSupply += (timeToSkipTo - su.currentTime) * su.core.speedFactor
-	su.currentJob.component.supply = append(su.currentJob.component.supply, model.SDPoint{Time: timeToSkipTo, Value: su.currentJob.component.totalCoreSupply})
+	su.currentJob.component.totalSupply += (timeToSkipTo - su.currentTime) * su.core.speedFactor
+	su.currentJob.component.supply = append(su.currentJob.component.supply, model.SDPoint{Time: timeToSkipTo, Value: su.currentJob.component.totalSupply})
 }
 
 func (su *SimUnit) Run(isComponent bool, coreCurrentTime, deadline float64) {
@@ -286,18 +286,6 @@ func (su *SimUnit) Run(isComponent bool, coreCurrentTime, deadline float64) {
 	}
 }
 
-func (job *Job) getPriority() int {
-	if job.component != nil && job.task != nil {
-		panic("Neither component nor task is nil.")
-	} else if job.component != nil {
-		return job.component.priority
-	} else if job.task != nil {
-		return job.task.priority
-	} else {
-		panic("Both component and task are nil.")
-	}
-}
-
 func (su *SimUnit) getScheduler() Scheduler {
 	if su.component != nil && su.core != nil {
 		panic("Neither component nor task is nil.")
@@ -305,18 +293,6 @@ func (su *SimUnit) getScheduler() Scheduler {
 		return su.component.scheduler
 	} else if su.core != nil {
 		return su.core.scheduler
-	} else {
-		panic("Both component and task are nil.")
-	}
-}
-
-func (job *Job) getName() string {
-	if job.component != nil && job.task != nil {
-		panic("Neither component nor task is nil.")
-	} else if job.component != nil {
-		return job.component.id
-	} else if job.task != nil {
-		return job.task.taskName
 	} else {
 		panic("Both component and task are nil.")
 	}

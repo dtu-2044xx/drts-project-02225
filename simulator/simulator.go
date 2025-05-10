@@ -19,17 +19,6 @@ type Simulator struct {
 	makeBoxplot      bool
 }
 
-type TaskData struct {
-	Arrivals   []float64    `json:"arrivals"`
-	Executions [][2]float64 `json:"executions"`
-	Color      string       `json:"color"`
-}
-
-type BoxData struct {
-	Name          string    `json:"name"`
-	ResponseTimes []float64 `json:"response_times"`
-}
-
 func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool, makeTimeDiagram bool, makeBoxplot bool, distribution Distribution) *Simulator {
 	cores, components, tasks := convertToSim(archs, budgets, task_csv)
 
@@ -156,104 +145,19 @@ func (sim *Simulator) Simulate() Report {
 	wg.Wait()
 
 	if sim.saveDemandSupply {
-		// Save the demand and supply for each component
-		for _, component := range sim.Components {
-			// Create demand file
-			path := fmt.Sprintf("./results/simulator/%s/demand.json", component.id)
-			err := utils.WriteToJSONFile(path, component.demand)
-			if err != nil {
-				panic(err)
-			}
-			// Create supply file
-			path = fmt.Sprintf("./results/simulator/%s/supply.json", component.id)
-			err = utils.WriteToJSONFile(path, component.supply)
-			if err != nil {
-				panic(err)
-			}
-		}
-	}
-
-	result := Report{}
-	result.Schedulable = true
-
-	for _, coreSimUnit := range sim.coreSimUnits {
-		core := coreSimUnit.core
-		result.Cores = append(result.Cores, CoreReport{
-			ID:          core.id,
-			Utilization: coreSimUnit.core.utilization,
-		})
-
-		for _, componentSimUnit := range coreSimUnit.componentSimUnits {
-			component := componentSimUnit.component
-			result.Components = append(result.Components, ComponentReport{
-				ID:     component.id,
-				CoreID: core.id,
-			})
-
-			for _, task := range component.tasks {
-				taskIsSchedulable := task.maxResponse != 0.0 && task.maxResponse <= task.period
-				result.Schedulable = result.Schedulable && taskIsSchedulable
-				result.Tasks = append(result.Tasks, TaskReport{
-					Name:        task.taskName,
-					ComponentID: component.id,
-					CoreID:      core.id,
-					AvgResponse: task.avgResponse,
-					MaxResponse: task.maxResponse,
-					Schedulable: taskIsSchedulable,
-					Period:      task.period,
-				})
-			}
-		}
+		generateSupplyDemandJSON(sim.Components)
 	}
 
 	if sim.makeTimeDiagram {
-
-		// Time diagram
-		// timeData := map[string]TaskData{}
-		timeData := map[string]map[string]TaskData{}
-
-		for _, task := range sim.Tasks {
-
-			// The amount of times the task is started and stopped. Amount started and stopped should be equal
-			amountOfPoints := len(task.executionsStart)
-
-			var executions [][2]float64
-			for i := range amountOfPoints {
-				executionDuration := task.executionsStop[i] - task.executionsStart[i]
-				if round(executionDuration) != round(0) {
-					executions = append(executions, [2]float64{task.executionsStart[i], executionDuration})
-				}
-			}
-
-			data := TaskData{
-				Arrivals:   task.arrivals,
-				Executions: executions,
-				Color:      "mediumseagreen",
-			}
-
-			if _, ok := timeData[task.component.core.id]; !ok {
-				timeData[task.component.core.id] = make(map[string]TaskData)
-			}
-			timeData[task.component.core.id][task.taskName] = data
-		}
-
-		for key, val := range timeData {
-
-			utils.WriteToJSONFile("./results/timediagram/"+key+".json", val)
-		}
-
+		generateTimeDiagramJSON(sim.Tasks)
 	}
 
 	if sim.makeBoxplot {
-		boxplotData := []BoxData{}
-		for _, task := range sim.Tasks {
-			boxplotData = append(boxplotData, BoxData{Name: task.taskName, ResponseTimes: task.allResponses})
-		}
-
-		utils.WriteToJSONFile("./results/boxplot/boxplotData.json", boxplotData)
-
+		generateBoxplotJSON(sim.Tasks)
 	}
 
+	// Close the IO connection to the logfile
 	sim.coreSimUnits[0].logging.Close()
-	return result
+
+	return generateReport(sim.coreSimUnits)
 }
