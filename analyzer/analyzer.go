@@ -33,6 +33,17 @@ func sbfBDR(alpha float64, delta float64, time float64) float64 {
 	}
 }
 
+func sbfPRM(theta, pi, time float64) float64 {
+	k := math.Max(math.Floor((time-(pi-theta))/pi), 1.0)
+	lower := (k+1)*pi - 2*theta
+	upper := (k+1)*pi - theta
+	if lower <= time && time < upper {
+		return time - (k+1)*(pi-theta)
+	} else {
+		return (k - 1) * theta
+	}
+}
+
 func dbfRM(tasks []*Task, currentTask *Task, t float64) float64 {
 	sum := 0.0
 	for _, taskHP := range tasks {
@@ -51,17 +62,6 @@ func dbfEDF(tasks []*Task, t float64) float64 {
 		}
 	}
 	return sum
-}
-
-func sbfPRM(theta, pi, time float64) float64 {
-	k := math.Max(math.Floor((time-(pi-theta))/pi), 1.0)
-	lower := (k+1)*pi - 2*theta
-	upper := (k+1)*pi - theta
-	if lower <= time && time < upper {
-		return time - (k+1)*(pi-theta)
-	} else {
-		return (k - 1) * theta
-	}
 }
 
 func getCriticalPoints(isRM bool, task *Task, tasks []*Task, startDelta float64) []float64 {
