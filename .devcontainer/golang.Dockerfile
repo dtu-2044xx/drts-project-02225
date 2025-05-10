@@ -15,3 +15,16 @@ RUN go install golang.org/x/tools/gopls@$GOPLS_VERSION
 RUN go install honnef.co/go/tools/cmd/staticcheck@$STATICCHECK_VERSION
 # Install the Go debugger
 RUN go install -v github.com/go-delve/delve/cmd/dlv@$DELVE_VERSION
+
+# Install python dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    python3-pip \
+    python3-setuptools \
+    python3-wheel \
+    python3-matplotlib \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set python3 as default 'python'
+RUN ln -s /usr/bin/python3 /usr/bin/python

@@ -151,7 +151,7 @@ func TestSimulator(t *testing.T) {
 			testCasePath := fmt.Sprintf("../task-specifications/%s/", testCaseName)
 			tasksFile, architectureFile, budgetsFile := utils.GetTaskSpecificationFiles(testCasePath)
 			tasks_csv, archs_csv, budgets_csv, _ := utils.ReadModels(tasksFile, architectureFile, budgetsFile)
-			sim := NewSim(tasks_csv, archs_csv, budgets_csv, false, false)
+			sim := NewSim(tasks_csv, archs_csv, budgets_csv, false, false, false)
 			result := sim.Simulate()
 
 			actualResult := true

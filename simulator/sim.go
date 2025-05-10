@@ -49,6 +49,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			}
 			if ce.currentJob != nil {
 				ce.currentJob.executionTime -= deadline - ce.currentTime
+				ce.currentJob.task.addExecution(ce.currentTime, deadline, isComponent)
 			}
 			ce.prevEvTime = ce.currentTime
 			ce.currentTime = deadline
@@ -73,6 +74,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		ce.prevEvTime = ce.currentTime
 		if ce.currentJob != nil {
 			ce.currentJob.executionTime -= ev.time - ce.currentTime
+			ce.currentJob.task.addExecution(ce.currentTime, ev.time, isComponent)
 		}
 		ce.currentTime = ev.time
 		ce.logging.Logf(ce.currentTime, "Advancing time to %f", ce.currentTime)
@@ -152,9 +154,11 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			if isComponent {
 				ce.logging.Logf(ce.currentTime, "Current job is %s\n", ce.currentJob.task.taskName)
 			}
+
 			ce.currentJob = ev.job
 			var nextArrivalEvent *Event
 			if isComponent {
+
 				// Update response time for task
 				responseTime := ce.currentTime - ce.currentJob.arrivalTime
 				ce.logging.Logf(ce.currentTime, "Job for task %s just finished. Arrival time was %f. Response time is %f", ev.job.task.taskName, ev.job.arrivalTime, responseTime)
@@ -171,8 +175,10 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 					time:      math.Max(ce.currentTime, ce.currentJob.task.nextArrivalTime),
 					eventType: ARRIVAL,
 				}
+
 				// Update the task's nextArrivalTime
 				ev.job.task.nextArrivalTime += ev.job.task.period
+				ev.job.task.arrivals = append(ev.job.task.arrivals, ev.job.arrivalTime)
 			} else {
 				ce.logging.Logf(ce.currentTime, "Job for component %s just finished.", ev.job.component.id)
 				// Create next job for component

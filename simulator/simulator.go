@@ -9,6 +9,7 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/plotter"
 )
 
 type Simulator struct {
@@ -16,9 +17,10 @@ type Simulator struct {
 	Tasks            []*Task
 	Components       []*Component
 	saveDemandSupply bool
+	makeTimeDiagram  bool
 }
 
-func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool) *Simulator {
+func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool, makeTimeDiagram bool) *Simulator {
 	cores, components, tasks := convertToSim(archs, budgets, task_csv)
 
 	var logFile *os.File
@@ -111,6 +113,7 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 		Tasks:            tasks,
 		Components:       components,
 		saveDemandSupply: saveDemandSupply,
+		makeTimeDiagram:  makeTimeDiagram,
 	}
 }
 
@@ -186,6 +189,35 @@ func (sim *Simulator) Simulate() Result {
 				})
 			}
 		}
+		plotter.PlotSupplyDemand()
+	}
+
+	if sim.makeTimeDiagram {
+		// Time diagram
+		timeData := map[string]plotter.TaskData{}
+		for _, task := range sim.Tasks {
+			// The amount of times the task is started and stopped. Amount started and stopped should be equal
+			amountOfPoints := len(task.executionsStart)
+
+			var executions [][2]float64
+			for i := range amountOfPoints {
+				executionDuration := task.executionsStop[i] - task.executionsStart[i]
+				if round(executionDuration) != round(0) {
+					executions = append(executions, [2]float64{task.executionsStart[i], executionDuration})
+				}
+			}
+
+			data := plotter.TaskData{
+				Arrivals:   task.arrivals,
+				Executions: executions,
+				Color:      "mediumseagreen",
+			}
+
+			timeData[task.taskName] = data
+
+		}
+		utils.WriteToJSONFile("./results/timediagram/timedata.json", timeData)
+
 	}
 	return result
 }
