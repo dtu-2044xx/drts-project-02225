@@ -26,9 +26,9 @@ func (su *SimUnit) checkIfComponentWasPaused(coreCurrentTime float64) {
 }
 
 func (su *SimUnit) printEventQueue(msg string) {
-	su.logging.Logf(su.currentTime, "%s", msg)
+	su.logging.Log(su.currentTime, msg)
 	for _, event := range *su.eq {
-		su.logging.Logf(su.currentTime, "\t%s event for %s with time %.50f", event.eventType, event.job.getName(), event.time)
+		su.logging.Logf(su.currentTime, "\t%s event for %s with time %f", event.eventType, event.job.getName(), event.time)
 	}
 }
 
@@ -46,10 +46,8 @@ func (su *SimUnit) updateCoreUtilization(finalCalc bool, deadline float64) {
 func (su *SimUnit) nextEventExceedsDeadline(isComponent bool, deadline float64) bool {
 	if round((*su.eq)[0].time) > round(deadline) {
 		su.logging.Logf(su.currentTime, "Time to advance to is %f. Deadline is %f: %t. Pausing simulation.", (*su.eq)[0].time, deadline)
-		su.logging.Log(su.currentTime, "Event queue before pause:\n")
-		for _, event := range *su.eq {
-			su.logging.Logf(su.currentTime, "\t%s event for %s with time %f", event.eventType, event.job.getName(), event.time)
-		}
+		su.printEventQueue("Event queue before pause:")
+
 		if su.currentJob != nil {
 			su.currentJob.executionTime -= deadline - su.currentTime
 			su.currentJob.task.addExecution(su.currentTime, deadline, isComponent)
@@ -66,8 +64,8 @@ func (su *SimUnit) nextEventExceedsDeadline(isComponent bool, deadline float64) 
 	return false
 }
 
+// Increase the execution time for all COMPLETED events with a lower importance and increase execution time for new event for all COMPLETED events with a higher importance
 func (su *SimUnit) updateCompletedEventsTimes(isEDF, isRM bool, completedEv *Event) {
-	// Increase the execution time for all COMPLETED events with a lower importance and increase execution time for new event for all COMPLETED events with higher importance
 	for _, event := range *su.eq {
 		isEDFAndLessImportant := isEDF && event.job.deadline > su.currentEv.job.deadline
 		isRMAndLessImportant := isRM && event.job.getPriority() > su.currentEv.job.getPriority()
@@ -100,7 +98,7 @@ func (su *SimUnit) startNewJob(isRM, isEDF bool) {
 		RMPreempt := isRM && su.currentEv.job.getPriority() < su.currentJob.getPriority()
 		EDFPreempt := isEDF && su.currentEv.job.deadline < su.currentJob.deadline
 		if RMPreempt || EDFPreempt {
-			su.logging.Logf(su.currentTime, "Preemption is performed. Switching to new job %s.\n", su.currentJob.getName())
+			su.logging.Logf(su.currentTime, "Preemption is performed. Switching to new job %s.", su.currentJob.getName())
 			su.currentJob = su.currentEv.job
 		} else {
 			su.logging.Log(su.currentTime, "Preemption is NOT performed. Keeping current job.")
@@ -109,49 +107,44 @@ func (su *SimUnit) startNewJob(isRM, isEDF bool) {
 }
 
 func (su *SimUnit) createNextArrivalEvent(isComponent bool) {
-	var nextArrivalEvent *Event
+	var jobOfNextArrivalEvent *Job
 	if isComponent {
-
 		// Update response time for task
 		responseTime := su.currentTime - su.currentJob.arrivalTime
 		su.logging.Logf(su.currentTime, "Job for task %s just finished. Arrival time was %f. Response time is %f", su.currentJob.task.taskName, su.currentJob.arrivalTime, responseTime)
 		su.currentJob.task.UpdateResponseTime(responseTime)
 
-		// Create next job for task
-		nextArrivalEvent = &Event{
-			job: &Job{
-				executionTime: su.currentJob.task.wcet,
-				arrivalTime:   su.currentJob.task.nextArrivalTime,
-				deadline:      su.currentJob.task.nextArrivalTime + su.currentJob.task.period,
-				task:          su.currentJob.task,
-			},
-			time:      math.Max(su.currentTime, su.currentJob.task.nextArrivalTime),
-			eventType: ARRIVAL,
+		// Create the next job for the just completed task
+		jobOfNextArrivalEvent = &Job{
+			executionTime: su.currentJob.task.wcet,
+			arrivalTime:   su.currentJob.task.nextArrivalTime,
+			deadline:      su.currentJob.task.nextArrivalTime + su.currentJob.task.period,
+			task:          su.currentJob.task,
 		}
 
-		// Update the task's nextArrivalTime
 		su.currentJob.task.nextArrivalTime += su.currentJob.task.period
 		su.currentJob.task.arrivals = append(su.currentJob.task.arrivals, su.currentJob.arrivalTime)
 	} else {
 		su.logging.Logf(su.currentTime, "Job for component %s just finished.", su.currentJob.component.id)
-		// Create next job for component
-		nextArrivalEvent = &Event{
-			job: &Job{
-				executionTime:    su.currentJob.component.budget,
-				arrivalTime:      su.currentJob.component.nextArrivalTime,
-				deadline:         su.currentJob.component.nextArrivalTime + su.currentJob.component.period,
-				component:        su.currentJob.component,
-				componentSimUnit: su.currentJob.componentSimUnit,
-			},
-			time:      math.Max(su.currentTime, su.currentJob.component.nextArrivalTime),
-			eventType: ARRIVAL,
+		// Create the next job for the just completed task
+		jobOfNextArrivalEvent = &Job{
+			executionTime:    su.currentJob.component.budget,
+			arrivalTime:      su.currentJob.component.nextArrivalTime,
+			deadline:         su.currentJob.component.nextArrivalTime + su.currentJob.component.period,
+			component:        su.currentJob.component,
+			componentSimUnit: su.currentJob.componentSimUnit,
 		}
-		// Update the component's nextArrivalTime
+
 		su.currentJob.component.nextArrivalTime += su.currentJob.component.period
+	}
+
+	nextArrivalEvent := &Event{
+		job:       jobOfNextArrivalEvent,
+		time:      math.Max(su.currentTime, jobOfNextArrivalEvent.arrivalTime),
+		eventType: ARRIVAL,
 	}
 	heap.Push(su.eq, nextArrivalEvent)
 	su.logging.Logf(su.currentTime, "Pushed new job for %s that arrives at %f.", su.currentJob.getName(), nextArrivalEvent.time)
-
 }
 
 // Check if there is a COMPLETED event in the event queue. If so, the job of that event becomes the current job
@@ -201,7 +194,7 @@ func (su *SimUnit) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		su.checkIfComponentWasPaused(coreCurrentTime)
 	}
 
-	su.printEventQueue("Event queue after pause\n")
+	su.printEventQueue("Event queue after pause:")
 
 	// Run the simulation until the deadline has been reached
 	for {
@@ -213,9 +206,9 @@ func (su *SimUnit) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		su.currentEv = heap.Pop(su.eq).(*Event)
 		su.logging.Logf(su.currentTime, "Popped event: %s for %s with time %f. Event queue length is now %d.", su.currentEv.eventType, su.currentEv.job.getName(), su.currentEv.time, su.eq.Len())
 
-		// Stop simulation if we're about to go back in time
+		// Panic if we're about to go back in time
 		if round(su.currentEv.time) < round(su.currentTime) {
-			msg := fmt.Sprintf("Going backwards, to %f\n", su.currentEv.time)
+			msg := fmt.Sprintf("Going backwards to %f.", su.currentEv.time)
 			su.logging.Log(su.currentTime, msg)
 			panic(msg)
 		}
@@ -266,7 +259,7 @@ func (su *SimUnit) Run(isComponent bool, coreCurrentTime, deadline float64) {
 
 		case COMPLETED:
 			if isComponent {
-				su.logging.Logf(su.currentTime, "Current job is %s\n", su.currentJob.task.taskName)
+				su.logging.Logf(su.currentTime, "Current job is %s.", su.currentJob.task.taskName)
 			}
 
 			su.createNextArrivalEvent(isComponent)
@@ -278,18 +271,16 @@ func (su *SimUnit) Run(isComponent bool, coreCurrentTime, deadline float64) {
 
 		if isComponent {
 			su.updateDemandSum(timeToSkipTo)
+		} else if su.currentJob == nil {
+			su.logging.Log(su.currentTime, "There are no current job to run.")
+		} else if timeToSkipTo <= su.currentTime {
+			su.logging.Logf(su.currentTime, "Time to skip to is %f, so no component can run.", timeToSkipTo)
+		} else if timeToSkipTo > deadline {
+			su.logging.Logf(su.currentTime, "Time to skip to is %f, stopping core simulation.", timeToSkipTo)
 		} else {
-			if su.currentJob == nil {
-				su.logging.Log(su.currentTime, "There are no current job to run\n")
-			} else if timeToSkipTo <= su.currentTime {
-				su.logging.Logf(su.currentTime, "Time to skip to is %f, so no component can run\n", timeToSkipTo)
-			} else if timeToSkipTo > deadline {
-				su.logging.Logf(su.currentTime, "Time to skip to is %f, stopping core simulation\n", timeToSkipTo)
-			} else {
-				su.logging.Logf(su.currentTime, "Running component %s until %f.", su.currentJob.component.id, timeToSkipTo)
-				su.currentJob.componentSimUnit.Run(true, su.currentTime, timeToSkipTo)
-				su.updateCoreSupply(timeToSkipTo)
-			}
+			su.logging.Logf(su.currentTime, "Running component %s until %f.", su.currentJob.component.id, timeToSkipTo)
+			su.currentJob.componentSimUnit.Run(true, su.currentTime, timeToSkipTo)
+			su.updateCoreSupply(timeToSkipTo)
 		}
 	}
 }
