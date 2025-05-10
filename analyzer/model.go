@@ -50,7 +50,7 @@ type Task struct {
 	schedulable bool
 }
 
-type TaskResult struct {
+type TaskReport struct {
 	Name                 string `json:"name"`
 	ComponentID          string `json:"componentID"`
 	CoreID               string `json:"coreID"`
@@ -58,7 +58,7 @@ type TaskResult struct {
 	ComponentSchedulable bool   `json:"componentScheduable"`
 }
 
-type ComponentResult struct {
+type ComponentReport struct {
 	ID          string  `json:"id"`
 	CoreID      string  `json:"coreID"`
 	Schedulable bool    `json:"schedulable"`
@@ -66,16 +66,16 @@ type ComponentResult struct {
 	Delta       float64 `json:"delta"`
 }
 
-type CoreResult struct {
+type CoreReport struct {
 	ID          string `json:"id"`
 	Schedulable bool   `json:"schedulable"`
 }
 
-type Result struct {
+type Report struct {
 	Schedulable bool              `json:"schedulable"`
-	Tasks       []TaskResult      `json:"tasks"`
-	Components  []ComponentResult `json:"components"`
-	Cores       []CoreResult      `json:"cores"`
+	Tasks       []TaskReport      `json:"tasks"`
+	Components  []ComponentReport `json:"components"`
+	Cores       []CoreReport      `json:"cores"`
 }
 
 func convertToAlpha(budget float64, period float64) float64 {

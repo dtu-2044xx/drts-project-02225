@@ -117,7 +117,7 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 	}
 }
 
-func (sim *Simulator) Simulate() Result {
+func (sim *Simulator) Simulate() Report {
 
 	var wg sync.WaitGroup
 
@@ -158,19 +158,19 @@ func (sim *Simulator) Simulate() Result {
 		}
 	}
 
-	result := Result{}
+	result := Report{}
 	result.Schedulable = true
 
 	for _, coreSimUnit := range sim.coreSimUnits {
 		core := coreSimUnit.core
-		result.Cores = append(result.Cores, CoreResult{
+		result.Cores = append(result.Cores, CoreReport{
 			ID:          core.id,
 			Utilization: coreSimUnit.core.utilization,
 		})
 
 		for _, componentSimUnit := range coreSimUnit.componentSimUnits {
 			component := componentSimUnit.component
-			result.Components = append(result.Components, ComponentResult{
+			result.Components = append(result.Components, ComponentReport{
 				ID:     component.id,
 				CoreID: core.id,
 			})
@@ -178,7 +178,7 @@ func (sim *Simulator) Simulate() Result {
 			for _, task := range component.tasks {
 				taskIsSchedulable := task.maxResponse != 0.0 && task.maxResponse <= task.period
 				result.Schedulable = result.Schedulable && taskIsSchedulable
-				result.Tasks = append(result.Tasks, TaskResult{
+				result.Tasks = append(result.Tasks, TaskReport{
 					Name:        task.taskName,
 					ComponentID: component.id,
 					CoreID:      core.id,

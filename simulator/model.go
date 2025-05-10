@@ -284,7 +284,7 @@ func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*
 
 }
 
-type TaskResult struct {
+type TaskReport struct {
 	Name        string  `json:"name"`
 	ComponentID string  `json:"componentID"`
 	CoreID      string  `json:"coreID"`
@@ -294,19 +294,19 @@ type TaskResult struct {
 	Period      float64 `json:"period"`
 }
 
-type ComponentResult struct {
+type ComponentReport struct {
 	ID     string `json:"id"`
 	CoreID string `json:"coreID"`
 }
 
-type CoreResult struct {
+type CoreReport struct {
 	ID          string  `json:"id"`
 	Utilization float64 `json:"utilization"`
 }
 
-type Result struct {
+type Report struct {
 	Schedulable bool              `json:"schedulable"`
-	Tasks       []TaskResult      `json:"tasks"`
-	Components  []ComponentResult `json:"components"`
-	Cores       []CoreResult      `json:"cores"`
+	Tasks       []TaskReport      `json:"tasks"`
+	Components  []ComponentReport `json:"components"`
+	Cores       []CoreReport      `json:"cores"`
 }

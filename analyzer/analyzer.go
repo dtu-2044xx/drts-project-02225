@@ -206,19 +206,19 @@ func (analyzer *Analyzer) supplyDemandTest() bool {
 }
 
 // Runs the real-time analysis, and returns whether or not the tasks are schedulable
-func (analyzer *Analyzer) Run() Result {
-	result := Result{}
+func (analyzer *Analyzer) Run() Report {
+	result := Report{}
 
 	result.Schedulable = analyzer.utilizationTest() && analyzer.supplyDemandTest()
 
 	for _, core := range analyzer.cores {
-		result.Cores = append(result.Cores, CoreResult{
+		result.Cores = append(result.Cores, CoreReport{
 			ID:          core.id,
 			Schedulable: core.schedulable,
 		})
 
 		for _, component := range core.components {
-			result.Components = append(result.Components, ComponentResult{
+			result.Components = append(result.Components, ComponentReport{
 				ID:          component.id,
 				CoreID:      core.id,
 				Schedulable: component.schedulable,
@@ -227,7 +227,7 @@ func (analyzer *Analyzer) Run() Result {
 			})
 
 			for _, task := range component.tasks {
-				result.Tasks = append(result.Tasks, TaskResult{
+				result.Tasks = append(result.Tasks, TaskReport{
 					Name:                 task.id,
 					ComponentID:          component.id,
 					CoreID:               core.id,
