@@ -1,7 +1,5 @@
 package simulator
 
-// Seach for ", ce.currentTime" and remove them from the logging (so that they are only there as the argument before the string)
-
 import (
 	"container/heap"
 	"math"
@@ -69,15 +67,15 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 
 		// Advance the timer
 		if ev.time < ce.currentTime {
-			ce.logging.Logf(ce.currentTime, "Going backwards, from %f to %f\n", ce.currentTime, ev.time)
+			ce.logging.Logf(ce.currentTime, "Going backwards, to %f\n", ev.time)
 		}
 		ce.prevEvTime = ce.currentTime
 		if ce.currentJob != nil {
 			ce.currentJob.executionTime -= ev.time - ce.currentTime
 			ce.currentJob.task.addExecution(ce.currentTime, ev.time, isComponent)
 		}
+		ce.logging.Logf(ce.currentTime, "Advancing time to %f.", ev.time)
 		ce.currentTime = ev.time
-		ce.logging.Logf(ce.currentTime, "Advancing time to %f", ce.currentTime)
 
 		// Update core utilization
 		if !isComponent && ce.currentTime != 0.0 {
@@ -239,7 +237,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			} else if timeToSkipTo > deadline {
 				ce.logging.Logf(ce.currentTime, "Time to skip to is %f, stopping core simulation\n", timeToSkipTo)
 			} else {
-				ce.logging.Logf(ce.currentTime, "Running component %s until %f. Core's current time is %f", ce.currentJob.component.id, timeToSkipTo, ce.currentTime)
+				ce.logging.Logf(ce.currentTime, "Running component %s until %f.", ce.currentJob.component.id, timeToSkipTo)
 
 				// Record the supply when a component starts runing
 				ce.currentJob.component.supply = append(ce.currentJob.component.supply, model.SDPoint{Time: ce.currentTime, Value: ce.currentJob.component.totalCoreSupply})
