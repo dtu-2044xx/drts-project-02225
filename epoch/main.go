@@ -101,7 +101,10 @@ func main() {
 
 	if config.PlotterConfig.TimingDiagramSim {
 		plotter.PlotTimeDiagram()
+	}
 
+	if config.PlotterConfig.SupplyDemandAnalyzer || config.PlotterConfig.SupplyDemandSim {
+		plotter.PlotSupplyDemand()
 	}
 
 	fmt.Printf("%s\n", strings.Repeat("-", 65))
