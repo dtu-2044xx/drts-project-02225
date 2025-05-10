@@ -55,24 +55,25 @@ type Event struct {
 }
 
 type Core struct {
-	id          string
-	speedFactor float64
-	scheduler   Scheduler
-	components  []*Component
-}
-
-type Exe struct {
-	core               *Core
-	component          *Component
-	currentJob         *Job
-	currentTime        float64
-	componentExes      []*Exe
-	eq                 *PriorityQueueEvent
-	logging            logging.Logging
+	id                 string
+	speedFactor        float64
+	scheduler          Scheduler
+	components         []*Component
 	prevEvTime         float64
 	totalTimeExecuting float64
 	utilization        float64
-	distribution       Distribution
+}
+
+type SimUnit struct {
+	core              *Core
+	component         *Component
+	currentJob        *Job
+	currentTime       float64
+	componentSimUnits []*SimUnit
+	eq                *PriorityQueueEvent
+	currentEv         *Event
+	logging           logging.Logging
+	distribution      Distribution
 }
 
 type Component struct {
@@ -196,13 +197,13 @@ func clampFloat(value, min, max float64) float64 {
 }
 
 type Job struct {
-	executionTime float64
-	arrivalTime   float64
-	deadline      float64
-	task          *Task
-	component     *Component
-	completedEv   *Event
-	componentExe  *Exe
+	executionTime    float64
+	arrivalTime      float64
+	deadline         float64
+	task             *Task
+	component        *Component
+	completedEv      *Event
+	componentSimUnit *SimUnit
 }
 
 func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*model.Task) ([]*Core, []*Component, []*Task) {

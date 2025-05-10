@@ -13,7 +13,7 @@ import (
 )
 
 type Simulator struct {
-	coreExes         []*Exe
+	coreSimUnits     []*SimUnit
 	Tasks            []*Task
 	Components       []*Component
 	saveDemandSupply bool
@@ -34,49 +34,49 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 		defer logFile.Close()
 	}
 
-	var coreExes []*Exe
+	var coreSimUnits []*SimUnit
 
 	for _, core := range cores {
 		eq := make(PriorityQueueEvent, 0)
 		heap.Init(&eq)
 
-		coreExe := &Exe{
-			core:          core,
-			component:     nil,
-			currentJob:    nil,
-			currentTime:   0.0,
-			componentExes: []*Exe{},
-			eq:            &eq,
-			logging:       *logging.NewLogger(core.id, logFile),
+		coreSimUnit := &SimUnit{
+			core:              core,
+			component:         nil,
+			currentJob:        nil,
+			currentTime:       0.0,
+			componentSimUnits: []*SimUnit{},
+			eq:                &eq,
+			logging:           *logging.NewLogger(core.id, logFile),
 		}
 
-		coreExes = append(coreExes, coreExe)
+		coreSimUnits = append(coreSimUnits, coreSimUnit)
 
 		for _, component := range core.components {
 			eq2 := make(PriorityQueueEvent, 0)
 			heap.Init(&eq2)
-			coreExe.componentExes = append(coreExe.componentExes, &Exe{
-				component:     component,
-				currentJob:    nil,
-				currentTime:   0.0,
-				eq:            &eq2,
-				logging:       *logging.NewLogger(component.id, logFile),
-				core:          nil,
-				componentExes: nil,
+			coreSimUnit.componentSimUnits = append(coreSimUnit.componentSimUnits, &SimUnit{
+				component:         component,
+				currentJob:        nil,
+				currentTime:       0.0,
+				eq:                &eq2,
+				logging:           *logging.NewLogger(component.id, logFile),
+				core:              nil,
+				componentSimUnits: nil,
 			})
 		}
 	}
 
-	for _, coreExe := range coreExes {
-		for _, componentExe := range coreExe.componentExes {
+	for _, coreSimUnit := range coreSimUnits {
+		for _, componentSimUnit := range coreSimUnit.componentSimUnits {
 			job := &Job{
-				executionTime: componentExe.component.budget,
-				arrivalTime:   0.0,
-				deadline:      componentExe.component.period,
-				task:          nil,
-				component:     componentExe.component,
-				completedEv:   nil,
-				componentExe:  componentExe,
+				executionTime:    componentSimUnit.component.budget,
+				arrivalTime:      0.0,
+				deadline:         componentSimUnit.component.period,
+				task:             nil,
+				component:        componentSimUnit.component,
+				completedEv:      nil,
+				componentSimUnit: componentSimUnit,
 			}
 
 			event := &Event{
@@ -85,17 +85,17 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 				eventType: ARRIVAL,
 			}
 
-			heap.Push(coreExe.eq, event)
+			heap.Push(coreSimUnit.eq, event)
 
-			for _, task := range componentExe.component.tasks {
+			for _, task := range componentSimUnit.component.tasks {
 				job := &Job{
-					executionTime: task.wcet,
-					arrivalTime:   0.0,
-					deadline:      task.period,
-					task:          task,
-					component:     nil,
-					completedEv:   nil,
-					componentExe:  nil,
+					executionTime:    task.wcet,
+					arrivalTime:      0.0,
+					deadline:         task.period,
+					task:             task,
+					component:        nil,
+					completedEv:      nil,
+					componentSimUnit: nil,
 				}
 
 				event := &Event{
@@ -104,12 +104,12 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 					eventType: ARRIVAL,
 				}
 
-				heap.Push(componentExe.eq, event)
+				heap.Push(componentSimUnit.eq, event)
 			}
 		}
 	}
 	return &Simulator{
-		coreExes:         coreExes,
+		coreSimUnits:     coreSimUnits,
 		Tasks:            tasks,
 		Components:       components,
 		saveDemandSupply: saveDemandSupply,
@@ -121,21 +121,21 @@ func (sim *Simulator) Simulate() Result {
 
 	var wg sync.WaitGroup
 
-	for _, coreExe := range sim.coreExes {
+	for _, coreSimUnit := range sim.coreSimUnits {
 		var listOfPeriods []int
-		for _, componentExe := range coreExe.componentExes {
-			listOfPeriods = append(listOfPeriods, int(componentExe.component.period))
-			for _, task := range componentExe.component.tasks {
+		for _, componentSimUnit := range coreSimUnit.componentSimUnits {
+			listOfPeriods = append(listOfPeriods, int(componentSimUnit.component.period))
+			for _, task := range componentSimUnit.component.tasks {
 				listOfPeriods = append(listOfPeriods, int(task.period))
 			}
 		}
 		hyperperiod := float64(utils.LcmOfList(listOfPeriods))
 
 		wg.Add(1)
-		go func(ce *Exe) {
+		go func(ce *SimUnit) {
 			defer wg.Done()
-			ce.Run(false, coreExe.currentTime, hyperperiod)
-		}(coreExe)
+			ce.Run(false, coreSimUnit.currentTime, hyperperiod)
+		}(coreSimUnit)
 	}
 
 	wg.Wait()
@@ -161,15 +161,15 @@ func (sim *Simulator) Simulate() Result {
 	result := Result{}
 	result.Schedulable = true
 
-	for _, coreExe := range sim.coreExes {
-		core := coreExe.core
+	for _, coreSimUnit := range sim.coreSimUnits {
+		core := coreSimUnit.core
 		result.Cores = append(result.Cores, CoreResult{
 			ID:          core.id,
-			Utilization: coreExe.utilization,
+			Utilization: coreSimUnit.core.utilization,
 		})
 
-		for _, componentExe := range coreExe.componentExes {
-			component := componentExe.component
+		for _, componentSimUnit := range coreSimUnit.componentSimUnits {
+			component := componentSimUnit.component
 			result.Components = append(result.Components, ComponentResult{
 				ID:     component.id,
 				CoreID: core.id,
