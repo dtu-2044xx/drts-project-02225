@@ -20,10 +20,10 @@ type Config struct {
 		SBFFunction string `yaml:"sbf_function"`
 	} `yaml:"analyzer_configuration"`
 	PlotterConfig struct {
-		SupplyDemandSim       bool `yaml:"supply_demand_simulator"`
-		SupplyDemandAnalyzer  bool `yaml:"supply_demand_analyzer"`
-		TimingDiagramSim      bool `yaml:"timing_diagram_simulator"`
-		TimingDiagramAnalyzer bool `yaml:"timing_diagram_analyzer"`
+		SupplyDemandSim      bool `yaml:"supply_demand_simulator"`
+		SupplyDemandAnalyzer bool `yaml:"supply_demand_analyzer"`
+		TimingDiagramSim     bool `yaml:"timing_diagram_simulator"`
+		BoxplotSim           bool `yaml:"boxplot_simulator"`
 	} `yaml:"plotter_confguration"`
 }
 

@@ -8,7 +8,6 @@ import (
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/plotter"
 )
 
 type Simulator struct {
@@ -17,9 +16,21 @@ type Simulator struct {
 	Components       []*Component
 	saveDemandSupply bool
 	makeTimeDiagram  bool
+	makeBoxplot      bool
 }
 
-func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool, makeTimeDiagram bool, distribution Distribution) *Simulator {
+type TaskData struct {
+	Arrivals   []float64    `json:"arrivals"`
+	Executions [][2]float64 `json:"executions"`
+	Color      string       `json:"color"`
+}
+
+type BoxData struct {
+	Name          string    `json:"name"`
+	ResponseTimes []float64 `json:"response_times"`
+}
+
+func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool, makeTimeDiagram bool, makeBoxplot bool, distribution Distribution) *Simulator {
 	cores, components, tasks := convertToSim(archs, budgets, task_csv)
 
 	var logFile *os.File
@@ -117,6 +128,7 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 		Components:       components,
 		saveDemandSupply: saveDemandSupply,
 		makeTimeDiagram:  makeTimeDiagram,
+		makeBoxplot:      makeBoxplot,
 	}
 }
 
@@ -195,9 +207,13 @@ func (sim *Simulator) Simulate() Report {
 	}
 
 	if sim.makeTimeDiagram {
+
 		// Time diagram
-		timeData := map[string]plotter.TaskData{}
+		// timeData := map[string]TaskData{}
+		timeData := map[string]map[string]TaskData{}
+
 		for _, task := range sim.Tasks {
+
 			// The amount of times the task is started and stopped. Amount started and stopped should be equal
 			amountOfPoints := len(task.executionsStart)
 
@@ -209,18 +225,35 @@ func (sim *Simulator) Simulate() Report {
 				}
 			}
 
-			data := plotter.TaskData{
+			data := TaskData{
 				Arrivals:   task.arrivals,
 				Executions: executions,
 				Color:      "mediumseagreen",
 			}
 
-			timeData[task.taskName] = data
-
+			if _, ok := timeData[task.component.core.id]; !ok {
+				timeData[task.component.core.id] = make(map[string]TaskData)
+			}
+			timeData[task.component.core.id][task.taskName] = data
 		}
-		utils.WriteToJSONFile("./results/timediagram/timedata.json", timeData)
+
+		for key, val := range timeData {
+
+			utils.WriteToJSONFile("./results/timediagram/"+key+".json", val)
+		}
 
 	}
+
+	if sim.makeBoxplot {
+		boxplotData := []BoxData{}
+		for _, task := range sim.Tasks {
+			boxplotData = append(boxplotData, BoxData{Name: task.taskName, ResponseTimes: task.allResponses})
+		}
+
+		utils.WriteToJSONFile("./results/boxplot/boxplotData.json", boxplotData)
+
+	}
+
 	sim.coreSimUnits[0].logging.Close()
 	return result
 }
