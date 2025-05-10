@@ -1,4 +1,4 @@
-package logging
+package simulator
 
 import (
 	"fmt"

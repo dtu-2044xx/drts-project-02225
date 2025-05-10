@@ -4,7 +4,6 @@ import (
 	"math"
 	"math/rand/v2"
 
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 )
 
@@ -72,7 +71,7 @@ type SimUnit struct {
 	componentSimUnits []*SimUnit
 	eq                *PriorityQueueEvent
 	currentEv         *Event
-	logging           logging.Logging
+	logging           Logging
 	distribution      Distribution
 }
 

@@ -6,7 +6,6 @@ import (
 	"os"
 	"sync"
 
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/plotter"
@@ -47,7 +46,7 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 			currentTime:       0.0,
 			componentSimUnits: []*SimUnit{},
 			eq:                &eq,
-			logging:           *logging.NewLogger(core.id, logFile),
+			logging:           *NewLogger(core.id, logFile),
 		}
 
 		coreSimUnits = append(coreSimUnits, coreSimUnit)
@@ -60,7 +59,7 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 				currentJob:        nil,
 				currentTime:       0.0,
 				eq:                &eq2,
-				logging:           *logging.NewLogger(component.id, logFile),
+				logging:           *NewLogger(component.id, logFile),
 				core:              nil,
 				componentSimUnits: nil,
 			})
