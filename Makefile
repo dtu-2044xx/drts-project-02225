@@ -84,5 +84,7 @@ clean:
 	go clean -testcache
 	@echo "Deleting the results folder"
 	rm -rf ./results/
+	@echo "Deletin the graphs folder"
+	rm -rf ./graphs/*.png
 	@echo "Deleting the simulation logfile"
 	rm -f ./sim.log
