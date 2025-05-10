@@ -189,7 +189,6 @@ func (sim *Simulator) Simulate() Result {
 				})
 			}
 		}
-		plotter.PlotSupplyDemand()
 	}
 
 	if sim.makeTimeDiagram {
