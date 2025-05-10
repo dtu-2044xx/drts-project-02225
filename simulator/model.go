@@ -1,6 +1,9 @@
 package simulator
 
 import (
+	"math"
+	"math/rand/v2"
+
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/logging"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 )
@@ -17,6 +20,31 @@ type EventType string
 const (
 	ARRIVAL   EventType = "arrival"
 	COMPLETED EventType = "completed"
+)
+
+type Distribution string
+
+const (
+	// Distribution defines the statistical model used to sample execution times between
+	// Best-Case Execution Time (BCET, assumed 0 here) and Worst-Case Execution Time (WCET).
+	//
+	// - Uniform: Use when execution time is equally likely across the range [BCET, WCET].
+	//   Suitable for simple simulations without specific skew or bias.
+	//
+	// - Poisson: Use when task execution times represent discrete events occurring at an average rate.
+	//   This is useful when modeling bursty or request-based workloads (e.g., network packets).
+	//
+	// - Normal: Use when execution time naturally clusters around the mean.
+	//   Suitable for workloads with consistent behavior but occasional variation.
+	//   Assumes symmetric distribution, which may not fit all real-time systems.
+	//
+	// - Triangular: Use when limited data exists but you can estimate a minimum, maximum, and most likely value.
+	//   Often used in early project planning or embedded systems with known best/worst and a likely execution case.
+
+	Uniform    Distribution = "uniform"
+	Poisson    Distribution = "poisson"
+	Normal     Distribution = "normal"
+	Triangular Distribution = "triangular"
 )
 
 type Event struct {
@@ -44,6 +72,7 @@ type Exe struct {
 	prevEvTime         float64
 	totalTimeExecuting float64
 	utilization        float64
+	distribution       Distribution
 }
 
 type Component struct {
@@ -90,6 +119,70 @@ func (t *Task) UpdateResponseTime(responseTime float64) {
 	if responseTime > t.maxResponse {
 		t.maxResponse = responseTime
 	}
+}
+
+func (j *Job) setExecutionTime(distribution Distribution, useWorstCase bool) {
+	bcet := 0.0
+	wcet := j.task.wcet
+
+	if useWorstCase {
+		j.executionTime = wcet
+	} else {
+		switch distribution {
+		case Uniform:
+			// Uniform distribution between BCET and WCET (float64)
+			j.executionTime = rand.Float64()*(wcet-bcet) + bcet
+
+		case Poisson:
+			// Poisson distribution with lambda (convert to float)
+			lambda := (bcet + wcet) / 2.0
+			poissonValue := float64(poisson(lambda))
+			j.executionTime = clampFloat(poissonValue, bcet, wcet)
+
+		case Normal:
+			mean := (bcet + wcet) / 2.0
+			stdDev := (wcet - bcet) / 6.0 // 99.7% of values within BCET-WCET
+			normalVal := rand.NormFloat64()*stdDev + mean
+			j.executionTime = clampFloat(normalVal, bcet, wcet)
+
+		case Triangular:
+			mid := (bcet + wcet) / 2.0
+			j.executionTime = triangular(bcet, mid, wcet)
+
+		default:
+			// Default to Poisson
+			lambda := (bcet + wcet) / 2.0
+			poissonValue := float64(poisson(lambda))
+			j.executionTime = clampFloat(poissonValue, bcet, wcet)
+		}
+	}
+}
+
+// Sample Poisson-distributed integer value
+func poisson(lambda float64) int {
+	L := math.Exp(-lambda)
+	k := 0
+	p := 1.0
+
+	for p > L {
+		k++
+		p *= rand.Float64()
+	}
+	return k - 1
+}
+
+func triangular(min, mode, max float64) float64 {
+	F := (mode - min) / (max - min)
+	r := rand.Float64()
+	if r < F {
+		return min + math.Sqrt(r*(max-min)*(mode-min))
+	}
+	return max - math.Sqrt((1-r)*(max-min)*(max-mode))
+}
+
+// Clamp for float64
+func clampFloat(value, min, max float64) float64 {
+	return math.Max(min, math.Min(value, max))
 }
 
 type Job struct {
