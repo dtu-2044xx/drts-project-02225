@@ -47,6 +47,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			}
 			if ce.currentJob != nil {
 				ce.currentJob.executionTime -= deadline - ce.currentTime
+				ce.currentJob.task.addExecution(ce.currentTime, deadline, isComponent)
 			}
 			ce.prevEvTime = ce.currentTime
 			ce.currentTime = deadline
@@ -66,14 +67,15 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 
 		// Advance the timer
 		if ev.time < ce.currentTime {
-			ce.logging.Logf(ce.currentTime, "Going backwards, from %f to %f\n", ce.currentTime, ev.time)
+			ce.logging.Logf(ce.currentTime, "Going backwards, to %f\n", ev.time)
 		}
 		ce.prevEvTime = ce.currentTime
 		if ce.currentJob != nil {
 			ce.currentJob.executionTime -= ev.time - ce.currentTime
+			ce.currentJob.task.addExecution(ce.currentTime, ev.time, isComponent)
 		}
+		ce.logging.Logf(ce.currentTime, "Advancing time to %f.", ev.time)
 		ce.currentTime = ev.time
-		ce.logging.Logf(ce.currentTime, "Advancing time to %f", ce.currentTime)
 
 		// Update core utilization
 		if !isComponent && ce.currentTime != 0.0 {
@@ -141,7 +143,6 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 				if RMPreempt || EDFPreempt {
 					ce.logging.Logf(ce.currentTime, "Preemption is performed. Switching to new job %s.\n", ce.currentJob.getName())
 					ce.currentJob = ev.job
-
 				} else {
 					ce.logging.Log(ce.currentTime, "Preemption is NOT performed. Keeping current job.")
 				}
@@ -151,12 +152,14 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			if isComponent {
 				ce.logging.Logf(ce.currentTime, "Current job is %s\n", ce.currentJob.task.taskName)
 			}
+
 			ce.currentJob = ev.job
 			var nextArrivalEvent *Event
 			if isComponent {
+
 				// Update response time for task
 				responseTime := ce.currentTime - ce.currentJob.arrivalTime
-				ce.logging.Logf(ce.currentTime, "Job for task %s just finished at time %f. Arrival time was %f. Response time is %f", ev.job.task.taskName, ce.currentTime, ev.job.arrivalTime, responseTime)
+				ce.logging.Logf(ce.currentTime, "Job for task %s just finished. Arrival time was %f. Response time is %f", ev.job.task.taskName, ev.job.arrivalTime, responseTime)
 				ev.job.task.UpdateResponseTime(responseTime)
 
 				// Create next job for task
@@ -170,10 +173,12 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 					time:      math.Max(ce.currentTime, ce.currentJob.task.nextArrivalTime),
 					eventType: ARRIVAL,
 				}
+
 				// Update the task's nextArrivalTime
 				ev.job.task.nextArrivalTime += ev.job.task.period
+				ev.job.task.arrivals = append(ev.job.task.arrivals, ev.job.arrivalTime)
 			} else {
-				ce.logging.Logf(ce.currentTime, "Job for component %s just finished at time %f", ev.job.component.id, ce.currentTime)
+				ce.logging.Logf(ce.currentTime, "Job for component %s just finished.", ev.job.component.id)
 				// Create next job for component
 				nextArrivalEvent = &Event{
 					job: &Job{
@@ -207,7 +212,7 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		}
 
 		timeToSkipTo := (*ce.eq)[0].time
-		ce.logging.Logf(ce.currentTime, "Time to skip to is %f. Current time is %f. Time skip is %f", timeToSkipTo, ce.currentTime, timeToSkipTo-ce.currentTime)
+		ce.logging.Logf(ce.currentTime, "Time to skip to is %f. Time skip is %f", timeToSkipTo, timeToSkipTo-ce.currentTime)
 
 		if isComponent {
 			newDemandList := []demand{}
@@ -228,11 +233,11 @@ func (ce *Exe) Run(isComponent bool, coreCurrentTime, deadline float64) {
 			if ce.currentJob == nil {
 				ce.logging.Log(ce.currentTime, "There are no current job to run\n")
 			} else if timeToSkipTo <= ce.currentTime {
-				ce.logging.Logf(ce.currentTime, "Time to skip to is %f and current time is %f, so no component can run\n", timeToSkipTo, ce.currentTime)
+				ce.logging.Logf(ce.currentTime, "Time to skip to is %f, so no component can run\n", timeToSkipTo)
 			} else if timeToSkipTo > deadline {
 				ce.logging.Logf(ce.currentTime, "Time to skip to is %f, stopping core simulation\n", timeToSkipTo)
 			} else {
-				ce.logging.Logf(ce.currentTime, "Running component %s until %f. Core's current time is %f", ce.currentJob.component.id, timeToSkipTo, ce.currentTime)
+				ce.logging.Logf(ce.currentTime, "Running component %s until %f.", ce.currentJob.component.id, timeToSkipTo)
 
 				// Record the supply when a component starts runing
 				ce.currentJob.component.supply = append(ce.currentJob.component.supply, model.SDPoint{Time: ce.currentTime, Value: ce.currentJob.component.totalCoreSupply})

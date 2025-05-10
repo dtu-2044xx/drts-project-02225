@@ -11,6 +11,7 @@ import (
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/analyzer"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/plotter"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/simulator"
 )
 
@@ -66,7 +67,7 @@ func main() {
 	}
 
 	if config.GeneralConfig.RunSimulator {
-		simulator := simulator.NewSim(tasks_csv, archs_csv, budgets_csv, config.SimulatorConfig.GenerateLogFile, config.PlotterConfig.SupplyDemandSim)
+		simulator := simulator.NewSim(tasks_csv, archs_csv, budgets_csv, config.SimulatorConfig.GenerateLogFile, config.PlotterConfig.SupplyDemandSim, config.PlotterConfig.TimingDiagramSim)
 		result := simulator.Simulate()
 		utils.WriteToJSONFile("./results/simulator/result.json", result)
 		fmt.Printf("%sSimulator%s\n", strings.Repeat("-", 28), strings.Repeat("-", 28))
@@ -96,6 +97,11 @@ func main() {
 		}
 		fmt.Printf("Case is schedulable: %t\n", caseIsSchedulable)
 		fmt.Println("See results/analyzer/result.json for more details")
+	}
+
+	if config.PlotterConfig.TimingDiagramSim {
+		plotter.PlotTimeDiagram()
+
 	}
 
 	fmt.Printf("%s\n", strings.Repeat("-", 65))

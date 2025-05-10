@@ -109,6 +109,16 @@ type Task struct {
 	sumResponse     float64
 	responseCount   int
 	nextArrivalTime float64
+	arrivals        []float64
+	executionsStart []float64
+	executionsStop  []float64
+}
+
+func (task *Task) addExecution(executionStartTime, executionStopTime float64, isComponent bool) {
+	if isComponent {
+		task.executionsStart = append(task.executionsStart, executionStartTime)
+		task.executionsStop = append(task.executionsStop, executionStopTime)
+	}
 }
 
 func (t *Task) UpdateResponseTime(responseTime float64) {
