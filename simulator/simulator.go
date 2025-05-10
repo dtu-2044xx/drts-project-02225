@@ -26,12 +26,12 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 	var logFile *os.File
 
 	if createLogFile {
-		logFile, err := os.Create("sim.log")
+		var err error
+		logFile, err = os.Create("sim.log")
 		if err != nil {
 			fmt.Printf("Received error when opening log file: %s\n", err.Error())
 			os.Exit(3)
 		}
-		defer logFile.Close()
 	}
 
 	var coreSimUnits []*SimUnit
@@ -218,5 +218,6 @@ func (sim *Simulator) Simulate() Result {
 		utils.WriteToJSONFile("./results/timediagram/timedata.json", timeData)
 
 	}
+	sim.coreSimUnits[0].logging.Close()
 	return result
 }
