@@ -47,16 +47,16 @@ func main() {
 	if config.GeneralConfig.RunAnalyzer {
 		fmt.Printf("%sAnalyzer%s\n", strings.Repeat("-", 28), strings.Repeat("-", 29))
 		analyzer := analyzer.NewAnalyzer(tasks_csv, archs_csv, budgets_csv, config.PlotterConfig.SupplyDemandAnalyzer)
-		result := analyzer.Run()
-		utils.WriteToJSONFile("./results/analyzer/report.json", result)
-		if result.Schedulable {
-			fmt.Println("Task specification was scheduable")
+		report := analyzer.Run()
+		utils.WriteToJSONFile("./results/analyzer/report.json", report)
+		if report.Schedulable {
+			fmt.Println("Task specification was schedulable")
 		} else {
-			fmt.Println("Task specification was NOT scheduable")
+			fmt.Println("Task specification was NOT schedulable")
 		}
 
 		var solution []*model.Solution
-		for _, task := range result.Tasks {
+		for _, task := range report.Tasks {
 			solution = append(solution, &model.Solution{
 				TaskName:             task.Name,
 				ComponentID:          task.ComponentID,
@@ -84,17 +84,17 @@ func main() {
 			log.Fatalf("The given random distribution: %s, is not valid\n", givenWCETRandDist)
 		}
 		simulator := simulator.NewSim(tasks_csv, archs_csv, budgets_csv, config.SimulatorConfig.GenerateLogFile, config.PlotterConfig.SupplyDemandSim, config.PlotterConfig.TimingDiagramSim, config.PlotterConfig.BoxplotSim, givenWCETRandDist)
-		result := simulator.Simulate()
-		utils.WriteToJSONFile("./results/simulator/report.json", result)
+		report := simulator.Simulate()
+		utils.WriteToJSONFile("./results/simulator/report.json", report)
 		fmt.Printf("%-10s %10s %10s %10s\t %10s\n", "Tasks", "Avg", "Max", "Period", "Schedulable")
 		fmt.Printf("%s\n", strings.Repeat("-", 65))
 
-		sort.Slice(result.Tasks, func(i, j int) bool {
-			return result.Tasks[i].Name < result.Tasks[j].Name
+		sort.Slice(report.Tasks, func(i, j int) bool {
+			return report.Tasks[i].Name < report.Tasks[j].Name
 		})
 
 		caseIsSchedulable := true
-		for _, task := range result.Tasks {
+		for _, task := range report.Tasks {
 			taskIsSchedulable := task.MaxResponse != 0.0 && task.MaxResponse <= task.Period
 			fmt.Printf("%-10s %10.3f %10.3f %10.1f\t %-t\n", task.Name, task.AvgResponse, task.MaxResponse, task.Period, taskIsSchedulable)
 			if !taskIsSchedulable {
@@ -104,7 +104,7 @@ func main() {
 		fmt.Printf("Case is schedulable: %t\n", caseIsSchedulable)
 
 		var solution []*model.Solution
-		for _, task := range result.Tasks {
+		for _, task := range report.Tasks {
 			solution = append(solution, &model.Solution{
 				TaskName:             task.Name,
 				ComponentID:          task.ComponentID,

@@ -47,12 +47,12 @@ type BoxData struct {
 }
 
 func generateReport(coreSimUnits []*SimUnit) Report {
-	result := Report{}
-	result.Schedulable = true
+	report := Report{}
+	report.Schedulable = true
 
 	for _, coreSimUnit := range coreSimUnits {
 		core := coreSimUnit.core
-		result.Cores = append(result.Cores, &CoreReport{
+		report.Cores = append(report.Cores, &CoreReport{
 			ID:          core.id,
 			Utilization: coreSimUnit.core.utilization,
 		})
@@ -62,9 +62,9 @@ func generateReport(coreSimUnits []*SimUnit) Report {
 			componentSchedulable := true
 			for _, task := range component.tasks {
 				taskIsSchedulable := task.maxResponse != 0.0 && task.maxResponse <= task.period
-				result.Schedulable = result.Schedulable && taskIsSchedulable
+				report.Schedulable = report.Schedulable && taskIsSchedulable
 				componentSchedulable = componentSchedulable && taskIsSchedulable
-				result.Tasks = append(result.Tasks, &TaskReport{
+				report.Tasks = append(report.Tasks, &TaskReport{
 					Name:        task.taskName,
 					ComponentID: component.id,
 					CoreID:      core.id,
@@ -74,17 +74,17 @@ func generateReport(coreSimUnits []*SimUnit) Report {
 					Period:      task.period,
 				})
 			}
-			for _, task := range result.Tasks {
+			for _, task := range report.Tasks {
 				task.ComponentSchedulable = componentSchedulable
 			}
-			result.Components = append(result.Components, &ComponentReport{
+			report.Components = append(report.Components, &ComponentReport{
 				ID:          component.id,
 				CoreID:      core.id,
 				Schedulable: componentSchedulable,
 			})
 		}
 	}
-	return result
+	return report
 }
 
 func generateSupplyDemandJSON(components []*Component) {

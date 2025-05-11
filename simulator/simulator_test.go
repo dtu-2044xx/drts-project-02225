@@ -152,10 +152,10 @@ func TestSimulator(t *testing.T) {
 			tasksFile, architectureFile, budgetsFile := utils.GetTaskSpecificationFiles(testCasePath)
 			tasks_csv, archs_csv, budgets_csv, _ := utils.ReadModels(tasksFile, architectureFile, budgetsFile)
 			sim := NewSim(tasks_csv, archs_csv, budgets_csv, false, false, false, false, None)
-			result := sim.Simulate()
+			report := sim.Simulate()
 
 			actualResult := true
-			for _, task := range result.Tasks {
+			for _, task := range report.Tasks {
 				actualResult = actualResult && task.Schedulable
 			}
 			if actualResult != expectedResult {

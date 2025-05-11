@@ -30,8 +30,8 @@ func TestAnalyzer(t *testing.T) {
 				filepath.Join(path, "budgets.csv"),
 			)
 
-			if result := NewAnalyzer(tasks, archs, budgets, false).Run(); result.Schedulable != expected {
-				t.Errorf("got %v, want %v", result.Schedulable, expected)
+			if report := NewAnalyzer(tasks, archs, budgets, false).Run(); report.Schedulable != expected {
+				t.Errorf("got %v, want %v", report.Schedulable, expected)
 			}
 		})
 	}
