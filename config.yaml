@@ -1,5 +1,5 @@
 general_configuration:
-  task_specification_path: ""
+  task_specification_path: "./task-specifications/3-medium-test-case/"
   run_analyzer: true
   run_simulator: true
 
@@ -9,7 +9,7 @@ simulator_configuration:
   wcet_rand_distribution: none
 
 plotter_confguration:
-  supply_demand_simulator: true
   supply_demand_analyzer: true
+  supply_demand_simulator: true
   timing_diagram_simulator: false
   boxplot_simulator: true
