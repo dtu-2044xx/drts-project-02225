@@ -3,7 +3,7 @@ package simulator
 import (
 	"fmt"
 
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/epoch/utils"
 )
 
 type TaskReport struct {

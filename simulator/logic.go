@@ -6,7 +6,7 @@ import (
 	"math"
 	"sort"
 
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/epoch/model"
 )
 
 func (su *SimUnit) checkIfComponentWasPaused(coreCurrentTime float64) {

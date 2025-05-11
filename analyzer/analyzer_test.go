@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/epoch/utils"
 )
 
 var testCases = map[string]bool{

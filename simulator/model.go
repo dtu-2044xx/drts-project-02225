@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/rand/v2"
 
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/epoch/model"
 )
 
 // Constants

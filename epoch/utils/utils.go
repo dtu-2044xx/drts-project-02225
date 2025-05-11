@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/gocarina/gocsv"
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/epoch/model"
 )
 
 // Takes the file name (without extension) of a file in task-specifications and makes a task for each row in the csv file

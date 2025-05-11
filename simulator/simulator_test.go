@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/utils"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/epoch/utils"
 )
 
 func TestPriorityQueueEvent(t *testing.T) {
