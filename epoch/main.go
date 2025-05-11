@@ -40,12 +40,7 @@ func main() {
 	var solution []*model.Solution
 
 	if config.GeneralConfig.RunAnalyzer {
-
-		givenSBFFunc := analyzer.SBFFunction(strings.ToUpper(config.AnalyzerConfig.SBFFunction))
-		if givenSBFFunc != analyzer.BDR && givenSBFFunc != analyzer.PRM {
-			log.Fatalf("The given SBF function: %s, is not valid\n", givenSBFFunc)
-		}
-		analyzer := analyzer.NewAnalyzer(tasks_csv, archs_csv, budgets_csv, givenSBFFunc, config.PlotterConfig.SupplyDemandAnalyzer)
+		analyzer := analyzer.NewAnalyzer(tasks_csv, archs_csv, budgets_csv, config.PlotterConfig.SupplyDemandAnalyzer)
 		result := analyzer.Run()
 		utils.WriteToJSONFile("./results/analyzer/report.json", result)
 		fmt.Printf("%sAnalyzer%s\n", strings.Repeat("-", 28), strings.Repeat("-", 29))

@@ -16,9 +16,6 @@ type Config struct {
 		GenerateLogFile      bool   `yaml:"generate_log_file"`
 		WCETRandDistribution string `yaml:"wcet_rand_distribution"`
 	} `yaml:"simulator_configuration"`
-	AnalyzerConfig struct {
-		SBFFunction string `yaml:"sbf_function"`
-	} `yaml:"analyzer_configuration"`
 	PlotterConfig struct {
 		SupplyDemandSim      bool `yaml:"supply_demand_simulator"`
 		SupplyDemandAnalyzer bool `yaml:"supply_demand_analyzer"`

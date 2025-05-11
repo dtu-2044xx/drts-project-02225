@@ -8,10 +8,6 @@ simulator_configuration:
   # uniform, possion, normal, triangular, none
   wcet_rand_distribution: none
 
-analyzer_configuration:
-  # BDR or PRM
-  sbf_function: BDR
-
 plotter_confguration:
   supply_demand_simulator: true
   supply_demand_analyzer: true

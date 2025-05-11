@@ -11,15 +11,13 @@ import (
 
 type Analyzer struct {
 	cores            []*Core
-	sbfFunc          SBFFunction
 	saveDemandSupply bool
 }
 
-func NewAnalyzer(tasks []*model.Task, archs []*model.Architecture, budgets []*model.Budget, sbfFunc SBFFunction, saveDemandSupply bool) *Analyzer {
+func NewAnalyzer(tasks []*model.Task, archs []*model.Architecture, budgets []*model.Budget, saveDemandSupply bool) *Analyzer {
 	cores, _, _ := convertToAnalyzer(archs, budgets, tasks)
 	analyzer := Analyzer{
 		cores:            cores,
-		sbfFunc:          sbfFunc,
 		saveDemandSupply: saveDemandSupply,
 	}
 	return &analyzer
@@ -30,17 +28,6 @@ func sbfBDR(alpha float64, delta float64, time float64) float64 {
 		return alpha * (time - delta)
 	} else {
 		return 0
-	}
-}
-
-func sbfPRM(theta, pi, time float64) float64 {
-	k := math.Max(math.Floor((time-(pi-theta))/pi), 1.0)
-	lower := (k+1)*pi - 2*theta
-	upper := (k+1)*pi - theta
-	if lower <= time && time < upper {
-		return time - (k+1)*(pi-theta)
-	} else {
-		return (k - 1) * theta
 	}
 }
 
@@ -157,12 +144,7 @@ func (analyzer *Analyzer) supplyDemandTest() bool {
 					// Check dbf <= sbf only at the critical points
 					for _, t := range criticalPoints {
 						dbf := dbfRM(component.tasks, task, t)
-						var sbf float64
-						if analyzer.sbfFunc == BDR {
-							sbf = sbfBDR(component.alpha, component.delta, t)
-						} else if analyzer.sbfFunc == PRM {
-							sbf = sbfPRM(component.budget, component.period, t)
-						}
+						sbf := sbfBDR(component.alpha, component.delta, t)
 
 						component.demand = append(component.demand, model.SDPoint{Time: t, Value: dbf})
 						component.supply = append(component.supply, model.SDPoint{Time: t, Value: sbf})
@@ -182,12 +164,8 @@ func (analyzer *Analyzer) supplyDemandTest() bool {
 
 				for _, t := range criticalPoints {
 					dbf := dbfEDF(component.tasks, t)
-					var sbf float64
-					if analyzer.sbfFunc == BDR {
-						sbf = sbfBDR(component.alpha, component.delta, t)
-					} else if analyzer.sbfFunc == PRM {
-						sbf = sbfPRM(component.budget, component.period, t)
-					}
+					sbf := sbfBDR(component.alpha, component.delta, t)
+
 					componentSchedulable := dbf <= sbf
 					component.schedulable = componentSchedulable
 					allSchedulable = allSchedulable && componentSchedulable

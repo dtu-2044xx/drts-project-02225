@@ -11,13 +11,6 @@ const (
 	RM  Scheduler = "RM"
 )
 
-type SBFFunction string
-
-const (
-	BDR SBFFunction = "BDR"
-	PRM SBFFunction = "PRM"
-)
-
 type Core struct {
 	id          string
 	speedFactor float64
