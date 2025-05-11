@@ -7,18 +7,20 @@ import (
 )
 
 type TaskReport struct {
-	Name        string  `json:"name"`
-	ComponentID string  `json:"componentID"`
-	CoreID      string  `json:"coreID"`
-	AvgResponse float64 `json:"avgResponse"`
-	MaxResponse float64 `json:"maxResponse"`
-	Schedulable bool    `json:"schedulable"`
-	Period      float64 `json:"period"`
+	Name                 string  `json:"name"`
+	ComponentID          string  `json:"componentID"`
+	CoreID               string  `json:"coreID"`
+	AvgResponse          float64 `json:"avgResponse"`
+	MaxResponse          float64 `json:"maxResponse"`
+	Schedulable          bool    `json:"schedulable"`
+	Period               float64 `json:"period"`
+	ComponentSchedulable bool    `json:"componentSchedulable"`
 }
 
 type ComponentReport struct {
-	ID     string `json:"id"`
-	CoreID string `json:"coreID"`
+	ID          string `json:"id"`
+	CoreID      string `json:"coreID"`
+	Schedulable bool   `json:"schedulable"`
 }
 
 type CoreReport struct {
@@ -27,10 +29,10 @@ type CoreReport struct {
 }
 
 type Report struct {
-	Schedulable bool              `json:"schedulable"`
-	Tasks       []TaskReport      `json:"tasks"`
-	Components  []ComponentReport `json:"components"`
-	Cores       []CoreReport      `json:"cores"`
+	Schedulable bool               `json:"schedulable"`
+	Tasks       []*TaskReport      `json:"tasks"`
+	Components  []*ComponentReport `json:"components"`
+	Cores       []*CoreReport      `json:"cores"`
 }
 
 type TaskData struct {
@@ -50,22 +52,19 @@ func generateReport(coreSimUnits []*SimUnit) Report {
 
 	for _, coreSimUnit := range coreSimUnits {
 		core := coreSimUnit.core
-		result.Cores = append(result.Cores, CoreReport{
+		result.Cores = append(result.Cores, &CoreReport{
 			ID:          core.id,
 			Utilization: coreSimUnit.core.utilization,
 		})
 
 		for _, componentSimUnit := range coreSimUnit.componentSimUnits {
 			component := componentSimUnit.component
-			result.Components = append(result.Components, ComponentReport{
-				ID:     component.id,
-				CoreID: core.id,
-			})
-
+			componentSchedulable := true
 			for _, task := range component.tasks {
 				taskIsSchedulable := task.maxResponse != 0.0 && task.maxResponse <= task.period
 				result.Schedulable = result.Schedulable && taskIsSchedulable
-				result.Tasks = append(result.Tasks, TaskReport{
+				componentSchedulable = componentSchedulable && taskIsSchedulable
+				result.Tasks = append(result.Tasks, &TaskReport{
 					Name:        task.taskName,
 					ComponentID: component.id,
 					CoreID:      core.id,
@@ -75,6 +74,14 @@ func generateReport(coreSimUnits []*SimUnit) Report {
 					Period:      task.period,
 				})
 			}
+			for _, task := range result.Tasks {
+				task.ComponentSchedulable = componentSchedulable
+			}
+			result.Components = append(result.Components, &ComponentReport{
+				ID:          component.id,
+				CoreID:      core.id,
+				Schedulable: componentSchedulable,
+			})
 		}
 	}
 	return result

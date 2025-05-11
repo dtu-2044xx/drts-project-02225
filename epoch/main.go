@@ -37,8 +37,6 @@ func main() {
 		log.Fatalf("Could not load csv files due to %s\n", err.Error())
 	}
 
-	var solution []*model.Solution
-
 	if config.GeneralConfig.RunAnalyzer {
 		analyzer := analyzer.NewAnalyzer(tasks_csv, archs_csv, budgets_csv, config.PlotterConfig.SupplyDemandAnalyzer)
 		result := analyzer.Run()
@@ -49,8 +47,8 @@ func main() {
 		} else {
 			fmt.Println("Task specification was NOT scheduable")
 		}
-		fmt.Println("See results/analyzer/report.json for more details")
 
+		var solution []*model.Solution
 		for _, task := range result.Tasks {
 			solution = append(solution, &model.Solution{
 				TaskName:             task.Name,
@@ -59,6 +57,17 @@ func main() {
 				ComponentSchedulable: task.ComponentSchedulable,
 			})
 		}
+		solutionFile, err := os.Create("./results/analyzer/solution.csv")
+		if err != nil {
+			panic(err)
+		}
+		defer solutionFile.Close()
+
+		err = gocsv.MarshalFile(&solution, solutionFile)
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println("See results/analyzer/report.json and results/analyzer/solution.csv for more details")
 	}
 
 	if config.GeneralConfig.RunSimulator {
@@ -84,18 +93,31 @@ func main() {
 			if !taskIsSchedulable {
 				caseIsSchedulable = false
 			}
-
-			if config.GeneralConfig.RunAnalyzer {
-				for _, sol := range solution {
-					if sol.TaskName == task.Name {
-						sol.MaxResponseTime = task.MaxResponse
-						sol.AvgResponseTime = task.AvgResponse
-					}
-				}
-			}
 		}
 		fmt.Printf("Case is schedulable: %t\n", caseIsSchedulable)
-		fmt.Println("See results/simulator/report.json for more details")
+
+		var solution []*model.Solution
+		for _, task := range result.Tasks {
+			solution = append(solution, &model.Solution{
+				TaskName:             task.Name,
+				ComponentID:          task.ComponentID,
+				TaskSchedulable:      task.Schedulable,
+				AvgResponseTime:      task.AvgResponse,
+				MaxResponseTime:      task.MaxResponse,
+				ComponentSchedulable: task.ComponentSchedulable,
+			})
+		}
+		solutionFile, err := os.Create("./results/simulator/solution.csv")
+		if err != nil {
+			panic(err)
+		}
+		defer solutionFile.Close()
+
+		err = gocsv.MarshalFile(&solution, solutionFile)
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println("See results/simulator/report.json and results/simulator/solution.csv for more details")
 	}
 
 	if config.PlotterConfig.TimingDiagramSim {
@@ -108,23 +130,6 @@ func main() {
 
 	if config.PlotterConfig.SupplyDemandAnalyzer || config.PlotterConfig.SupplyDemandSim {
 		plotter.PlotSupplyDemand()
-	}
-
-	fmt.Printf("%s\n", strings.Repeat("-", 65))
-	if config.GeneralConfig.RunAnalyzer && config.GeneralConfig.RunSimulator {
-		solutionFile, err := os.Create("./results/solution.csv")
-		if err != nil {
-			panic(err)
-		}
-		defer solutionFile.Close()
-
-		err = gocsv.MarshalFile(&solution, solutionFile)
-		if err != nil {
-			panic(err)
-		}
-		fmt.Println("Solution.csv has been put in the results folder")
-	} else {
-		fmt.Println("Solution.csv is only created if both the Analyzer and Simulator is used")
 	}
 
 	if config.GeneralConfig.RunAnalyzer || config.GeneralConfig.RunSimulator {
