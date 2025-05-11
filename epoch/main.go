@@ -7,6 +7,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/gocarina/gocsv"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/analyzer"
@@ -77,6 +78,8 @@ func main() {
 		fmt.Println("See results/analyzer/report.json and results/analyzer/solution.csv for more details")
 	}
 
+	var plotterWG sync.WaitGroup
+
 	if config.GeneralConfig.RunSimulator {
 		fmt.Printf("%sSimulator%s\n", strings.Repeat("-", 28), strings.Repeat("-", 28))
 		givenWCETRandDist := simulator.Distribution(strings.ToLower(config.SimulatorConfig.WCETRandDistribution))
@@ -128,20 +131,26 @@ func main() {
 
 		if config.PlotterConfig.TimingDiagramSim {
 			fmt.Println("Making time diagram...")
-			plotter.PlotTimeDiagram()
+			plotterWG.Add(1)
+			go plotter.PlotTimeDiagram(&plotterWG)
 		}
 
 		if config.PlotterConfig.BoxplotSim {
 			fmt.Println("Making box plot...")
-			plotter.PlotBoxplot()
+			plotterWG.Add(1)
+			go plotter.PlotBoxplot(&plotterWG)
 		}
 	}
 
 	if (config.PlotterConfig.SupplyDemandAnalyzer && config.GeneralConfig.RunAnalyzer) || (config.PlotterConfig.SupplyDemandSim && config.GeneralConfig.RunSimulator) {
 		fmt.Printf("%s\n", strings.Repeat("-", 65))
 		fmt.Println("Making Supply & Demand...")
-		plotter.PlotSupplyDemand()
+		plotterWG.Add(1)
+		go plotter.PlotSupplyDemand(&plotterWG)
 	}
 
+	plotterWG.Wait()
+
 	fmt.Printf("%s\n", strings.Repeat("-", 65))
+
 }

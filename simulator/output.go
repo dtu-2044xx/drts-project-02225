@@ -2,7 +2,9 @@ package simulator
 
 import (
 	"fmt"
+	"sync"
 
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/epoch/model"
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/epoch/utils"
 )
 
@@ -88,26 +90,34 @@ func generateReport(coreSimUnits []*SimUnit) Report {
 }
 
 func generateSupplyDemandJSON(components []*Component) {
+
 	// Save the demand and supply for each component
+	var wg sync.WaitGroup
 	for _, component := range components {
-		// Create demand file
-		path := fmt.Sprintf("./results/simulator/%s/demand.json", component.id)
-		err := utils.WriteToJSONFile(path, component.demand)
-		if err != nil {
-			panic(err)
-		}
-		// Create supply file
-		path = fmt.Sprintf("./results/simulator/%s/supply.json", component.id)
-		err = utils.WriteToJSONFile(path, component.supply)
-		if err != nil {
-			panic(err)
-		}
+		wg.Add(2)
+
+		go func(id string, demand *[]model.SDPoint) {
+			defer wg.Done()
+			demandPath := fmt.Sprintf("./results/simulator/%s/demand.json", id)
+			if err := utils.WriteToJSONFile(demandPath, demand); err != nil {
+				panic(err)
+			}
+		}(component.id, &component.demand)
+		go func(id string, supply *[]model.SDPoint) {
+			defer wg.Done()
+			supplyPath := fmt.Sprintf("./results/simulator/%s/supply.json", id)
+			if err := utils.WriteToJSONFile(supplyPath, supply); err != nil {
+				panic(err)
+			}
+		}(component.id, &component.supply)
 	}
+	wg.Wait()
+
 }
 
 func generateTimeDiagramJSON(tasks []*Task) {
+
 	// Time diagram
-	// timeData := map[string]TaskData{}
 	timeData := map[string]map[string]TaskData{}
 
 	for _, task := range tasks {
@@ -135,10 +145,15 @@ func generateTimeDiagramJSON(tasks []*Task) {
 		timeData[task.component.core.id][task.taskName] = data
 	}
 
+	var wg sync.WaitGroup
 	for key, val := range timeData {
-
-		utils.WriteToJSONFile("./results/timediagram/"+key+".json", val)
+		wg.Add(1)
+		go func(name string, data *map[string]TaskData) {
+			defer wg.Done()
+			utils.WriteToJSONFile("./results/timediagram/"+name+".json", data)
+		}(key, &val)
 	}
+	wg.Wait()
 }
 
 func generateBoxplotJSON(tasks []*Task) {
