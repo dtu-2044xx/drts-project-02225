@@ -134,16 +134,17 @@ func TestConvertion(t *testing.T) {
 
 func TestSimulator(t *testing.T) {
 	var testCases = map[string]bool{
-		"1-tiny-test-case":           true,
-		"2-small-test-case":          true,
-		"3-medium-test-case":         true,
-		"4-large-test-case":          true,
-		"5-huge-test-case":           true,
-		"6-gigantic-test-case":       true,
-		"7-unschedulable-test-case":  false,
-		"8-unschedulable-test-case":  false,
-		"9-unschedulable-test-case":  true, // The Simulator is more optimistic that the Analyzer, likely the reason why the Simulator says this case is schedulable
-		"10-unschedulable-test-case": false,
+		"1-tiny-test-case":               true,
+		"2-small-test-case":              true,
+		"3-medium-test-case":             true,
+		"4-large-test-case":              true,
+		"5-huge-test-case":               true,
+		"6-gigantic-test-case":           true,
+		"7-unschedulable-test-case":      false,
+		"8-unschedulable-test-case":      false,
+		"9-unschedulable-test-case":      true, // The Simulator is more optimistic than the Analyzer, likely the reason why the Simulator says this case is schedulable
+		"10-unschedulable-test-case":     false,
+		"11-differing-results-test-case": true,
 	}
 
 	for testCaseName, expectedResult := range testCases {
