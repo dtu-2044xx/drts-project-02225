@@ -9,8 +9,13 @@ simulator_configuration:
   # none would always use WCET
   wcet_rand_distribution: none
 
-plotter_confguration:
+plotter_configuration:
   supply_demand_analyzer: true
   supply_demand_simulator: true
-  timing_diagram_simulator: false
+  timing_diagram_simulator: true
   boxplot_simulator: true
+
+timingdiagram_configuration:
+  start: 700
+  end: 1100
+  width: 50

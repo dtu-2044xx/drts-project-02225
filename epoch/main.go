@@ -86,7 +86,7 @@ func main() {
 		if givenWCETRandDist != simulator.None && givenWCETRandDist != simulator.Normal && givenWCETRandDist != simulator.Poisson && givenWCETRandDist != simulator.Triangular && givenWCETRandDist != simulator.Uniform {
 			log.Fatalf("The given random distribution: %s, is not valid\n", givenWCETRandDist)
 		}
-		simulator := simulator.NewSim(tasks_csv, archs_csv, budgets_csv, config.SimulatorConfig.GenerateLogFile, config.PlotterConfig.SupplyDemandSim, config.PlotterConfig.TimingDiagramSim, config.PlotterConfig.BoxplotSim, givenWCETRandDist)
+		simulator := simulator.NewSim(tasks_csv, archs_csv, budgets_csv, config.SimulatorConfig.GenerateLogFile, config.PlotterConfig.SupplyDemandSim, config.PlotterConfig.TimingDiagramSim, config.PlotterConfig.BoxplotSim, givenWCETRandDist, config.TimingdiagramConfig.Start, config.TimingdiagramConfig.End)
 		report := simulator.Simulate()
 		utils.WriteToJSONFile("./results/simulator/report.json", report)
 		fmt.Printf("%-10s %10s %10s %10s\t %10s\n", "Tasks", "Avg", "Max", "Period", "Schedulable")
@@ -132,7 +132,7 @@ func main() {
 		if config.PlotterConfig.TimingDiagramSim {
 			fmt.Println("Making time diagram...")
 			plotterWG.Add(1)
-			go plotter.PlotTimeDiagram(&plotterWG)
+			go plotter.PlotTimeDiagram(&plotterWG, config.TimingdiagramConfig.Width)
 		}
 
 		if config.PlotterConfig.BoxplotSim {
@@ -152,5 +152,4 @@ func main() {
 	plotterWG.Wait()
 
 	fmt.Printf("%s\n", strings.Repeat("-", 65))
-
 }

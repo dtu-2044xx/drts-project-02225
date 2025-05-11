@@ -21,7 +21,12 @@ type Config struct {
 		SupplyDemandAnalyzer bool `yaml:"supply_demand_analyzer"`
 		TimingDiagramSim     bool `yaml:"timing_diagram_simulator"`
 		BoxplotSim           bool `yaml:"boxplot_simulator"`
-	} `yaml:"plotter_confguration"`
+	} `yaml:"plotter_configuration"`
+	TimingdiagramConfig struct {
+		Start float64 `yaml:"start"`
+		End   float64 `yaml:"end"`
+		Width int     `yaml:"width"`
+	} `yaml:"timingdiagram_configuration"`
 }
 
 func LoadConfig(configFilePath string) (*Config, error) {

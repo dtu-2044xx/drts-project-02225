@@ -115,7 +115,7 @@ func generateSupplyDemandJSON(components []*Component) {
 
 }
 
-func generateTimeDiagramJSON(tasks []*Task) {
+func generateTimeDiagramJSON(tasks []*Task, startRange float64, endRange float64) {
 
 	// Time diagram
 	timeData := map[string]map[string]TaskData{}
@@ -127,14 +127,27 @@ func generateTimeDiagramJSON(tasks []*Task) {
 
 		var executions [][2]float64
 		for i := range amountOfPoints {
-			executionDuration := task.executionsStop[i] - task.executionsStart[i]
-			if round(executionDuration) != round(0) {
-				executions = append(executions, [2]float64{task.executionsStart[i], executionDuration})
+			if task.executionsStart[i] >= startRange && task.executionsStop[i] <= endRange {
+				executionDuration := task.executionsStop[i] - task.executionsStart[i]
+				if round(executionDuration) != round(0) {
+					executions = append(executions, [2]float64{task.executionsStart[i], executionDuration})
+				}
 			}
 		}
 
+		var arrivals []float64
+		for _, arr := range task.arrivals {
+			if arr > startRange && arr <= endRange {
+				arrivals = append(arrivals, arr)
+			}
+		}
+
+		if executions == nil {
+			continue
+		}
+
 		data := TaskData{
-			Arrivals:   task.arrivals,
+			Arrivals:   arrivals,
 			Executions: executions,
 			Color:      "mediumseagreen",
 		}

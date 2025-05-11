@@ -11,15 +11,17 @@ import (
 )
 
 type Simulator struct {
-	coreSimUnits     []*SimUnit
-	Tasks            []*Task
-	Components       []*Component
-	saveDemandSupply bool
-	makeTimeDiagram  bool
-	makeBoxplot      bool
+	coreSimUnits       []*SimUnit
+	Tasks              []*Task
+	Components         []*Component
+	saveDemandSupply   bool
+	makeTimeDiagram    bool
+	makeBoxplot        bool
+	timingdiagramStart float64
+	timingdiagramEnd   float64
 }
 
-func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool, makeTimeDiagram bool, makeBoxplot bool, distribution Distribution) *Simulator {
+func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*model.Budget, createLogFile, saveDemandSupply bool, makeTimeDiagram bool, makeBoxplot bool, distribution Distribution, timingdiagramStart float64, timingdiagramEnd float64) *Simulator {
 	cores, components, tasks := convertToSim(archs, budgets, task_csv)
 
 	var logFile *os.File
@@ -112,12 +114,14 @@ func NewSim(task_csv []*model.Task, archs []*model.Architecture, budgets []*mode
 		}
 	}
 	return &Simulator{
-		coreSimUnits:     coreSimUnits,
-		Tasks:            tasks,
-		Components:       components,
-		saveDemandSupply: saveDemandSupply,
-		makeTimeDiagram:  makeTimeDiagram,
-		makeBoxplot:      makeBoxplot,
+		coreSimUnits:       coreSimUnits,
+		Tasks:              tasks,
+		Components:         components,
+		saveDemandSupply:   saveDemandSupply,
+		makeTimeDiagram:    makeTimeDiagram,
+		makeBoxplot:        makeBoxplot,
+		timingdiagramStart: timingdiagramStart,
+		timingdiagramEnd:   timingdiagramEnd,
 	}
 }
 
@@ -149,7 +153,7 @@ func (sim *Simulator) Simulate() Report {
 	}
 
 	if sim.makeTimeDiagram {
-		generateTimeDiagramJSON(sim.Tasks)
+		generateTimeDiagramJSON(sim.Tasks, sim.timingdiagramStart, sim.timingdiagramEnd)
 	}
 
 	if sim.makeBoxplot {
