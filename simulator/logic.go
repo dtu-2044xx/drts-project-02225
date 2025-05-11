@@ -56,6 +56,7 @@ func (su *SimUnit) nextEventExceedsDeadline(isComponent bool, deadline float64) 
 			su.core.prevEvTime = su.currentTime
 		}
 		su.currentTime = deadline
+		su.logging.Log(su.currentTime, "Advancing time to deadline.")
 		if !isComponent {
 			su.updateCoreUtilization(true, deadline)
 		}
@@ -98,7 +99,7 @@ func (su *SimUnit) startNewJob(isRM, isEDF bool) {
 		RMPreempt := isRM && su.currentEv.job.getPriority() < su.currentJob.getPriority()
 		EDFPreempt := isEDF && su.currentEv.job.deadline < su.currentJob.deadline
 		if RMPreempt || EDFPreempt {
-			su.logging.Logf(su.currentTime, "Preemption is performed. Switching to new job %s.", su.currentJob.getName())
+			su.logging.Logf(su.currentTime, "Preemption is performed. Switching to new job %s.", su.currentEv.job.getName())
 			su.currentJob = su.currentEv.job
 		} else {
 			su.logging.Log(su.currentTime, "Preemption is NOT performed. Keeping current job.")
