@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"math"
 	"os"
 	"sort"
 	"strings"
@@ -20,7 +21,9 @@ func main() {
 	if err != nil {
 		log.Fatalf("Could not load config file due to %s\n", err.Error())
 	}
-
+	if !config.GeneralConfig.RunAnalyzer && !config.GeneralConfig.RunSimulator {
+		log.Fatalf("The simulator or the analyzer should be run. Please set run_analyzer or run_simulator to true.")
+	}
 	if len(os.Args) < 2 && config.GeneralConfig.TaskSpecPath == "" {
 		log.Fatalf("No path to a task specification was given\n")
 	}
@@ -31,6 +34,10 @@ func main() {
 		taskSpecPath = config.GeneralConfig.TaskSpecPath
 	}
 
+	taskPathOutput := fmt.Sprintf("Test Case: %s", taskSpecPath)
+	half_length := max(0, float64(65-len(taskPathOutput))/2)
+	fmt.Printf("%s%s%s\n", strings.Repeat("-", int(math.Floor(half_length))), taskPathOutput, strings.Repeat("-", int(math.Ceil(half_length))))
+
 	tasksFile, architectureFile, budgetsFile := utils.GetTaskSpecificationFiles(taskSpecPath)
 	tasks_csv, archs_csv, budgets_csv, err := utils.ReadModels(tasksFile, architectureFile, budgetsFile)
 	if err != nil {
@@ -38,10 +45,10 @@ func main() {
 	}
 
 	if config.GeneralConfig.RunAnalyzer {
+		fmt.Printf("%sAnalyzer%s\n", strings.Repeat("-", 28), strings.Repeat("-", 29))
 		analyzer := analyzer.NewAnalyzer(tasks_csv, archs_csv, budgets_csv, config.PlotterConfig.SupplyDemandAnalyzer)
 		result := analyzer.Run()
 		utils.WriteToJSONFile("./results/analyzer/report.json", result)
-		fmt.Printf("%sAnalyzer%s\n", strings.Repeat("-", 28), strings.Repeat("-", 29))
 		if result.Schedulable {
 			fmt.Println("Task specification was scheduable")
 		} else {
@@ -71,6 +78,7 @@ func main() {
 	}
 
 	if config.GeneralConfig.RunSimulator {
+		fmt.Printf("%sSimulator%s\n", strings.Repeat("-", 28), strings.Repeat("-", 28))
 		givenWCETRandDist := simulator.Distribution(strings.ToLower(config.SimulatorConfig.WCETRandDistribution))
 		if givenWCETRandDist != simulator.None && givenWCETRandDist != simulator.Normal && givenWCETRandDist != simulator.Poisson && givenWCETRandDist != simulator.Triangular && givenWCETRandDist != simulator.Uniform {
 			log.Fatalf("The given random distribution: %s, is not valid\n", givenWCETRandDist)
@@ -78,7 +86,6 @@ func main() {
 		simulator := simulator.NewSim(tasks_csv, archs_csv, budgets_csv, config.SimulatorConfig.GenerateLogFile, config.PlotterConfig.SupplyDemandSim, config.PlotterConfig.TimingDiagramSim, config.PlotterConfig.BoxplotSim, givenWCETRandDist)
 		result := simulator.Simulate()
 		utils.WriteToJSONFile("./results/simulator/report.json", result)
-		fmt.Printf("%sSimulator%s\n", strings.Repeat("-", 28), strings.Repeat("-", 28))
 		fmt.Printf("%-10s %10s %10s %10s\t %10s\n", "Tasks", "Avg", "Max", "Period", "Schedulable")
 		fmt.Printf("%s\n", strings.Repeat("-", 65))
 
@@ -118,21 +125,23 @@ func main() {
 			panic(err)
 		}
 		fmt.Println("See results/simulator/report.json and results/simulator/solution.csv for more details")
+
+		if config.PlotterConfig.TimingDiagramSim {
+			fmt.Println("Making time diagram...")
+			plotter.PlotTimeDiagram()
+		}
+
+		if config.PlotterConfig.BoxplotSim {
+			fmt.Println("Making box plot...")
+			plotter.PlotBoxplot()
+		}
 	}
 
-	if config.PlotterConfig.TimingDiagramSim {
-		plotter.PlotTimeDiagram()
-	}
-
-	if config.PlotterConfig.BoxplotSim {
-		plotter.PlotBoxplot()
-	}
-
-	if config.PlotterConfig.SupplyDemandAnalyzer || config.PlotterConfig.SupplyDemandSim {
+	if (config.PlotterConfig.SupplyDemandAnalyzer && config.GeneralConfig.RunAnalyzer) || (config.PlotterConfig.SupplyDemandSim && config.GeneralConfig.RunSimulator) {
+		fmt.Printf("%s\n", strings.Repeat("-", 65))
+		fmt.Println("Making Supply & Demand...")
 		plotter.PlotSupplyDemand()
 	}
 
-	if config.GeneralConfig.RunAnalyzer || config.GeneralConfig.RunSimulator {
-		fmt.Printf("%s\n", strings.Repeat("-", 65))
-	}
+	fmt.Printf("%s\n", strings.Repeat("-", 65))
 }
