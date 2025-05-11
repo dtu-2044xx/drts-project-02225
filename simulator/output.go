@@ -170,10 +170,11 @@ func generateTimeDiagramJSON(tasks []*Task, startRange float64, endRange float64
 }
 
 func generateBoxplotJSON(tasks []*Task) {
-	boxplotData := []BoxData{}
+	boxplotData := make(map[*Core][]BoxData)
 	for _, task := range tasks {
-		boxplotData = append(boxplotData, BoxData{Name: task.taskName, ResponseTimes: task.allResponses})
+		boxplotData[task.component.core] = append(boxplotData[task.component.core], BoxData{Name: task.taskName, ResponseTimes: task.allResponses})
 	}
-
-	utils.WriteToJSONFile("./results/boxplot/boxplotData.json", boxplotData)
+	for key, val := range boxplotData {
+		utils.WriteToJSONFile("./results/boxplot/"+key.id+".json", val)
+	}
 }

@@ -45,11 +45,23 @@ func PlotSupplyDemand(wg *sync.WaitGroup) {
 
 func PlotBoxplot(wg *sync.WaitGroup) {
 	defer wg.Done()
-	cmd := exec.Command("python3", "./plotter/boxplot.py")
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	err := cmd.Run()
+
+	files, err := filepath.Glob(filepath.Join("./results/boxplot/", "*json"))
 	if err != nil {
 		panic(err)
+	}
+
+	for _, file := range files {
+		wg.Add(1)
+		go func(filePath *string) {
+			defer wg.Done()
+			cmd := exec.Command("python3", "./plotter/boxplot.py", *filePath)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+			err := cmd.Run()
+			if err != nil {
+				panic(err)
+			}
+		}(&file)
 	}
 }

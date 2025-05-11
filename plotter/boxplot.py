@@ -1,27 +1,41 @@
 import json
 import pandas as pd
 import matplotlib.pyplot as plt
+import sys
 
 # Load data
-with open("./results/boxplot/boxplotData.json", "r") as f:
+with open(sys.argv[1], "r") as f:
     data = json.load(f)
 
 # Convert to a flat structure for pandas
 records = []
+task_names = []
 for task in data:
+    task_names.append(task["name"])
     for rt in task["response_times"]:
         records.append({"Task": task["name"], "Response Time": rt})
+task_names.sort()
 
 df = pd.DataFrame(records)
 
-# Create boxplot
-plt.figure(figsize=(8, 4))
-df.boxplot(column="Response Time", by="Task", grid=False)
-
-plt.title("Response Time per Task")
-plt.suptitle("")  # Remove automatic pandas title
-plt.xlabel("Task")
-plt.ylabel("Response Time")
-plt.tight_layout()
-plt.savefig("./graphs/response_boxplot.png")
-plt.close()
+count = 1
+while True:
+    if len(task_names) == 0:
+        break
+    excerpt_task_names = task_names[:10]
+    task_names = task_names[10:]
+    df_excerpt = df[df["Task"].isin(excerpt_task_names)]
+    plt.figure(figsize=(8, 4))
+    df_excerpt.boxplot(column="Response Time", by="Task", grid=False)
+    plt.title("Response Time per Task")
+    plt.suptitle("")  # Remove automatic pandas title
+    plt.xlabel("Task")
+    plt.ylabel("Response Time")
+    plt.tight_layout()
+    file_name = "./graphs/boxplot_" + sys.argv[1][sys.argv[1].rfind("/") + 1:sys.argv[1].find(".json")]
+    if count != 1:
+        file_name += "_" + str(count)
+    plt.savefig(file_name +  ".png")
+    print("Saved: " + file_name)
+    plt.close()
+    count += 1
