@@ -162,7 +162,7 @@ func (su *SimUnit) updateCoreSupply(timeToSkipTo float64) {
 	// Record the supply when a component starts runing
 	su.currentJob.component.supply = append(su.currentJob.component.supply, model.SDPoint{Time: su.currentTime, Value: su.currentJob.component.totalSupply})
 	// Record the supply when a component is paused/finished
-	su.currentJob.component.totalSupply += (timeToSkipTo - su.currentTime) * su.core.speedFactor
+	su.currentJob.component.totalSupply += (timeToSkipTo - su.currentTime)
 	su.currentJob.component.supply = append(su.currentJob.component.supply, model.SDPoint{Time: timeToSkipTo, Value: su.currentJob.component.totalSupply})
 }
 

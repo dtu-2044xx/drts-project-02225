@@ -158,7 +158,7 @@ func (c *Component) calculateDemandForComponent(hyperperiod float64) {
 	for _, criticalPoint := range criticalPoints {
 		for _, task := range c.tasks {
 			if math.Mod(criticalPoint, task.period) == 0.0 {
-				demandSum += task.wcet * c.core.speedFactor
+				demandSum += task.wcet
 			}
 		}
 		demand = append(demand, model.SDPoint{
