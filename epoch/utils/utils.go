@@ -1,12 +1,13 @@
 package utils
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 
 	"github.com/gocarina/gocsv"
-	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/common/model"
+	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/epoch/model"
 )
 
 // Takes the file name (without extension) of a file in task-specifications and makes a task for each row in the csv file
@@ -104,6 +105,26 @@ func GetTaskSpecificationFiles(nonArgPath string) (string, string, string) {
 	}
 
 	return fullPaths[0], fullPaths[1], fullPaths[2]
+}
+
+func WriteToJSONFile(filePath string, obj any) error {
+	folderPath := filepath.Dir(filePath)
+	err := os.MkdirAll(folderPath, os.ModePerm)
+	if err != nil {
+		return err
+	}
+	file, err := os.Create(filePath)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	encoder := json.NewEncoder(file)
+	encoder.SetIndent("", "  ")
+	err = encoder.Encode(obj)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 // The following 3 functions were made by copilot.microsoft.com, using the prompt "In GoLang give me a function to calculate the Least Common Multiplier of a list of integers"

@@ -1,5 +1,6 @@
 build/
+graphs/
 result.csv
-*.svg
 *sim.log
 *.DS_Store
+results/

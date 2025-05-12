@@ -69,39 +69,49 @@ Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-i
 
 ```mermaid
 classDiagram
+    class RTA {
+        -cores: Core[*]
+        +NewRTA(tasks, archs, budgets) IRTA
+        +Run() bool
+        -coresAreSchedulable(cores) bool
+        -componentsAreSchedulable(cores) bool
+        -sbf(alpha, delta, time) float64
+        -dbfRM(task, currentTask, t) float64
+        -dbfEDF(tasks, t) float64
+    }
 
     class Core {
-        id: string
-        speedFactor: float64
-        scheduler: Scheduler
-        components: []*Component
+        -id: string
+        -speedFactor: float64
+        -scheduler: Scheduler
+        -components: Component[*]
     }
 
     class Component {
-        id: string
-        core: *Core
-        scheduler: Scheduler
-        budget: float64
-        period: float64
-        priority: int
-        tasks: []*Task
-        alpha: float64
-        delta: float64
-        +alpha(budget float64, period float64) float64
-        +delta(budget float64, period float64) float64
+        -id: string
+        -core: Core
+        -scheduler: Scheduler
+        -budget: float64
+        -period: float64
+        -priority: int
+        -tasks: Task[*]
+        -alpha: float64
+        -delta: float64
+        +convertToAlpha(budget, period)
+        +convertToDelta(budget, period)
     }
 
     class Task {
         -id: string
         -wcet: float64
-        -component: *Component
+        -component: Component
         -priority: int
         -period: float64
     }
 
-
-    Core  *-- "*" Component
-    Component  *-- "*" Task
+    RTA "1" --> "*" Core : analyzes
+    Core "1" --> "*" Component : contains
+    Component "1" --> "*" Task : schedules
 ```
 
 ## Model of simulator
@@ -586,3 +596,26 @@ runFor(float simulationDeadline, float coreCurrentTime) {
 }
 
 ``` -->
+
+## Suite flow
+
+```mermaid
+flowchart TD
+
+conf[Config file]
+epoch(Epoch)
+epoch2(Epoch)
+analyzer(Analyzer)
+sim(Simulator)
+plot(Plotter)
+sol[Solution.csv]
+report[Report.json]
+imgs[graphs folder]
+
+conf -- Read config file --> epoch
+epoch -- Start analyzer with config --> analyzer -- Give results --> epoch2
+epoch -- Start simulator with config --> sim -- Give results --> epoch2
+epoch2 -- Give results --> plot --> imgs
+epoch2 -- Give results --> report
+epoch2 -- Give results --> sol
+```
