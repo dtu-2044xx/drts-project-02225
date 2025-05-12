@@ -7,6 +7,25 @@ def load_json(file_path):
     with open(file_path, 'r') as file:
         return json.load(file)
 
+def split_segments(x_vals, y_vals):
+    segments = []
+    current_x, current_y = [], []
+    first_time = x_vals[0]
+
+    for x, y in zip(x_vals, y_vals):
+        if current_x and x == first_time:
+            # Save and start a new segment
+            segments.append((current_x, current_y))
+            current_x, current_y = [], []
+
+        current_x.append(x)
+        current_y.append(y)
+
+    if current_x:
+        segments.append((current_x, current_y))
+
+    return segments
+
 directories = ["analyzer-data/supply-demand","simulator-data/supply-demand"]
 for directory in directories:
     results_directory = "./results/"+directory+"/"
@@ -29,8 +48,16 @@ for directory in directories:
 
             # Plot both datasets
             plt.figure(figsize=(10, 5))
-            plt.plot(x1_values, y1_values, label="Demand", marker="o", linestyle="-")
-            plt.plot(x2_values, y2_values, label="Supply", marker="s", linestyle="--")
+            for i, (seg_x, seg_y) in enumerate(split_segments(x1_values, y1_values)):
+                plt.plot(
+                    seg_x,
+                    seg_y,
+                    color="tab:blue",
+                    label="Demand" if i == 0 else "",  # label only once
+                    marker="o",
+                    linestyle="-"
+                )
+            plt.plot(x2_values, y2_values, color="tab:orange", label="Supply", marker="s", linestyle="--")
 
             # Customize plot
             plt.xlabel("Time")
