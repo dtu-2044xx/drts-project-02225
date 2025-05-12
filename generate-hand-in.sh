@@ -18,5 +18,5 @@ testCases=(
 
 for testCase in "${testCases[@]}"; do
     go run ./epoch/ ./task-specifications/$testCase
-    mv ./results/ ./$testCase/
+    mv ./results/ ./output/$testCase/
 done
