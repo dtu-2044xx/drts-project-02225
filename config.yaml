@@ -1,0 +1,21 @@
+general_configuration:
+  task_specification_path: "./task-specifications/3-medium-test-case/"
+  run_analyzer: true
+  run_simulator: true
+
+simulator_configuration:
+  generate_log_file: false
+  # uniform, possion, normal, triangular, none
+  # none would always use WCET
+  wcet_rand_distribution: none
+
+plotter_configuration:
+  supply_demand_analyzer: true
+  supply_demand_simulator: true
+  timing_diagram_simulator: true
+  boxplot_simulator: true
+
+timingdiagram_configuration:
+  start: 700
+  end: 1100
+  width: 50
