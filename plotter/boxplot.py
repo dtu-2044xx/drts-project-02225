@@ -13,7 +13,7 @@ records = []
 task_names = []
 for task in data:
     task_names.append(task["name"])
-    for rt in task["response_times"]:
+    for rt in task["response_times"] or []:
         records.append({"Task": task["name"], "Response Time": rt})
 task_names.sort()
 

@@ -14,6 +14,6 @@ plotter_configuration:
   boxplot_simulator: true
 
 timingdiagram_configuration:
-  start: 700
-  end: 1100
-  width: 50
+  start: 0
+  end: 500
+  width: 100
