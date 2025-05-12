@@ -180,6 +180,9 @@ func (su *SimUnit) Run(isComponent bool, coreCurrentTime, deadline float64) {
 	// Run the simulation until the deadline has been reached
 	for {
 		if su.nextEventExceedsDeadline(isComponent, deadline) {
+			if !isComponent {
+				su.updateCoreSupply(deadline)
+			}
 			return
 		}
 
