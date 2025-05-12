@@ -44,7 +44,7 @@ func (su *SimUnit) updateCoreUtilization(finalCalc bool, deadline float64) {
 
 func (su *SimUnit) nextEventExceedsDeadline(isComponent bool, deadline float64) bool {
 	if round((*su.eq)[0].time) > round(deadline) {
-		su.logging.Logf(su.currentTime, "Time to advance to is %f. Deadline is %f: %t. Pausing simulation.", (*su.eq)[0].time, deadline)
+		su.logging.Logf(su.currentTime, "Time to advance to is %f. Deadline is %f. Pausing simulation.", (*su.eq)[0].time, deadline)
 		su.printEventQueue("Event queue before pause:")
 
 		if su.currentJob != nil {
