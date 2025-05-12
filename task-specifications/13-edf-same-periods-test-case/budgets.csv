@@ -1,0 +1,2 @@
+component_id,scheduler,budget,period,core_id,priority
+Component_1,EDF,40,100,Core_1,0
