@@ -1,4 +1,0 @@
-task_name,wcet,period,component_id,priority
-Task_0,4,25,Component_1,0
-Task_1,7,50,Component_1,1
-Task_2,1,5,Component_1,2
