@@ -20,6 +20,7 @@ var testCases = map[string]bool{
 	"10-unschedulable-test-case":     false,
 	"11-differing-results-test-case": false,
 	"12-edf-same-periods-test-case":  false,
+	"13-rm-supply-demand-test-case":  false,
 }
 
 func TestAnalyzer(t *testing.T) {

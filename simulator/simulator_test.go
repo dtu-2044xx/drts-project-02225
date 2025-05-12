@@ -146,6 +146,7 @@ func TestSimulator(t *testing.T) {
 		"10-unschedulable-test-case":     false,
 		"11-differing-results-test-case": true,
 		"12-edf-same-periods-test-case":  true,
+		"13-rm-supply-demand-test-case":  false,
 	}
 
 	for testCaseName, expectedResult := range testCases {
