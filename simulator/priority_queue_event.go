@@ -46,7 +46,6 @@ func (pq *PriorityQueueEvent) Pop() any {
 	return item
 }
 
-// Sorts the entire event queue in an inefficient way.
 func (pq *PriorityQueueEvent) sort() {
 	eventsTmp := []*Event{}
 	for pq.Len() > 0 {
