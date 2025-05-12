@@ -148,6 +148,10 @@ func (sim *Simulator) Simulate() Report {
 
 	wg.Wait()
 
+	for _, component := range sim.Components {
+		component.calculateDemandForComponent(component.core.hyperperiod)
+	}
+
 	if sim.saveDemandSupply {
 		generateSupplyDemandJSON(sim.Components)
 	}

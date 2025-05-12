@@ -4,7 +4,6 @@ import (
 	"container/heap"
 	"fmt"
 	"math"
-	"sort"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/epoch/model"
 )
@@ -83,13 +82,6 @@ func (su *SimUnit) updateCompletedEventsTimes(isEDF, isRM bool, completedEv *Eve
 	su.logging.Logf(su.currentTime, "Pushed completed event for %s into the event queue with time %f. It now has length %d.", completedEv.job.getName(), completedEv.time, su.eq.Len())
 }
 
-func (su *SimUnit) updateDemandList() {
-	su.component.deadlineWCETPairs = append(su.component.deadlineWCETPairs, deadlineWCETPair{
-		absoluteDeadline: su.currentEv.job.deadline,
-		wcet:             su.currentEv.job.task.wcet * su.component.core.speedFactor,
-	})
-}
-
 func (su *SimUnit) startNewJob(isRM, isEDF bool) {
 	if su.currentJob == nil {
 		su.logging.Log(su.currentTime, "No job is currently selected. Switching to new job.")
@@ -166,23 +158,6 @@ func (su *SimUnit) decideNextJob() {
 	}
 }
 
-func (su *SimUnit) updateDemandSum(timeToSkipTo float64) {
-	newDemandList := []deadlineWCETPair{}
-	sort.Slice(su.component.deadlineWCETPairs, func(i, j int) bool {
-		return su.component.deadlineWCETPairs[i].absoluteDeadline < su.component.deadlineWCETPairs[j].absoluteDeadline
-	})
-	for _, demand := range su.component.deadlineWCETPairs {
-		if demand.absoluteDeadline <= timeToSkipTo {
-			su.component.totalDemand += demand.wcet
-			su.component.demand = append(su.component.demand, model.SDPoint{Time: demand.absoluteDeadline, Value: su.component.totalDemand})
-		} else {
-			newDemandList = append(newDemandList, demand)
-		}
-	}
-	su.component.deadlineWCETPairs = newDemandList
-	su.component.demand = append(su.component.demand, model.SDPoint{Time: timeToSkipTo, Value: su.component.totalDemand})
-}
-
 func (su *SimUnit) updateCoreSupply(timeToSkipTo float64) {
 	// Record the supply when a component starts runing
 	su.currentJob.component.supply = append(su.currentJob.component.supply, model.SDPoint{Time: su.currentTime, Value: su.currentJob.component.totalSupply})
@@ -192,6 +167,10 @@ func (su *SimUnit) updateCoreSupply(timeToSkipTo float64) {
 }
 
 func (su *SimUnit) Run(isComponent bool, coreCurrentTime, deadline float64) {
+	if !isComponent {
+		su.core.hyperperiod = deadline
+	}
+
 	if isComponent {
 		su.checkIfComponentWasPaused(coreCurrentTime)
 	}
@@ -253,10 +232,6 @@ func (su *SimUnit) Run(isComponent bool, coreCurrentTime, deadline float64) {
 
 			su.updateCompletedEventsTimes(isEDF, isRM, completedEv)
 
-			if isComponent {
-				su.updateDemandList()
-			}
-
 			su.startNewJob(isRM, isEDF)
 
 		case COMPLETED:
@@ -272,7 +247,6 @@ func (su *SimUnit) Run(isComponent bool, coreCurrentTime, deadline float64) {
 		su.logging.Logf(su.currentTime, "Time to skip to is %f. Time skip is %f", timeToSkipTo, timeToSkipTo-su.currentTime)
 
 		if isComponent {
-			su.updateDemandSum(timeToSkipTo)
 		} else if su.currentJob == nil {
 			su.logging.Log(su.currentTime, "There are no current job to run.")
 		} else if timeToSkipTo <= su.currentTime {

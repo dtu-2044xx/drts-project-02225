@@ -3,6 +3,7 @@ package simulator
 import (
 	"math"
 	"math/rand/v2"
+	"sort"
 
 	"gitlab.gbar.dtu.dk/02225-group-27/drts-project/epoch/model"
 )
@@ -66,6 +67,7 @@ type Core struct {
 	prevEvTime         float64
 	totalTimeExecuting float64
 	utilization        float64
+	hyperperiod        float64
 }
 
 type SimUnit struct {
@@ -81,25 +83,18 @@ type SimUnit struct {
 }
 
 type Component struct {
-	id                string
-	core              *Core
-	scheduler         Scheduler
-	budget            float64
-	period            float64
-	priority          int
-	schedulable       bool
-	tasks             []*Task
-	nextArrivalTime   float64
-	totalSupply       float64
-	supply            []model.SDPoint
-	totalDemand       float64
-	demand            []model.SDPoint
-	deadlineWCETPairs []deadlineWCETPair
-}
-
-type deadlineWCETPair struct {
-	absoluteDeadline float64
-	wcet             float64
+	id              string
+	core            *Core
+	scheduler       Scheduler
+	budget          float64
+	period          float64
+	priority        int
+	schedulable     bool
+	tasks           []*Task
+	nextArrivalTime float64
+	totalSupply     float64
+	supply          []model.SDPoint
+	demand          []model.SDPoint
 }
 
 type Task struct {
@@ -128,6 +123,51 @@ type Job struct {
 	component        *Component
 	completedEv      *Event
 	componentSimUnit *SimUnit
+}
+
+// Component methods
+func (c *Component) calculateDemandForComponent(hyperperiod float64) {
+	demand := []model.SDPoint{}
+	criticalPoints := []float64{}
+	criticalPointsTmp := []float64{}
+
+	// Find the critical points, which are when t = a period from any task, but still less than the hyperperiod
+	for _, task := range c.tasks {
+		k := 1.0
+		for {
+			potentialPoint := task.period * k
+			if potentialPoint <= float64(hyperperiod) {
+				criticalPointsTmp = append(criticalPointsTmp, potentialPoint)
+			} else {
+				break
+			}
+			k++
+		}
+	}
+	criticalPointsTmp = append(criticalPointsTmp, float64(hyperperiod))
+	// Sort in ascending order
+	sort.Float64s(criticalPointsTmp)
+	// Remove duplicate numbers
+	for i, v := range criticalPointsTmp {
+		if i == 0 || v != criticalPointsTmp[i-1] {
+			criticalPoints = append(criticalPoints, v)
+		}
+	}
+
+	demandSum := 0.0
+	for _, criticalPoint := range criticalPoints {
+		for _, task := range c.tasks {
+			if math.Mod(criticalPoint, task.period) == 0.0 {
+				demandSum += task.wcet * c.core.speedFactor
+			}
+		}
+		demand = append(demand, model.SDPoint{
+			Time:  criticalPoint,
+			Value: demandSum,
+		})
+	}
+
+	c.demand = demand
 }
 
 // Task methods
@@ -274,7 +314,6 @@ func convertToSim(arcs []*model.Architecture, budgets []*model.Budget, tasks []*
 			nextArrivalTime: budget.Period,
 			totalSupply:     0,
 			supply:          []model.SDPoint{},
-			totalDemand:     0,
 			demand:          []model.SDPoint{},
 		}
 
