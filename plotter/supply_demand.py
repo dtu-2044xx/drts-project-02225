@@ -57,7 +57,15 @@ for directory in directories:
                     marker="o",
                     linestyle="-"
                 )
-            plt.plot(x2_values, y2_values, color="tab:orange", label="Supply", marker="s", linestyle="--")
+            for i, (seg_x, seg_y) in enumerate(split_segments(x2_values, y2_values)):
+                plt.plot(
+                    seg_x,
+                    seg_y,
+                    color="tab:orange",
+                    label="Supply" if i == 0 else "",  # label only once
+                    marker="s",
+                    linestyle="--"
+                )
 
             # Customize plot
             plt.xlabel("Time")
