@@ -3,11 +3,9 @@ package model
 type Task struct {
 	Name        string  `csv:"task_name"`
 	WCET        float64 `csv:"wcet"`
-	WCETInt     int
 	Period      float64 `csv:"period"`
-	PeriodInt   int
-	ComponentID string `csv:"component_id"`
-	Priority    int    `csv:"priority"`
+	ComponentID string  `csv:"component_id"`
+	Priority    int     `csv:"priority"`
 }
 
 type Architecture struct {
@@ -20,11 +18,9 @@ type Budget struct {
 	ComponentID string  `csv:"component_id"`
 	Scheduler   string  `csv:"scheduler"`
 	Budget      float64 `csv:"budget"`
-	BudgetInt   int
 	Period      float64 `csv:"period"`
-	PeriodInt   int
-	CoreID      string `csv:"core_id"`
-	Priority    int    `csv:"priority"`
+	CoreID      string  `csv:"core_id"`
+	Priority    int     `csv:"priority"`
 }
 
 type SDPoint struct {
