@@ -7,7 +7,8 @@
 - `epoch/` - the main Go program Epoch (source code)
 - `plotter/` - the plotter Go package and Python scripts (source code)
 - `simulator/` - the Simulator Go package (source code)
-- `task-specifications/` - the test cases
+- `task-specifications/` - the test cases (input)
+- `output/` - the output from the test cases
 - `config.yaml` - the config file for Epoch
 - `Makefile` - Makefile for running test and cleanup commands
 - Remaining files are used by either Git or Go
