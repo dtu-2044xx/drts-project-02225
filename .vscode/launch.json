@@ -5,28 +5,13 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Simulator DEBUG",
+      "name": "epoch DEBUG",
       "type": "go",
       "request": "launch",
       "mode": "debug",
-      "program": "/workspaces/drts-project/simulator",
+      "program": "/workspaces/drts-project/epoch",
       "cwd": "/workspaces/drts-project/",
       "args": ["/workspaces/drts-project/task-specifications/1-tiny-test-case"]
-    },
-    {
-      "name": "Analyzer DEBUG",
-      "type": "go",
-      "request": "launch",
-      "mode": "debug",
-      "program": "/workspaces/drts-project/analyzer",
-      "args": ["/workspaces/drts-project/task-specifications/4-large-test-case"]
-    },
-    {
-      "name": "Plotter DEBUG",
-      "type": "go",
-      "request": "launch",
-      "mode": "debug",
-      "program": "/workspaces/drts-project/plotter"
     }
   ]
 }

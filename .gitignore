@@ -1,6 +1,4 @@
 build/
-graphs/
-result.csv
+results/
 *sim.log
 *.DS_Store
-results/
