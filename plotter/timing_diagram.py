@@ -10,7 +10,7 @@ def load_json(file_path):
         return json.load(file)
 
 
-def generate_timeline(json_file, output_dir="./graphs", slice_width=200):
+def generate_timeline(json_file, output_dir, slice_width):
     data = load_json(json_file)
     number_of_tasks = len(data)
 
@@ -92,8 +92,8 @@ def generate_timeline(json_file, output_dir="./graphs", slice_width=200):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate time diagram(s) from JSON file(s), skipping empty slices.")
     parser.add_argument("json_file", nargs="?", help="Path to input JSON file (optional)")
-    parser.add_argument("--input-dir", default="./results/timediagram", help="Directory of JSON files if no file is specified")
-    parser.add_argument("--output-dir", default="./graphs", help="Directory to save plots")
+    parser.add_argument("--input-dir", default="./results/simulator-data/timing-diagram", help="Directory of JSON files if no file is specified")
+    parser.add_argument("--output-dir", default="./results/simulator-plots/timing-diagram", help="Directory to save plots")
     parser.add_argument("--slice-width", type=int, default=400, help="Time units per graph slice")
     args = parser.parse_args()
 

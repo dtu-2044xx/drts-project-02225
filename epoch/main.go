@@ -49,7 +49,7 @@ func main() {
 		fmt.Printf("%sAnalyzer%s\n", strings.Repeat("-", 28), strings.Repeat("-", 29))
 		analyzer := analyzer.NewAnalyzer(tasks_csv, archs_csv, budgets_csv, config.PlotterConfig.SupplyDemandAnalyzer)
 		report := analyzer.Run()
-		utils.WriteToJSONFile("./results/analyzer/report.json", report)
+		utils.WriteToJSONFile("./results/report-analyzer.json", report)
 		if report.Schedulable {
 			fmt.Println("Task specification was schedulable")
 		} else {
@@ -65,7 +65,7 @@ func main() {
 				ComponentSchedulable: task.ComponentSchedulable,
 			})
 		}
-		solutionFile, err := os.Create("./results/analyzer/solution.csv")
+		solutionFile, err := os.Create("./results/solution-analyzer.csv")
 		if err != nil {
 			panic(err)
 		}
@@ -75,7 +75,7 @@ func main() {
 		if err != nil {
 			panic(err)
 		}
-		fmt.Println("See results/analyzer/report.json and results/analyzer/solution.csv for more details")
+		fmt.Println("See results/report-analyzer.json and results/solution-analyzer.csv for more details")
 	}
 
 	var plotterWG sync.WaitGroup
@@ -88,7 +88,7 @@ func main() {
 		}
 		simulator := simulator.NewSim(tasks_csv, archs_csv, budgets_csv, config.SimulatorConfig.GenerateLogFile, config.PlotterConfig.SupplyDemandSim, config.PlotterConfig.TimingDiagramSim, config.PlotterConfig.BoxplotSim, givenWCETRandDist, config.TimingdiagramConfig.Start, config.TimingdiagramConfig.End)
 		report := simulator.Simulate()
-		utils.WriteToJSONFile("./results/simulator/report.json", report)
+		utils.WriteToJSONFile("./results/report-simulator.json", report)
 		fmt.Printf("%-10s %10s %10s %10s\t %10s\n", "Tasks", "Avg", "Max", "Period", "Schedulable")
 		fmt.Printf("%s\n", strings.Repeat("-", 65))
 
@@ -117,7 +117,7 @@ func main() {
 				ComponentSchedulable: task.ComponentSchedulable,
 			})
 		}
-		solutionFile, err := os.Create("./results/simulator/solution.csv")
+		solutionFile, err := os.Create("./results/solution-simulator.csv")
 		if err != nil {
 			panic(err)
 		}
@@ -127,7 +127,7 @@ func main() {
 		if err != nil {
 			panic(err)
 		}
-		fmt.Println("See results/simulator/report.json and results/simulator/solution.csv for more details")
+		fmt.Println("See results/report-simulator.json and results/solution-simulator.csv for more details")
 
 		if config.PlotterConfig.TimingDiagramSim {
 			fmt.Println("Making time diagram...")

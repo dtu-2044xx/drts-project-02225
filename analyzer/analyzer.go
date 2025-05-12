@@ -221,13 +221,13 @@ func (analyzer *Analyzer) Run() Report {
 		for _, core := range analyzer.cores {
 			for _, component := range core.components {
 				// Create demand file
-				path := fmt.Sprintf("./results/analyzer/%s/demand.json", component.id)
+				path := fmt.Sprintf("./results/analyzer-data/supply-demand/%s/demand.json", component.id)
 				err := utils.WriteToJSONFile(path, component.demand)
 				if err != nil {
 					panic(err)
 				}
 				// Create supply file
-				path = fmt.Sprintf("./results/analyzer/%s/supply.json", component.id)
+				path = fmt.Sprintf("./results/analyzer-data/supply-demand/%s/supply.json", component.id)
 				err = utils.WriteToJSONFile(path, component.supply)
 				if err != nil {
 					panic(err)

@@ -98,14 +98,14 @@ func generateSupplyDemandJSON(components []*Component) {
 
 		go func(id string, demand *[]model.SDPoint) {
 			defer wg.Done()
-			demandPath := fmt.Sprintf("./results/simulator/%s/demand.json", id)
+			demandPath := fmt.Sprintf("./results/simulator-data/supply-demand/%s/demand.json", id)
 			if err := utils.WriteToJSONFile(demandPath, demand); err != nil {
 				panic(err)
 			}
 		}(component.id, &component.demand)
 		go func(id string, supply *[]model.SDPoint) {
 			defer wg.Done()
-			supplyPath := fmt.Sprintf("./results/simulator/%s/supply.json", id)
+			supplyPath := fmt.Sprintf("./results/simulator-data/supply-demand/%s/supply.json", id)
 			if err := utils.WriteToJSONFile(supplyPath, supply); err != nil {
 				panic(err)
 			}
@@ -163,7 +163,7 @@ func generateTimeDiagramJSON(tasks []*Task, startRange float64, endRange float64
 		wg.Add(1)
 		go func(name string, data *map[string]TaskData) {
 			defer wg.Done()
-			utils.WriteToJSONFile("./results/timediagram/"+name+".json", data)
+			utils.WriteToJSONFile("./results/simulator-data/timing-diagram/"+name+".json", data)
 		}(key, &val)
 	}
 	wg.Wait()
@@ -175,6 +175,6 @@ func generateBoxplotJSON(tasks []*Task) {
 		boxplotData[task.component.core] = append(boxplotData[task.component.core], BoxData{Name: task.taskName, ResponseTimes: task.allResponses})
 	}
 	for key, val := range boxplotData {
-		utils.WriteToJSONFile("./results/boxplot/"+key.id+".json", val)
+		utils.WriteToJSONFile("./results/simulator-data/boxplot/"+key.id+".json", val)
 	}
 }

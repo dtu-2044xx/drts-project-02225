@@ -12,7 +12,7 @@ func PlotTimeDiagram(wg *sync.WaitGroup, width int) {
 
 	defer wg.Done()
 
-	files, err := filepath.Glob(filepath.Join("./results/timediagram/", "*json"))
+	files, err := filepath.Glob(filepath.Join("./results/simulator-data/timing-diagram/", "*json"))
 	if err != nil {
 		panic(err)
 	}
@@ -21,7 +21,7 @@ func PlotTimeDiagram(wg *sync.WaitGroup, width int) {
 		wg.Add(1)
 		go func(filePath *string) {
 			defer wg.Done()
-			cmd := exec.Command("python3", "./plotter/plot_timediagram.py", *filePath, "--slice-width", strconv.Itoa(width))
+			cmd := exec.Command("python3", "./plotter/timing_diagram.py", *filePath, "--slice-width", strconv.Itoa(width))
 			cmd.Stdout = os.Stdout
 			cmd.Stderr = os.Stderr
 			cmd.Run()
@@ -33,7 +33,7 @@ func PlotTimeDiagram(wg *sync.WaitGroup, width int) {
 func PlotSupplyDemand(wg *sync.WaitGroup) {
 	defer wg.Done()
 
-	cmd := exec.Command("python3", "./plotter/plot_supply_demand.py")
+	cmd := exec.Command("python3", "./plotter/supply_demand.py")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	err := cmd.Run()
@@ -46,7 +46,7 @@ func PlotSupplyDemand(wg *sync.WaitGroup) {
 func PlotBoxplot(wg *sync.WaitGroup) {
 	defer wg.Done()
 
-	files, err := filepath.Glob(filepath.Join("./results/boxplot/", "*json"))
+	files, err := filepath.Glob(filepath.Join("./results/simulator-data/boxplot/", "*json"))
 	if err != nil {
 		panic(err)
 	}

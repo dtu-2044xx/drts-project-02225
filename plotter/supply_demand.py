@@ -6,10 +6,11 @@ import os
 def load_json(file_path):
     with open(file_path, 'r') as file:
         return json.load(file)
-    
-directories = ["analyzer","simulator"]
+
+directories = ["analyzer-data/supply-demand","simulator-data/supply-demand"]
 for directory in directories:
     results_directory = "./results/"+directory+"/"
+    os.makedirs(results_directory.replace("data", "plots"), exist_ok=True)
     for folder,subfolders,files in os.walk(results_directory):
         if folder is not results_directory:
             print("Creating plot for " + folder)
@@ -39,5 +40,6 @@ for directory in directories:
             plt.grid()
 
             # Save the plot
-            plt.savefig(folder+".png", format="png") 
+            path = folder.replace("data", "plots")
+            plt.savefig(path +".png", format="png") 
             plt.close()
