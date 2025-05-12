@@ -5,9 +5,7 @@ general_configuration:
 
 simulator_configuration:
   generate_log_file: false
-  # uniform, possion, normal, triangular, none
-  # none would always use WCET
-  wcet_rand_distribution: none
+  wcet_rand_distribution: none # Possible distributions: uniform, possion, normal, triangular and none (always use WCET)
 
 plotter_configuration:
   supply_demand_analyzer: true
