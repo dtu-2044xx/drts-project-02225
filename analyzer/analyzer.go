@@ -162,20 +162,24 @@ func (analyzer *Analyzer) supplyDemandTest() bool {
 			} else if component.scheduler == EDF {
 				criticalPoints := getCriticalPoints(false, nil, component.tasks, startDelta)
 
+				componentSchedulable := true
 				for _, t := range criticalPoints {
 					dbf := dbfEDF(component.tasks, t)
 					sbf := sbfBDR(component.alpha, component.delta, t)
 
-					componentSchedulable := dbf <= sbf
-					component.schedulable = componentSchedulable
-					allSchedulable = allSchedulable && componentSchedulable
-					if !componentSchedulable {
-						for _, task := range component.tasks {
-							task.schedulable = false
-						}
-					}
+					componentSchedulable = componentSchedulable && dbf <= sbf
 					component.demand = append(component.demand, model.SDPoint{Time: t, Value: dbf})
 					component.supply = append(component.supply, model.SDPoint{Time: t, Value: sbf})
+					if !componentSchedulable {
+						break
+					}
+				}
+				component.schedulable = componentSchedulable
+				allSchedulable = allSchedulable && componentSchedulable
+				if !componentSchedulable {
+					for _, task := range component.tasks {
+						task.schedulable = false
+					}
 				}
 			}
 		}
